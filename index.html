@@ -213,6 +213,88 @@ body.touch #touch.playing{display:block}
 .floater{position:absolute;transform:translate(-50%,-100%);font-family:Cinzel,serif;font-weight:700;text-shadow:0 2px 6px #000;white-space:nowrap}
 #errBox{position:absolute;left:12px;bottom:12px;z-index:9;background:rgba(60,8,4,.92);border:1px solid #c0392b;color:#ffd9d0;padding:10px 14px;font-size:14px;display:none;max-width:88vw}
 @media (prefers-reduced-motion:reduce){.bar .fill,#hpGhost{transition:none}}
+/* ---------- Landscape di HP ----------
+   Game ini selalu tampil mendatar di layar sentuh. Bila HP dipegang
+   tegak (portrait), seluruh #wrap diputar 90° dan lebar/tingginya
+   ditukar, jadi menu, HUD, joystick, dan tombol tetap landscape —
+   pemain tinggal memutar HP menyamping. Ini cadangan yang selalu
+   bekerja, termasuk saat browser/aplikasi menolak kunci orientasi
+   asli (screen.orientation.lock butuh fullscreen dan sering ditolak
+   di dalam iframe / iPhone). Begitu HP benar-benar menyamping,
+   putaran ini lepas sendiri dan tampilannya landscape biasa.
+   Kelas force-land / land-compact dipasang JS (syncOrientation)
+   dengan syarat yang sama persis dengan deteksi di JS, supaya
+   ukuran kanvas (W/H ditukar) dan arah joystick/seret kamera
+   selalu sejalan dengan yang terlihat. */
+body.force-land #wrap{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+body.force-land #wrap:fullscreen,body.force-land #wrap:-webkit-full-screen{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+/* Menu ringkas untuk layar mendatar yang pendek (HP landscape asli
+   maupun hasil putaran di atas): tanpa ini menu portrait yang tinggi
+   harus di-scroll dan tombol-tombolnya bertumpuk. */
+body.land-compact #menu{justify-content:flex-start;padding:10px 18px 14px}
+body.land-compact #menu .lore,body.land-compact #menu .controls{display:none}
+body.land-compact h1.title{font-size:44px}
+body.land-compact .subtitle{font-size:11px;letter-spacing:.32em;margin:2px 0}
+body.land-compact #levelSelect{margin-top:10px;gap:8px;flex-wrap:nowrap;max-width:98%}
+body.land-compact .lvlBtn{min-width:0;padding:7px 14px 6px}
+body.land-compact .lvlBtn .lvName{font-size:15px;white-space:nowrap}
+body.land-compact .lvlBtn .lvBoss{font-size:13px}
+body.land-compact .btn{margin-top:10px;padding:11px 30px;min-height:46px}
+body.land-compact .btn.small{margin-top:8px;padding:9px 14px;min-height:40px;font-size:12.5px;letter-spacing:.18em;white-space:nowrap}
+body.land-compact .menuBtnRow{max-width:98%;flex-wrap:nowrap}
+body.land-compact .overlay{padding:12px 18px;overflow-y:auto;justify-content:center;justify-content:safe center}
+body.land-compact #menu,body.land-compact #settings,body.land-compact #inventory{justify-content:flex-start}
+#landHint{display:none;margin-top:10px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.22em;color:#ffe2a0;text-shadow:0 1px 6px rgba(10,40,55,.95)}
+body.force-land #landHint{display:block}
+body.land-compact #died h2{font-size:56px}
+body.land-compact #victory h2{font-size:34px}
+body.land-compact #bonfireMenu h2,body.land-compact #settings h2{font-size:26px}
+body.land-compact .menuCol{width:min(400px,82%)}
+body.land-compact .menuCol .btn{margin-top:7px;padding:9px 18px;min-height:42px}
+body.land-compact .menuNote{font-size:14.5px;margin:4px 0}
+body.land-compact #settings{padding-top:12px}
+body.land-compact .setPanel{width:min(480px,90%);margin-top:8px}
+body.land-compact .setRow{padding:7px 0}
+body.land-compact #inventory{padding:10px 14px}
+body.land-compact #inventory h2{font-size:24px}
+body.land-compact .invSub{font-size:14px;margin-bottom:8px}
+body.land-compact .invGrid{grid-template-columns:minmax(230px,320px) minmax(260px,500px);width:min(920px,97%)}
+body.land-compact #bagList{max-height:170px}
+/* HUD & kontrol sentuh versi mendatar: bar lebih ramping, tombol
+   gir/layar-penuh naik ke baris atas (di posisi portrait mereka
+   menimpa grid tombol kanan), dan penanda bawah tidak lagi memakai
+   offset portrait yang besar. */
+body.land-compact #bars{top:10px;left:12px;width:min(300px,38%)}
+body.land-compact .slot{width:38px;height:46px}
+body.land-compact .slot svg{width:18px;height:18px}
+body.land-compact #spellName{font-size:13px}
+body.land-compact #statLine{font-size:13px}
+body.land-compact #soulsBox{top:10px;right:14px}
+body.land-compact #soulsNum{font-size:20px}
+body.land-compact #fsBtn{top:10px;right:118px}
+body.land-compact #setBtn{top:10px;right:170px}
+body.land-compact #joy{left:16px;bottom:16px;width:104px;height:104px}
+body.land-compact #joyKnob{width:46px;height:46px}
+body.land-compact #btns{right:10px;bottom:12px;grid-template-columns:52px 52px 52px;gap:7px}
+body.land-compact .tbtn{width:52px;height:52px}
+body.land-compact .tbtn.big{width:58px;height:58px}
+body.land-compact #bossBar{bottom:14px;width:min(520px,46%)}
+body.land-compact #prompt{bottom:25%;font-size:15px}
+body.land-compact #critPrompt{bottom:33%;font-size:15px}
+body.land-compact #tutorialCard{bottom:88px;width:min(540px,64%);padding:10px 14px 9px}
+body.land-compact #tutDesc{font-size:15px}
+body.land-compact #toast{width:92%}
+body.land-compact #fsNotice{top:10px;max-width:min(640px,92%)}
+body.land-compact #lockHint{bottom:18%}
+/* Dalam mode putaran, sisi kanan game menghadap tepi bawah layar
+   (tempat bar aplikasi) dan sisi kiri game menghadap tepi atas
+   (notch) — geser kontrol menjauh dari kedua tepi itu. */
+body.force-land #btns{right:calc(10px + var(--bottom-padding,0px))}
+body.force-land #soulsBox{right:calc(14px + var(--bottom-padding,0px))}
+body.force-land #fsBtn{right:calc(118px + var(--bottom-padding,0px))}
+body.force-land #setBtn{right:calc(170px + var(--bottom-padding,0px))}
+body.force-land #joy{left:calc(16px + env(safe-area-inset-top,0px))}
+body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
 </style>
 </head>
 <body>
@@ -291,6 +373,7 @@ body.touch #touch.playing{display:block}
     <button class="btn small" id="fsMenuBtn">MODE LAYAR PENUH</button>
     <button class="btn small" id="setMenuBtn">PENGATURAN</button>
   </div>
+  <div id="landHint">TAMPILAN MENDATAR — PUTAR HP MENYAMPING</div>
   <div class="controls">
     <b>WASD / Panah</b><span>Bergerak</span>
     <b>J / Klik Kiri</b><span>Serangan ringan — kombo 3× mengalir: tebas atas, sapu horizontal, tusukan. Saat berlari (tahan WASD / sprint — tidak perlu Shift), serangan ringan berubah jadi <b>serangan lari</b>: putaran tebasan menyapu 360° sambil melesat ke depan, kaki tetap berlari. Jangkauannya mengikuti panjang bilah pedang; arah ayunan masih bisa diarahkan di awal gerakan</span>
@@ -310,7 +393,7 @@ body.touch #touch.playing{display:block}
     <b>H (saat tutorial)</b><span>Lewati langkah tutorial — Shift+H untuk keluar dari tutorial</span>
     <b>Esc / M / Tombol Gir</b><span>Menu pengaturan &amp; jeda — permainan berhenti selama menu terbuka: suara on/off &amp; volume, sensitivitas kamera, guncangan layar, layar penuh, ulangi tutorial, dan <b>keluar ke menu utama</b>. Di layar sentuh ketuk tombol gir di kanan atas</span>
   </div>
-  <p class="lore" style="font-size:15px">Di layar sentuh: joystick kiri untuk bergerak, tombol kanan untuk bertarung — termasuk SIHIR, GANTI SIHIR, SKILL, dan LOMPAT (tahan ROLL untuk sprint). Tahan BERAT untuk charge serangan berat, lepas untuk menyerang. Dorong joystick penuh (berlari) lalu ketuk SERANG / BERAT untuk serangan lari ringan / berat yang animasinya berbeda. Ketuk BLOK/PARRY tepat sebelum serangan musuh mendarat untuk perfect parry. Ketuk LOCK untuk mengunci musuh (ketuk lagi untuk melepas) — serangan &amp; sihir mengarah ke musuh yang di-lock. Ketuk AKSI di dekat peti untuk membukanya dan di dekat api unggun untuk beristirahat. Ketuk TAS / ITEM untuk memasang perlengkapan dari drop musuh dan peti. Ketuk tombol gir di kanan atas untuk pengaturan — suara on/off, volume, sensitivitas kamera, dan keluar ke menu utama; permainan terjeda selama menu pengaturan terbuka. Seret layar untuk memutar kamera. Game berjalan layar penuh — ketuk tombol MODE LAYAR PENUH di menu atau tombol ⛶ di pojok kanan atas untuk masuk/keluar layar penuh; bila aplikasi menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul.</p>
+  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh: joystick kiri untuk bergerak, tombol kanan untuk bertarung — termasuk SIHIR, GANTI SIHIR, SKILL, dan LOMPAT (tahan ROLL untuk sprint). Tahan BERAT untuk charge serangan berat, lepas untuk menyerang. Dorong joystick penuh (berlari) lalu ketuk SERANG / BERAT untuk serangan lari ringan / berat yang animasinya berbeda. Ketuk BLOK/PARRY tepat sebelum serangan musuh mendarat untuk perfect parry. Ketuk LOCK untuk mengunci musuh (ketuk lagi untuk melepas) — serangan &amp; sihir mengarah ke musuh yang di-lock. Ketuk AKSI di dekat peti untuk membukanya dan di dekat api unggun untuk beristirahat. Ketuk TAS / ITEM untuk memasang perlengkapan dari drop musuh dan peti. Ketuk tombol gir di kanan atas untuk pengaturan — suara on/off, volume, sensitivitas kamera, dan keluar ke menu utama; permainan terjeda selama menu pengaturan terbuka. Seret layar untuk memutar kamera. Game berjalan layar penuh — ketuk tombol MODE LAYAR PENUH di menu atau tombol ⛶ di pojok kanan atas untuk masuk/keluar layar penuh; bila aplikasi menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul.</p>
 </div>
 
 <div class="overlay hidden" id="died">
@@ -403,14 +486,40 @@ body.touch #touch.playing{display:block}
 window.addEventListener("error",function(ev){var b=document.getElementById("errBox");if(b){b.style.display="block";b.textContent="Terjadi kesalahan: "+(ev.message||ev.type);}});
 var cv=document.getElementById('game');
 var W=0,H=0,DPR=1;
+/* Landscape di HP: layar sentuh yang tegak (portrait) tampilannya
+   diputar mendatar lewat CSS (body.force-land, lihat <style>).
+   Di sini syaratnya dideteksi dengan media query yang sama supaya
+   W/H kanvas ikut ditukar (lebar = sisi panjang layar) dan arah
+   joystick / seret kamera diputar mengikuti tampilan. Layar sentuh
+   yang sudah menyamping tapi pendek memakai menu/HUD ringkas yang
+   sama (body.land-compact). Desktop tidak terpengaruh: pointer-nya
+   halus (fine), bukan kasar (coarse). */
+var COARSE_MQ=window.matchMedia?window.matchMedia('(pointer:coarse)'):null;
+var PORTRAIT_MQ=window.matchMedia?window.matchMedia('(orientation:portrait) and (pointer:coarse)'):null;
+var forceLand=false;
+function syncOrientation(){
+ forceLand=!!(PORTRAIT_MQ&&PORTRAIT_MQ.matches);
+ var coarse=!!(COARSE_MQ&&COARSE_MQ.matches);
+ if(coarse)document.body.classList.add('touch');
+ document.body.classList.toggle('force-land',forceLand);
+ document.body.classList.toggle('land-compact',
+  forceLand||(coarse&&window.innerWidth>window.innerHeight&&window.innerHeight<=560));
+}
+/* Selisih gerakan sentuh di layar -> selisih di koordinat game.
+   Saat tampilan diputar 90° searah jarum jam, kanan game menghadap
+   bawah layar dan bawah game menghadap kiri layar. */
+function landDelta(dx,dy){return forceLand?{x:dy,y:-dx}:{x:dx,y:dy};}
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);
+ syncOrientation();
  var vv=window.visualViewport;
  W=Math.round(vv&&vv.width?vv.width:window.innerWidth);
  H=Math.round(vv&&vv.height?vv.height:window.innerHeight);
+ if(forceLand){var t=W;W=H;H=t;} // kanvas landscape: lebar sisi panjang
  if(typeof resize3D==='function')resize3D();}
 window.addEventListener('resize',resize);
-window.addEventListener('orientationchange',function(){setTimeout(resize,60);});
+window.addEventListener('orientationchange',function(){resize();setTimeout(resize,60);setTimeout(resize,300);});
 if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+if(PORTRAIT_MQ&&PORTRAIT_MQ.addEventListener)PORTRAIT_MQ.addEventListener('change',resize);
 resize();
 
 /* ================= Layar penuh (fullscreen) =================
@@ -459,7 +568,7 @@ function setPseudoFs(on,announce){
  pseudoFs=on;syncFsUI();
  if(on)lockLandscape();
  if(announce)fsNotice(on
-  ?'Layar penuh asli ditolak aplikasi/browser ini, jadi mode layar penuh dalam game yang aktif: game memenuhi seluruh layar yang tersedia. Tekan tombol layar penuh / P lagi untuk keluar.'
+  ?'Layar penuh asli ditolak aplikasi/browser ini, jadi mode layar penuh dalam game yang aktif: game memenuhi seluruh layar yang tersedia.'+(forceLand?' Tampilan dibuat mendatar (landscape) — putar HP menyamping.':'')+' Tekan tombol layar penuh / P lagi untuk keluar.'
   :'Mode layar penuh dalam game dimatikan.');
 }
 /* done (opsional) dipanggil sekali setelah urusan fullscreen selesai —
@@ -485,7 +594,14 @@ function enterFullscreen(done){
  var fsEnabled=document.fullscreenEnabled;
  if(fsEnabled===undefined)fsEnabled=document.webkitFullscreenEnabled;
  if(fsEnabled===false){setPseudoFs(true,true);finish();return;}
- var targets=[document.getElementById('wrap'),document.documentElement];
+ /* Saat HP tegak, tampilan landscape dibuat dengan memutar #wrap.
+    Elemen yang masuk fullscreen asli kehilangan putaran itu (browser
+    memaksanya memenuhi layar apa adanya), jadi dalam keadaan ini
+    layar penuh diminta pada <html> saja: #wrap tetap terputar
+    mendatar di dalamnya, dan bila kunci orientasi berhasil, viewport
+    ikut menyamping lalu putarannya lepas sendiri. */
+ var targets=forceLand?[document.documentElement]
+  :[document.getElementById('wrap'),document.documentElement];
  var idx=0;
  function tryNext(){
   if(finished)return;
@@ -1158,7 +1274,7 @@ document.addEventListener('mouseleave',function(){mouseLookX=null;});
 cv.addEventListener('pointermove',function(e){
  if(e.pointerType==='mouse')return; // mouse ditangani geser-di-atas, bukan seret
  if(!dragCam||e.pointerId!==dragCam.id)return;
- var dx=e.clientX-dragCam.x,dy=e.clientY-dragCam.y;
+ var d=landDelta(e.clientX-dragCam.x,e.clientY-dragCam.y),dx=d.x,dy=d.y;
  dragCam.x=e.clientX;dragCam.y=e.clientY;
  if(state==='play'){camYawT+=dx*.0052*settings.sens;camPitchT=Math.max(.10,Math.min(1.05,camPitchT+dy*.004*settings.sens));}
 });
@@ -1200,7 +1316,8 @@ joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerC
 joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
 function joyEnd(e){if(e.pointerId===joyId){joyId=null;joyVec.x=0;joyVec.y=0;knob.style.transform='translate(-50%,-50%)';}}
 joy.addEventListener('pointerup',joyEnd);joy.addEventListener('pointercancel',joyEnd);
-function joyMove(e){var r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+function joyMove(e){var r=joy.getBoundingClientRect(),
+ d0=landDelta(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)),dx=d0.x,dy=d0.y;
  var d=Math.hypot(dx,dy),max=r.width/2-8;
  var kx=d>max?dx/d*max:dx,ky=d>max?dy/d*max:dy;
  knob.style.transform='translate(calc(-50% + '+kx+'px),calc(-50% + '+ky+'px))';
