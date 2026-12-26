@@ -264,8 +264,8 @@ body.touch #touch.playing{display:block}
   <button class="btn small" id="fsMenuBtn">MODE LAYAR PENUH</button>
   <div class="controls">
     <b>WASD / Panah</b><span>Bergerak</span>
-    <b>J / Klik Kiri</b><span>Serangan ringan — kombo 3× mengalir: tebas atas, sapu horizontal, tusukan. Saat sprint, serangan ringan berubah jadi tebasan menyapu sambil melesat ke depan (running attack). Jangkauannya mengikuti panjang bilah pedang; arah ayunan masih bisa diarahkan di awal gerakan</span>
-    <b>K / Tahan Klik Kanan</b><span>Serangan berat — tahan untuk charge (bar emas penuh = damage maksimal), lepas untuk menyerang. Saat sprint, serangan berat langsung keluar tanpa charge: lompatan tebasan dua tangan dari atas yang menghantam tanah</span>
+    <b>J / Klik Kiri</b><span>Serangan ringan — kombo 3× mengalir: tebas atas, sapu horizontal, tusukan. Saat berlari (tahan WASD / sprint — tidak perlu Shift), serangan ringan berubah jadi <b>serangan lari</b>: putaran tebasan menyapu 360° sambil melesat ke depan, kaki tetap berlari. Jangkauannya mengikuti panjang bilah pedang; arah ayunan masih bisa diarahkan di awal gerakan</span>
+    <b>K / Tahan Klik Kanan</b><span>Serangan berat — tahan untuk charge (bar emas penuh = damage maksimal), lepas untuk menyerang. Saat berlari, serangan berat langsung keluar tanpa charge jadi <b>serangan lari berat</b>: lompatan tinggi tebasan dua tangan dari atas yang menghantam tanah dengan gelombang kejut</span>
     <b>Spasi</b><span>Lompat — lepas cepat untuk lompat pendek. Di udara tetap bisa menyerang ringan/berat dan melompati gelombang hantaman di tanah</span>
     <b>Shift</b><span>Roll menghindar (kebal sesaat) — tahan untuk sprint</span>
     <b>Tahan Ctrl</b><span>Blok / parry — tekan sesaat sebelum kena: perisai menyapu menangkis dan <b style="color:#ffe9a8">perfect parry</b> membuat senjata musuh terpental, musuh stagger terbuka, lalu serangan ringan untuk hit kritikal</span>
@@ -281,7 +281,7 @@ body.touch #touch.playing{display:block}
     <b>H (saat tutorial)</b><span>Lewati langkah tutorial — Shift+H untuk keluar dari tutorial</span>
     <b>Esc</b><span>Keluar dari layar penuh &amp; melepas kursor dari game — klik layar untuk menguncinya lagi</span>
   </div>
-  <p class="lore" style="font-size:15px">Di layar sentuh: joystick kiri untuk bergerak, tombol kanan untuk bertarung — termasuk SIHIR, GANTI SIHIR, SKILL, dan LOMPAT (tahan ROLL untuk sprint). Tahan BERAT untuk charge serangan berat, lepas untuk menyerang. Ketuk BLOK/PARRY tepat sebelum serangan musuh mendarat untuk perfect parry. Ketuk LOCK untuk mengunci musuh (ketuk lagi untuk melepas) — serangan &amp; sihir mengarah ke musuh yang di-lock. Ketuk AKSI di dekat peti untuk membukanya dan di dekat api unggun untuk beristirahat. Ketuk TAS / ITEM untuk memasang perlengkapan dari drop musuh dan peti. Seret layar untuk memutar kamera. Game berjalan layar penuh — ketuk tombol MODE LAYAR PENUH di menu atau tombol ⛶ di pojok kanan atas untuk masuk/keluar layar penuh; bila aplikasi menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul.</p>
+  <p class="lore" style="font-size:15px">Di layar sentuh: joystick kiri untuk bergerak, tombol kanan untuk bertarung — termasuk SIHIR, GANTI SIHIR, SKILL, dan LOMPAT (tahan ROLL untuk sprint). Tahan BERAT untuk charge serangan berat, lepas untuk menyerang. Dorong joystick penuh (berlari) lalu ketuk SERANG / BERAT untuk serangan lari ringan / berat yang animasinya berbeda. Ketuk BLOK/PARRY tepat sebelum serangan musuh mendarat untuk perfect parry. Ketuk LOCK untuk mengunci musuh (ketuk lagi untuk melepas) — serangan &amp; sihir mengarah ke musuh yang di-lock. Ketuk AKSI di dekat peti untuk membukanya dan di dekat api unggun untuk beristirahat. Ketuk TAS / ITEM untuk memasang perlengkapan dari drop musuh dan peti. Seret layar untuk memutar kamera. Game berjalan layar penuh — ketuk tombol MODE LAYAR PENUH di menu atau tombol ⛶ di pojok kanan atas untuk masuk/keluar layar penuh; bila aplikasi menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul.</p>
 </div>
 
 <div class="overlay hidden" id="died">
@@ -869,7 +869,7 @@ function newPlayer(keep){
   vigor:keep?keep.vigor:0,str:keep?keep.str:0,int:keep?(keep.int||0):0,souls:keep?keep.souls:0,
   state:'idle',t:0,combo:0,hitDone:false,iframes:0,hurtT:0,guardBreak:0,
   blocking:false,blockStart:-9,estus:3,rollDx:0,rollDy:-1,dead:false,
-  sprinting:false,sprintExhausted:false,healed:false,skid:false,sprintAtk:false,
+  sprinting:false,sprintExhausted:false,healed:false,skid:false,sprintAtk:false,runGrace:0,runDir:-Math.PI/2,
   charge:0,chargeFull:false,
   casting:null,castDone:false,fpDelay:0,critTarget:null,
   swing:null,swingHit:false,skillHit:null,
@@ -1131,8 +1131,8 @@ function busy(){return player.state==='attack'||player.state==='heavy'||player.s
 function canCancelFor(action){
  var st=player.state,t=player.t;
  if(st==='charging')return true; // charge bisa dibatalkan roll/serangan/aksi lain
- if(st==='attack')return action==='roll'?t>=.20:t>=(player.swingHit?.25:.30);
- if(st==='heavy')return action==='roll'?t>=.40:t>=(player.swingHit?.46:.52);
+ if(st==='attack')return player.sprintAtk?(action==='roll'?t>=.30:t>=.38):(action==='roll'?t>=.20:t>=(player.swingHit?.25:.30));
+ if(st==='heavy')return player.sprintAtk?(action==='roll'?t>=.56:t>=.64):(action==='roll'?t>=.40:t>=(player.swingHit?.46:.52));
  if(st==='roll')return t>=.28;
  if(st==='estus')return action==='roll'?t>=.60:t>=.64;
  if(st==='cast'&&player.casting)return action==='roll'&&player.castDone&&t>=player.casting.release+.08;
@@ -1181,12 +1181,18 @@ function riposteTarget(){
  });
  return best;
 }
-/* Lari = sprint aktif atau momentum kecepatan tinggi (mis. baru mendarat
-   dari sprint). Serangan saat lari adalah running attack tersendiri. */
-function isRunning(){return player.sprinting||Math.hypot(player.vx,player.vy)>262;}
+/* Lari = bergerak cepat di tanah. Kecepatan lari biasa (WASD / joystick
+   penuh) adalah 238 dan sprint 318, jadi ambangnya harus di bawah 238 —
+   ambang lama 262 membuat serangan lari tidak pernah keluar tanpa Shift.
+   runGrace memberi jendela singkat setelah tombol gerak dilepas / baru
+   mendarat, supaya klik yang sedikit terlambat tetap jadi serangan lari. */
+function isRunning(){
+ if(player.dead||player.airborne)return false;
+ return player.sprinting||Math.hypot(player.vx,player.vy)>145||playTime<player.runGrace;
+}
 function tryAttack(heavy,charge){
  if(player.dead||player.guardBreak>0)return;
- var wasIdle=player.state==='idle';
+ var fromState=player.state,runningNow=isRunning();
  if(player.state==='attack'&&!heavy&&player.t>.16&&player.t<.29){player.queued=true;return;} // buffer kombo
  if(busy()){
   if(canCancelFor('attack')){player.state='idle';player.t=0;player.queued=false;}
@@ -1216,19 +1222,27 @@ function tryAttack(heavy,charge){
  // Pedang sudah terangkat selama charge: ayunan mulai lebih dekat ke titik pukul.
  player.t=heavy?.20*charge:0;
  player.hitDone=false;player.queued=false;
- /* Running attack hanya dari keadaan bebas bergerak, bukan lanjutan kombo:
-    ringan = tebasan menyapu sambil melesat, berat = lompatan slam dari atas. */
- player.sprintAtk=wasIdle&&isRunning();
+ /* Serangan lari hanya dari gerak bebas / akhir roll, bukan lanjutan kombo:
+    ringan = putaran tebasan menyapu sambil melesat, berat = lompatan slam
+    dua tangan dari atas. Keduanya jauh lebih lama & besar dari serangan
+    biasa supaya bedanya langsung terlihat. */
+ player.sprintAtk=runningNow&&(fromState==='idle'||fromState==='roll');
+ player.runGrace=0;
  player.sprinting=false;
  if(!heavy&&!player.sprintAtk)player.combo=(player.combo%3)+1;else player.combo=0;
- if(player.sprintAtk)burst(player.x,player.y+10,'#cbb894',7,110); // debu tolakan kaki
+ if(player.sprintAtk){
+  if(!lockTarget||lockTarget.dead)player.face=player.runDir; // serang searah lari
+  burst(player.x,player.y+10,heavy?'#ffd98a':'#bfe6ff',12,150); // debu tolakan kaki
+  floater(player.x,player.y-58,heavy?'SERANGAN LARI BERAT!':'SERANGAN LARI!',
+   heavy?'#ffd98a':'#bfe6ff',18);
+ }
  faceTarget(lockTarget?.7:.55); // hadap musuh yang di-lock; sisanya diputar selama windup
  /* Ayunan punya active frames: bilah menyapu busur selama jendela ini dan
     tiap musuh hanya kena sekali per ayunan. Whoosh berbunyi saat bilah
     benar-benar bergerak, bukan saat tombol ditekan. */
  player.swing={heavy:heavy,combo:player.combo,charge:charge,hit:{},
-  from:player.sprintAtk?(heavy?.30:.06):heavy?.26:.105,
-  to:player.sprintAtk?(heavy?.48:.20):heavy?.43:.235,
+  from:player.sprintAtk?(heavy?.34:.10):heavy?.26:.105,
+  to:player.sprintAtk?(heavy?.56:.30):heavy?.43:.235,
   whooshed:false,grounded:false};
  player.swingHit=false;
 }
@@ -1287,7 +1301,7 @@ function startCharge(){
   else{bufferAction('charge',true);return;}
  }
  if(player.airborne){tryAttack(true,.35);return;} // di udara: serangan berat langsung, tanpa charge
- if(isRunning()){tryAttack(true,0);return;} // sprint: running heavy langsung, tanpa charge
+ if(isRunning()){tryAttack(true,0);return;} // berlari: serangan lari berat langsung, tanpa charge
  player.state='charging';player.t=0;player.charge=0;player.chargeFull=false;player.swing=null;
  player.sprinting=false;player.blocking=false;player.combo=0;player.queued=false;
  faceTarget(lockTarget?.65:.5); // hadap musuh yang di-lock sambil charge
@@ -1535,11 +1549,11 @@ function sweepStrike(heavy,u){
  var c=heavy?sw.charge:0;
  var combo=heavy?0:sw.combo;
  var range=heavy?swordReach('heavy',c):player.sprintAtk?lightReach(2):lightReach(combo);
- if(player.sprintAtk)range+=heavy?18:16; // momentum lari memanjangkan langkah ayunan
- var half=heavy?(player.sprintAtk?.86:.78):player.sprintAtk?.74:combo===2?.62:combo===3?.40:.64; // setengah lebar busur kena
- var bladeOff=(combo===2||(player.sprintAtk&&!heavy))?lerp(-1.05,1.05,u):0; // bilah menyapu melintasi busur
+ if(player.sprintAtk)range+=heavy?26:22; // momentum lari memanjangkan langkah ayunan
+ var half=heavy?(player.sprintAtk?.95:.78):player.sprintAtk?1.0:combo===2?.62:combo===3?.40:.64; // setengah lebar busur kena
+ var bladeOff=player.sprintAtk&&!heavy?lerp(-1.35,1.35,u):combo===2?lerp(-1.05,1.05,u):0; // bilah menyapu melintasi busur
  var bladeSpeed=.8+.42*Math.sin(Math.PI*u);           // tercepat di tengah ayunan
- var base=player.derived.atk*(heavy?1.8*(player.sprintAtk?1.3:1):player.sprintAtk?1.15:combo===1?1:combo===2?1.1:1.2)*(1+.9*c); // ATK akhir dari stats
+ var base=player.derived.atk*(heavy?1.8*(player.sprintAtk?1.45:1):player.sprintAtk?1.3:combo===1?1:combo===2?1.1:1.2)*(1+.9*c); // ATK akhir dari stats
  allFoes().forEach(function(e){
   if(e.dead||sw.hit[e.id])return;
   var d=dist(player,e);
@@ -1571,13 +1585,13 @@ function sweepStrike(heavy,u){
   }
  });
  // tebasan berat dari atas menghantam tanah: debu & serpihan menyembur ke depan
- if(heavy&&!sw.grounded&&u>=(player.sprintAtk?.62:.52)){
+ if(heavy&&!sw.grounded&&u>=(player.sprintAtk?.85:.52)){
   sw.grounded=true;
   var gx=player.x+Math.cos(player.face)*(range*.72),gy=player.y+Math.sin(player.face)*(range*.72);
   burstEx(gx,gy,'#c9b18a',Math.round(14+16*c),240+160*c,{grav:420,drag:2.6,h:5,vh:130+90*c,life:.55,bounce:.3});
   burstEx(gx,gy,'#8a7a5c',10,150,{grav:120,drag:3.4,h:4,vh:46,life:.7});
-  if(c>.55||player.sprintAtk){shockwaves.push({x:gx,y:gy,r:8,max:player.sprintAtk?66:56+40*c,t:0,dmg:0});
-   cam.shake=Math.max(cam.shake,player.sprintAtk?4.2:3+3*c);camKick=Math.max(camKick,player.sprintAtk?1.2:1.4*c);}
+  if(c>.55||player.sprintAtk){shockwaves.push({x:gx,y:gy,r:8,max:player.sprintAtk?88:56+40*c,t:0,dmg:0});
+   cam.shake=Math.max(cam.shake,player.sprintAtk?5.5:3+3*c);camKick=Math.max(camKick,player.sprintAtk?1.6:1.4*c);}
  }
 }
 function criticalStrike(e){
@@ -2367,18 +2381,18 @@ function updatePlayer(dt){
  player.t+=dt;
  switch(player.state){
   case 'attack':{
-   var dur=.36,swA=player.swing;
+   var dur=player.sprintAtk?.50:.36,swA=player.swing;
    // lunge mengikuti kurva halus: mengerem saat antisipasi, melesat bersama
    // bilah, lalu meluncur berhenti — bukan kecepatan bertingkat yang patah
-   var lungePeak=player.sprintAtk?345:205;
+   var lungePeak=player.sprintAtk?390:205;
    var lunge=22+lungePeak*(player.sprintAtk
-    ?sstep(0,.09,player.t)*(1-sstep(.2,.35,player.t))   // momentum lari langsung diteruskan
+    ?sstep(0,.10,player.t)*(1-sstep(.30,.48,player.t))   // momentum lari langsung diteruskan
     :sstep(.05,.15,player.t)*(1-sstep(.21,.35,player.t)));
    approachVel(player,fx*lunge,fy*lunge,1350,dt);
-   if(player.t<.13)steerTarget(15,13,dt,inputMag,inputDir); // arah serangan masih bisa diarahkan ulang di awal ayunan
+   if(player.t<(player.sprintAtk?.16:.13))steerTarget(15,13,dt,inputMag,inputDir); // arah serangan masih bisa diarahkan ulang di awal ayunan
    if(swA&&player.t>=swA.from){
     if(!swA.whooshed){swA.whooshed=true;SFX.swing(false,0);
-     slashes.push({x:player.x,y:player.y,face:player.face,range:(player.sprintAtk?lightReach(2)+16:lightReach(player.combo)),t:0,heavy:false});}
+     slashes.push({x:player.x,y:player.y,face:player.face,range:(player.sprintAtk?lightReach(2)+22:lightReach(player.combo)),t:0,heavy:false,run:player.sprintAtk,life:player.sprintAtk?.30:.18});}
     if(player.t<=swA.to)sweepStrike(false,(player.t-swA.from)/(swA.to-swA.from));
    }
    if(player.t>=dur){player.state='idle';player.t=0;player.swing=null;
@@ -2389,17 +2403,17 @@ function updatePlayer(dt){
   case 'heavy':{
    var swH=player.swing,hc=swH?swH.charge:player.charge;
    var hlunge=player.sprintAtk
-    ?30+380*sstep(.02,.16,player.t)*(1-sstep(.34,.55,player.t)) // melompat masuk, lalu menghantam
+    ?30+420*sstep(.02,.20,player.t)*(1-sstep(.44,.72,player.t)) // melompat masuk, lalu menghantam
     :14+(245+45*hc)*sstep(.2,.33,player.t)*(1-sstep(.42,.58,player.t));
    approachVel(player,fx*hlunge,fy*hlunge,1450,dt);
    if(player.t<.22)steerTarget(14,12,dt,inputMag,inputDir);
    if(swH&&player.t>=swH.from){
     if(!swH.whooshed){swH.whooshed=true;SFX.swing(true,hc);
-     slashes.push({x:player.x,y:player.y,face:player.face,range:swordReach('heavy',hc)+(player.sprintAtk?18:0),t:0,heavy:true});
+     slashes.push({x:player.x,y:player.y,face:player.face,range:swordReach('heavy',hc)+(player.sprintAtk?26:0),t:0,heavy:true,run:player.sprintAtk,life:player.sprintAtk?.34:.18});
      if(hc>.6)camKick=Math.max(camKick,1.5*hc);}
     if(player.t<=swH.to)sweepStrike(true,(player.t-swH.from)/(swH.to-swH.from));
    }
-   if(player.t>=(player.sprintAtk?.64:.6)){player.state='idle';player.t=0;player.charge=0;player.swing=null;executeBuffered();}
+   if(player.t>=(player.sprintAtk?.80:.6)){player.state='idle';player.t=0;player.charge=0;player.swing=null;executeBuffered();}
    break;}
   case 'charging':{
    player.charge=Math.min(1,player.t/.85);
@@ -2499,6 +2513,14 @@ function updatePlayer(dt){
    if(player.skid&&Math.random()<.6)
     particles.push({x:player.x,y:player.y+10,vx:player.vx*.12+(Math.random()-.5)*36,vy:player.vy*.12+(Math.random()-.5)*36,h:5,vh:30,t:0,life:.4,color:'#cbb894',r:2.3});
    approachVel(player,dvx,dvy,accel,dt);
+   // Catat keadaan berlari untuk serangan lari: gerak cepat di tanah dengan
+   // input penuh. Saat lock-on, mundur/menyamping bukan lari menyerang.
+   var spNow=Math.hypot(player.vx,player.vy);
+   if(!player.airborne&&inputMag>.55&&spNow>145&&
+      (!lockTarget||lockTarget.dead||(player.vx*fx+player.vy*fy)/spNow>.25)){
+    player.runGrace=playTime+.28;
+    player.runDir=Math.atan2(player.vy,player.vx);
+   }
    if(lockTarget&&!lockTarget.dead&&!player.sprinting)
     turnToward(player,Math.atan2(lockTarget.y-player.y,lockTarget.x-player.x),15,dt);
    else if(inputMag>.14&&!blockHeld)
@@ -3044,7 +3066,7 @@ function update(dt){
   return p.t<p.life;
  });
  floaters=floaters.filter(function(f){f.t+=dt;f.y-=34*dt;return f.t<1.15;});
- slashes=slashes.filter(function(s){s.t+=dt;return s.t<.18;});
+ slashes=slashes.filter(function(s){s.t+=dt;return s.t<(s.life||.18);});
  shockwaves=shockwaves.filter(function(s){
   s.t+=dt;s.r+=(780-520*clamp(s.r/s.max,0,1))*dt; // mengembang cepat lalu melambat
   if(s.dmg>0&&!s.hitPlayer){var d=Math.hypot(player.x-s.x,player.y-s.y);
@@ -5553,18 +5575,21 @@ function poseModel(m,e,isPlayer,dt,now){
  // ---- pose aksi (menimpa lokomosi) ----
  var rollRot=0,bladeGlow=0,spinRot=0;
  if(st==='attack'){
-  var p=clamp(t/.34,0,1);
-  if(isPlayer&&player.sprintAtk){ // running light: tebasan menyapu sambil melesat, kaki tetap berlari
-   P.armRx=keyAt(p,[[0,-.5],[.18,-1.5],[.5,-1.55],[1,-.45]]);
-   P.armRz=keyAt(p,[[0,1.3],[.18,1.15],[.5,-1.2],[1,-.35]]);
-   P.twist=keyAt(p,[[0,-.95],[.18,-.85],[.5,.9],[1,.05]]);
-   P.lean=keyAt(p,[[0,.3],[.5,.48],[1,.16]]);
-   P.crouch=keyAt(p,[[0,.1],[.5,.16],[1,.05]]);
-   P.elbowR=keyAt(p,[[0,-.9],[.5,-.08],[1,-.5]]);
-   P.armLx=.85;P.elbowL=-.6;P.side=-.06;P.headX=.12;
-   P.legRx=-step*.95;P.legLx=step*.95;
-   P.kneeR=.35+Math.max(0,stepCos)*.75;P.kneeL=.35+Math.max(0,-stepCos)*.75;
-   bladeGlow=.6;
+  var p=clamp(t/((isPlayer&&player.sprintAtk)?.48:.34),0,1);
+  if(isPlayer&&player.sprintAtk){ // serangan lari ringan: putaran 360° tebasan menyapu sambil melesat, kaki tetap berlari
+   spinRot=Math.PI*2*sstep(.14,.68,p); // badan berputar penuh searah ayunan
+   P.armRx=keyAt(p,[[0,-.5],[.2,-1.55],[.6,-1.6],[1,-.45]]);
+   P.armRz=keyAt(p,[[0,1.35],[.2,1.25],[.6,-1.3],[1,-.35]]);
+   P.twist=keyAt(p,[[0,-1.0],[.2,-.9],[.6,.95],[1,.05]]);
+   P.lean=keyAt(p,[[0,.32],[.5,.52],[1,.16]]);
+   P.crouch=keyAt(p,[[0,.12],[.5,.2],[1,.05]]);
+   P.elbowR=keyAt(p,[[0,-.9],[.5,-.05],[1,-.5]]);
+   P.armLx=keyAt(p,[[0,.9],[.5,-1.2],[1,.4]]);P.armLz=.9;P.elbowL=-.35;
+   P.side=-.08;P.headX=.14;
+   P.legRx=-step*1.05;P.legLx=step*1.05;
+   P.kneeR=.4+Math.max(0,stepCos)*.85;P.kneeL=.4+Math.max(0,-stepCos)*.85;
+   bob+=Math.sin(Math.PI*clamp(p/.7,0,1))*.12; // sedikit terangkat saat berputar
+   bladeGlow=.85;
   }else if(player.combo===2){ // tebasan horizontal
    P.armRx=keyAt(p,[[0,-.28],[.3,-1.38],[.55,-1.42],[1,-.4]]);
    P.armRz=keyAt(p,[[0,-.2],[.3,1.05],[.55,-1.05],[1,-.3]]);
@@ -5602,8 +5627,8 @@ function poseModel(m,e,isPlayer,dt,now){
   P.legRx=-.48;P.legLx=.42;P.kneeR=.45;P.kneeL=.28;
   bladeGlow=.3+.7*player.charge;
  }else if(st==='heavy'&&isPlayer&&player.sprintAtk){
-  // running heavy: melompat, pedang dua tangan terangkat, lalu slam menghantam tanah
-  var hp3=clamp(t/.64,0,1);
+  // serangan lari berat: lompat tinggi, pedang dua tangan terangkat, lalu slam menghantam tanah
+  var hp3=clamp(t/.78,0,1);
   P.armRx=keyAt(hp3,[[0,-.4],[.28,2.85],[.5,3.0],[.68,-2.05],[.82,-1.55],[1,-.4]]);
   P.armLx=keyAt(hp3,[[0,.2],[.28,2.5],[.5,2.65],[.68,-1.7],[1,.3]]);
   P.elbowR=keyAt(hp3,[[0,-.6],[.5,-1.0],[.68,-.1],[1,-.5]]);
@@ -5619,8 +5644,8 @@ function poseModel(m,e,isPlayer,dt,now){
   P.kneeR=keyAt(hp3,[[0,.7],[.5,.95],[.7,.6],[1,.4]]);
   P.kneeL=keyAt(hp3,[[0,.55],[.5,.75],[.7,.45],[1,.3]]);
   P.side=0;
-  bob=Math.sin(Math.PI*clamp(hp3/.7,0,1))*.36; // badan terangkat selama lompatan
-  bladeGlow=.85;
+  bob=Math.sin(Math.PI*clamp(hp3/.72,0,1))*.58; // badan terangkat tinggi selama lompatan
+  bladeGlow=1;
  }else if(st==='heavy'){
   var hp2=clamp(t/.58,0,1);
   P.armRx=keyAt(hp2,[[0,-.28],[.48,2.75],[.68,-1.95],[.85,-1.5],[1,-.35]]);
@@ -5872,7 +5897,7 @@ function poseModel(m,e,isPlayer,dt,now){
  if(swinging)tStrength=Math.max(tStrength,.5);
  if(!isPlayer)tStrength*=.62;
  var tCol=isPlayer?
-   ((st==='skill'||st==='critical'||(st==='heavy'&&(player.charge>.45||player.sprintAtk))||
+   ((st==='skill'||st==='critical'||(st==='attack'&&player.sprintAtk)||(st==='heavy'&&(player.charge>.45||player.sprintAtk))||
      (st==='charging'&&player.charge>.7))?[1,.72,.3]:[.72,.84,1]):
    [.92,.46,.2];
  if(tStrength>.04&&state!=='menu'){
@@ -6033,11 +6058,11 @@ function syncEffects(dt,now){
   var mesh=slashMap.get(s);
   if(!mesh){
    mesh=new THREE.Mesh(slashGeo,new THREE.MeshBasicMaterial({
-    color:s.enemy?0xff9a6a:0xdceaff,transparent:true,opacity:.85,
+    color:s.enemy?0xff9a6a:s.run?(s.heavy?0xffc46a:0x9fe8ff):0xdceaff,transparent:true,opacity:.85,
     side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));
    mesh.renderOrder=6;slashMap.set(s,mesh);scene.add(mesh);
   }
-  var p=s.t/.18,r=(s.range/SC)*(.75+.45*p);
+  var p=s.t/(s.life||.18),r=(s.range/SC)*(.75+.45*p)*(s.run?1.18:1);
   mesh.position.set(X3(s.x),1.05,Z3(s.y));
   mesh.rotation.y=-s.face;
   mesh.scale.set(r,1,r);
