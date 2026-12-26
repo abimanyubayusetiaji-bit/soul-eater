@@ -264,8 +264,8 @@ body.touch #touch.playing{display:block}
   <button class="btn small" id="fsMenuBtn">MODE LAYAR PENUH</button>
   <div class="controls">
     <b>WASD / Panah</b><span>Bergerak</span>
-    <b>J / Klik Kiri</b><span>Serangan ringan — kombo 3× mengalir: tebas atas, sapu horizontal, tusukan. Jangkauannya mengikuti panjang bilah pedang; arah ayunan masih bisa diarahkan di awal gerakan</span>
-    <b>K / Tahan Klik Kanan</b><span>Serangan berat — tahan untuk charge (bar emas penuh = damage maksimal), lepas untuk menyerang</span>
+    <b>J / Klik Kiri</b><span>Serangan ringan — kombo 3× mengalir: tebas atas, sapu horizontal, tusukan. Saat sprint, serangan ringan berubah jadi tebasan menyapu sambil melesat ke depan (running attack). Jangkauannya mengikuti panjang bilah pedang; arah ayunan masih bisa diarahkan di awal gerakan</span>
+    <b>K / Tahan Klik Kanan</b><span>Serangan berat — tahan untuk charge (bar emas penuh = damage maksimal), lepas untuk menyerang. Saat sprint, serangan berat langsung keluar tanpa charge: lompatan tebasan dua tangan dari atas yang menghantam tanah</span>
     <b>Spasi</b><span>Lompat — lepas cepat untuk lompat pendek. Di udara tetap bisa menyerang ringan/berat dan melompati gelombang hantaman di tanah</span>
     <b>Shift</b><span>Roll menghindar (kebal sesaat) — tahan untuk sprint</span>
     <b>Tahan Ctrl</b><span>Blok / parry — tekan sesaat sebelum kena: perisai menyapu menangkis dan <b style="color:#ffe9a8">perfect parry</b> membuat senjata musuh terpental, musuh stagger terbuka, lalu serangan ringan untuk hit kritikal</span>
@@ -1181,8 +1181,12 @@ function riposteTarget(){
  });
  return best;
 }
+/* Lari = sprint aktif atau momentum kecepatan tinggi (mis. baru mendarat
+   dari sprint). Serangan saat lari adalah running attack tersendiri. */
+function isRunning(){return player.sprinting||Math.hypot(player.vx,player.vy)>262;}
 function tryAttack(heavy,charge){
  if(player.dead||player.guardBreak>0)return;
+ var wasIdle=player.state==='idle';
  if(player.state==='attack'&&!heavy&&player.t>.16&&player.t<.29){player.queued=true;return;} // buffer kombo
  if(busy()){
   if(canCancelFor('attack')){player.state='idle';player.t=0;player.queued=false;}
@@ -1212,14 +1216,20 @@ function tryAttack(heavy,charge){
  // Pedang sudah terangkat selama charge: ayunan mulai lebih dekat ke titik pukul.
  player.t=heavy?.20*charge:0;
  player.hitDone=false;player.queued=false;
- player.sprintAtk=player.sprinting;player.sprinting=false;
- if(!heavy)player.combo=(player.combo%3)+1;else player.combo=0;
+ /* Running attack hanya dari keadaan bebas bergerak, bukan lanjutan kombo:
+    ringan = tebasan menyapu sambil melesat, berat = lompatan slam dari atas. */
+ player.sprintAtk=wasIdle&&isRunning();
+ player.sprinting=false;
+ if(!heavy&&!player.sprintAtk)player.combo=(player.combo%3)+1;else player.combo=0;
+ if(player.sprintAtk)burst(player.x,player.y+10,'#cbb894',7,110); // debu tolakan kaki
  faceTarget(lockTarget?.7:.55); // hadap musuh yang di-lock; sisanya diputar selama windup
  /* Ayunan punya active frames: bilah menyapu busur selama jendela ini dan
     tiap musuh hanya kena sekali per ayunan. Whoosh berbunyi saat bilah
     benar-benar bergerak, bukan saat tombol ditekan. */
  player.swing={heavy:heavy,combo:player.combo,charge:charge,hit:{},
-  from:heavy?.26:.105,to:heavy?.43:.235,whooshed:false,grounded:false};
+  from:player.sprintAtk?(heavy?.30:.06):heavy?.26:.105,
+  to:player.sprintAtk?(heavy?.48:.20):heavy?.43:.235,
+  whooshed:false,grounded:false};
  player.swingHit=false;
 }
 function tryRoll(){
@@ -1277,6 +1287,7 @@ function startCharge(){
   else{bufferAction('charge',true);return;}
  }
  if(player.airborne){tryAttack(true,.35);return;} // di udara: serangan berat langsung, tanpa charge
+ if(isRunning()){tryAttack(true,0);return;} // sprint: running heavy langsung, tanpa charge
  player.state='charging';player.t=0;player.charge=0;player.chargeFull=false;player.swing=null;
  player.sprinting=false;player.blocking=false;player.combo=0;player.queued=false;
  faceTarget(lockTarget?.65:.5); // hadap musuh yang di-lock sambil charge
@@ -1523,12 +1534,12 @@ function sweepStrike(heavy,u){
  var sw=player.swing;if(!sw)return;
  var c=heavy?sw.charge:0;
  var combo=heavy?0:sw.combo;
- var range=heavy?swordReach('heavy',c):lightReach(combo);
- if(player.sprintAtk)range+=8; // momentum lari memanjangkan langkah ayunan
- var half=heavy?.78:combo===2?.62:combo===3?.40:.64; // setengah lebar busur kena
- var bladeOff=combo===2?lerp(-1.02,1.02,u):0;        // bilah menyapu melintasi busur
+ var range=heavy?swordReach('heavy',c):player.sprintAtk?lightReach(2):lightReach(combo);
+ if(player.sprintAtk)range+=heavy?18:16; // momentum lari memanjangkan langkah ayunan
+ var half=heavy?(player.sprintAtk?.86:.78):player.sprintAtk?.74:combo===2?.62:combo===3?.40:.64; // setengah lebar busur kena
+ var bladeOff=(combo===2||(player.sprintAtk&&!heavy))?lerp(-1.05,1.05,u):0; // bilah menyapu melintasi busur
  var bladeSpeed=.8+.42*Math.sin(Math.PI*u);           // tercepat di tengah ayunan
- var base=player.derived.atk*(heavy?1.8:combo===1?1:combo===2?1.1:1.2)*(1+.9*c); // ATK akhir dari stats
+ var base=player.derived.atk*(heavy?1.8*(player.sprintAtk?1.3:1):player.sprintAtk?1.15:combo===1?1:combo===2?1.1:1.2)*(1+.9*c); // ATK akhir dari stats
  allFoes().forEach(function(e){
   if(e.dead||sw.hit[e.id])return;
   var d=dist(player,e);
@@ -1560,13 +1571,13 @@ function sweepStrike(heavy,u){
   }
  });
  // tebasan berat dari atas menghantam tanah: debu & serpihan menyembur ke depan
- if(heavy&&!sw.grounded&&u>=.52){
+ if(heavy&&!sw.grounded&&u>=(player.sprintAtk?.62:.52)){
   sw.grounded=true;
   var gx=player.x+Math.cos(player.face)*(range*.72),gy=player.y+Math.sin(player.face)*(range*.72);
   burstEx(gx,gy,'#c9b18a',Math.round(14+16*c),240+160*c,{grav:420,drag:2.6,h:5,vh:130+90*c,life:.55,bounce:.3});
   burstEx(gx,gy,'#8a7a5c',10,150,{grav:120,drag:3.4,h:4,vh:46,life:.7});
-  if(c>.55){shockwaves.push({x:gx,y:gy,r:8,max:56+40*c,t:0,dmg:0});
-   cam.shake=Math.max(cam.shake,3+3*c);camKick=Math.max(camKick,1.4*c);}
+  if(c>.55||player.sprintAtk){shockwaves.push({x:gx,y:gy,r:8,max:player.sprintAtk?66:56+40*c,t:0,dmg:0});
+   cam.shake=Math.max(cam.shake,player.sprintAtk?4.2:3+3*c);camKick=Math.max(camKick,player.sprintAtk?1.2:1.4*c);}
  }
 }
 function criticalStrike(e){
@@ -2359,13 +2370,15 @@ function updatePlayer(dt){
    var dur=.36,swA=player.swing;
    // lunge mengikuti kurva halus: mengerem saat antisipasi, melesat bersama
    // bilah, lalu meluncur berhenti — bukan kecepatan bertingkat yang patah
-   var lungePeak=player.sprintAtk?270:205;
-   var lunge=22+lungePeak*sstep(.05,.15,player.t)*(1-sstep(.21,.35,player.t));
+   var lungePeak=player.sprintAtk?345:205;
+   var lunge=22+lungePeak*(player.sprintAtk
+    ?sstep(0,.09,player.t)*(1-sstep(.2,.35,player.t))   // momentum lari langsung diteruskan
+    :sstep(.05,.15,player.t)*(1-sstep(.21,.35,player.t)));
    approachVel(player,fx*lunge,fy*lunge,1350,dt);
    if(player.t<.13)steerTarget(15,13,dt,inputMag,inputDir); // arah serangan masih bisa diarahkan ulang di awal ayunan
    if(swA&&player.t>=swA.from){
     if(!swA.whooshed){swA.whooshed=true;SFX.swing(false,0);
-     slashes.push({x:player.x,y:player.y,face:player.face,range:lightReach(player.combo)+(player.sprintAtk?8:0),t:0,heavy:false});}
+     slashes.push({x:player.x,y:player.y,face:player.face,range:(player.sprintAtk?lightReach(2)+16:lightReach(player.combo)),t:0,heavy:false});}
     if(player.t<=swA.to)sweepStrike(false,(player.t-swA.from)/(swA.to-swA.from));
    }
    if(player.t>=dur){player.state='idle';player.t=0;player.swing=null;
@@ -2375,16 +2388,18 @@ function updatePlayer(dt){
    break;}
   case 'heavy':{
    var swH=player.swing,hc=swH?swH.charge:player.charge;
-   var hlunge=14+(player.sprintAtk?300:245+45*hc)*sstep(.2,.33,player.t)*(1-sstep(.42,.58,player.t));
+   var hlunge=player.sprintAtk
+    ?30+380*sstep(.02,.16,player.t)*(1-sstep(.34,.55,player.t)) // melompat masuk, lalu menghantam
+    :14+(245+45*hc)*sstep(.2,.33,player.t)*(1-sstep(.42,.58,player.t));
    approachVel(player,fx*hlunge,fy*hlunge,1450,dt);
    if(player.t<.22)steerTarget(14,12,dt,inputMag,inputDir);
    if(swH&&player.t>=swH.from){
     if(!swH.whooshed){swH.whooshed=true;SFX.swing(true,hc);
-     slashes.push({x:player.x,y:player.y,face:player.face,range:swordReach('heavy',hc)+(player.sprintAtk?8:0),t:0,heavy:true});
+     slashes.push({x:player.x,y:player.y,face:player.face,range:swordReach('heavy',hc)+(player.sprintAtk?18:0),t:0,heavy:true});
      if(hc>.6)camKick=Math.max(camKick,1.5*hc);}
     if(player.t<=swH.to)sweepStrike(true,(player.t-swH.from)/(swH.to-swH.from));
    }
-   if(player.t>=.6){player.state='idle';player.t=0;player.charge=0;player.swing=null;executeBuffered();}
+   if(player.t>=(player.sprintAtk?.64:.6)){player.state='idle';player.t=0;player.charge=0;player.swing=null;executeBuffered();}
    break;}
   case 'charging':{
    player.charge=Math.min(1,player.t/.85);
@@ -3099,6 +3114,78 @@ resize3D();
    supaya loading cepat; latar muncul utuh sesaat kemudian di balik menu. */
 var _envQueue=[];
 function deferEnv(order,fn){_envQueue.push({order:order,fn:fn});}
+
+/* Objek penghalang kamera: bila garis kamera->pemain melewati objek
+   (pohon, pilar, patung, peti), objek memudar transparan supaya pemain
+   tetap terlihat, lalu kembali normal begitu tidak menghalangi lagi.
+   Pohon instanced memakai atribut aFade per-instance di shader;
+   objek biasa memakai opacity materialnya sendiri (di-clone). */
+var occluders=[],instFadeMeshes={};
+function addFadeAttr(mesh){
+ var arr=new Float32Array(mesh.count);
+ for(var i=0;i<mesh.count;i++)arr[i]=1;
+ var at=new THREE.InstancedBufferAttribute(arr,1);
+ at.setUsage(THREE.DynamicDrawUsage);
+ mesh.geometry.setAttribute('aFade',at);
+ return at;
+}
+function fadeify(mat){
+ mat.transparent=true;mat.depthWrite=true;
+ mat.onBeforeCompile=function(shader){
+  shader.vertexShader='attribute float aFade;varying float vFade;\n'+shader.vertexShader.replace(
+   '#include <begin_vertex>','#include <begin_vertex>\n vFade=aFade;');
+  shader.fragmentShader='varying float vFade;\n'+shader.fragmentShader.replace(
+   '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=vFade;');
+ };
+ mat.customProgramCacheKey=function(){return 'instFade';};
+ return mat;
+}
+function registerOccluder(o){o.fade=1;o.target=1;occluders.push(o);return o;}
+function occluderMats(group){
+ var mats=[];
+ group.traverse(function(n){
+  if(n.isMesh){n.material=n.material.clone();
+   mats.push({mat:n.material,op:n.material.opacity,
+    tr:n.material.transparent,dw:n.material.depthWrite});}
+ });
+ return mats;
+}
+function applyOccluderFade(o){
+ if(o.parts)o.parts.forEach(function(pt){
+  var at=instFadeMeshes[pt.list];if(!at)return;
+  for(var i=0;i<pt.count;i++)at.array[pt.start+i]=o.fade;
+  at.needsUpdate=true;
+ });
+ if(o.mats)o.mats.forEach(function(m){
+  m.mat.opacity=m.op*o.fade;
+  m.mat.transparent=o.fade<.999||m.tr;
+  m.mat.depthWrite=o.fade>.55?m.dw:false;
+ });
+}
+function updateOcclusion(dt){
+ var active=state==='play'||state==='dead'||state==='victory';
+ var cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
+ var px=X3(player.x),py=1.15+player.jumpH,pz=Z3(player.y);
+ var dx=px-cx,dz=pz-cz,len2=dx*dx+dz*dz||.0001;
+ for(var i=0;i<occluders.length;i++){
+  var o=occluders[i],blocking=false;
+  if(active){
+   var t=((o.x-cx)*dx+(o.z-cz)*dz)/len2;
+   var tc=clamp(t,0,1);
+   var d=Math.hypot(o.x-(cx+dx*tc),o.z-(cz+dz*tc));
+   var y=cy+(py-cy)*tc;
+   var rr=o.r*(o.fade<.9?1.08:.94); // histeresis: tidak berkedip di tepi objek
+   var camInside=Math.hypot(o.x-cx,o.z-cz)<o.r*.95&&cy<o.y1;
+   blocking=(camInside||(t>.05&&t<.95&&d<rr))&&y<o.y1+.2&&y>o.y0-.6;
+  }
+  o.target=blocking?.16:1;
+  if(Math.abs(o.fade-o.target)>.002){
+   o.fade+=(o.target-o.fade)*(1-Math.exp(-dt*8.5));
+   if(Math.abs(o.fade-o.target)<=.002)o.fade=o.target;
+   applyOccluderFade(o);
+  }
+ }
+}
 
 /* ---------- tekstur prosedural ---------- */
 function canvasTex(w,h,draw,rx,ry){
@@ -3938,11 +4025,15 @@ deferEnv(3,function(){
  var stoneDark=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.022,roughness:.97,color:0x9a8f7c});
  pillars.forEach(function(p,i){
   var x=X3(p.x),z=Z3(p.y),r=p.r/SC,broken=(i%3===2),h=broken?1.9:4.3;
-  scene.add(box(r*2.5,.42,r*2.5,stoneDark,x,.21,z));
-  scene.add(cyl(r*.88,r,h,stone,x,.42+h/2,z,16));
-  if(!broken)scene.add(box(r*2.4,.4,r*2.4,stoneDark,x,.42+h+.2,z));
-  else{var fallen=cyl(r*.8,r*.9,2.1,stone,x+1.5,r*.8,z+.7,14);
-   fallen.rotation.z=Math.PI/2;fallen.rotation.y=.6;scene.add(fallen);}
+  var g=new THREE.Group();g.position.set(x,0,z);
+  g.add(box(r*2.5,.42,r*2.5,stoneDark,0,.21,0));
+  g.add(cyl(r*.88,r,h,stone,0,.42+h/2,0,16));
+  if(!broken)g.add(box(r*2.4,.4,r*2.4,stoneDark,0,.42+h+.2,0));
+  else{var fallen=cyl(r*.8,r*.9,2.1,stone,1.5,r*.8,.7,14);
+   fallen.rotation.z=Math.PI/2;fallen.rotation.y=.6;g.add(fallen);}
+  scene.add(g);
+  registerOccluder({x:x,z:z,r:Math.max(.95,r*1.35),y0:0,
+   y1:.42+h+(broken?.2:.62),mats:occluderMats(g)});
  });
  // patung kuno di sisi karpet
  [[1440,1620],[1960,1620],[1440,1980],[1960,1980]].forEach(function(p,idx){
@@ -3959,13 +4050,17 @@ deferEnv(3,function(){
   g.add(box(.4,.07,.08,std(0x9a7a3f,.5,.6),0,2.56,.42));
   if(idx===1)g.rotation.z=.045; // satu patung miring, dimakan usia
   scene.add(g);
+  registerOccluder({x:x,z:z,r:.85,y0:0,y1:3.9,mats:occluderMats(g)});
  });
  // pilar pintu masuk lingkaran boss
  [BOSS_HOME.x-170,BOSS_HOME.x+170].forEach(function(px){
   var x=X3(px),z=Z3(BOSS_HOME.y+BOSS_R);
-  scene.add(box(1.3,.5,1.3,stoneDark,x,.25,z));
-  scene.add(cyl(.44,.56,3.6,stone,x,2.3,z,14));
-  scene.add(box(1.25,.36,1.25,stoneDark,x,4.28,z));
+  var g=new THREE.Group();g.position.set(x,0,z);
+  g.add(box(1.3,.5,1.3,stoneDark,0,.25,0));
+  g.add(cyl(.44,.56,3.6,stone,0,2.3,0,14));
+  g.add(box(1.25,.36,1.25,stoneDark,0,4.28,0));
+  scene.add(g);
+  registerOccluder({x:x,z:z,r:.75,y0:0,y1:4.5,mats:occluderMats(g)});
  });
  /* ===== Vegetasi & pepohonan realistis (semua instanced) ===== */
  var mtx=new THREE.Matrix4(),q=new THREE.Quaternion(),eul=new THREE.Euler(),
@@ -3984,18 +4079,21 @@ deferEnv(3,function(){
   if(ao)geo.setAttribute('color',new THREE.Float32BufferAttribute(cols,3));
   geo.computeVertexNormals();return geo;
  }
- function windify(mat,amp){
+ function windify(mat,amp,alphaCut){
+  if(!alphaCut){mat.transparent=true;mat.depthWrite=true;}
   mat.onBeforeCompile=function(shader){
    shader.uniforms.uTime=grassTime;
-   shader.vertexShader='uniform float uTime;\n'+shader.vertexShader.replace(
+   shader.vertexShader='uniform float uTime;attribute float aFade;varying float vFade;\n'+shader.vertexShader.replace(
     '#include <begin_vertex>',
-    '#include <begin_vertex>\n'+
+    '#include <begin_vertex>\n vFade=aFade;\n'+
     '#ifdef USE_INSTANCING\n'+
     ' float wPhase=instanceMatrix[3][0]*.31+instanceMatrix[3][2]*.23;\n'+
     ' float wGust=.6+.4*sin(uTime*.7+instanceMatrix[3][0]*.05);\n'+
     ' transformed.x+=sin(uTime*.95+wPhase)*'+amp+'*wGust;\n'+
     ' transformed.z+=cos(uTime*.78+wPhase)*'+(amp*.72)+'*wGust;\n'+
     '#endif\n');
+   shader.fragmentShader='varying float vFade;\n'+shader.fragmentShader.replace(
+    '#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=vFade;');
   };
   mat.customProgramCacheKey=function(){return 'wind'+amp;};
   return mat;
@@ -4031,7 +4129,7 @@ deferEnv(3,function(){
  }
  rubble.castShadow=true;rubble.receiveShadow=true;scene.add(rubble);
  var logGeo=new THREE.CylinderGeometry(.15,.19,1,10);logGeo.rotateZ(Math.PI/2);
- var barkMat2=new THREE.MeshStandardMaterial({map:barkTex,bumpMap:barkTex,bumpScale:.04,roughness:1});
+ var barkMat2=fadeify(new THREE.MeshStandardMaterial({map:barkTex,bumpMap:barkTex,bumpScale:.04,roughness:1}));
  var LOG_N=15;
  var logs=new THREE.InstancedMesh(logGeo,barkMat2,LOG_N);
  for(i=0;i<LOG_N;i++){
@@ -4045,7 +4143,7 @@ deferEnv(3,function(){
   logs.setMatrixAt(i,mtx);
   pushCard(lx,.4,lz,.65+srand()*.5,0x63954e);
  }
- logs.castShadow=true;logs.receiveShadow=true;scene.add(logs);
+ logs.castShadow=true;logs.receiveShadow=true;logs.renderOrder=1;addFadeAttr(logs);scene.add(logs);
  var STUMP_N=11;
  var stumps=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.38,.52,12),barkMat2,STUMP_N);
  var stumpTops=new THREE.InstancedMesh(new THREE.CircleGeometry(.29,14),
@@ -4062,7 +4160,7 @@ deferEnv(3,function(){
   mtx.compose(new THREE.Vector3(sx2,.525*ss,sz2),q,scl);
   stumpTops.setMatrixAt(i,mtx);
  }
- stumps.castShadow=true;stumps.receiveShadow=true;scene.add(stumps);scene.add(stumpTops);
+ stumps.castShadow=true;stumps.receiveShadow=true;stumps.renderOrder=1;addFadeAttr(stumps);scene.add(stumps);scene.add(stumpTops);
  var MUSH_N=90;
  var mushStems=new THREE.InstancedMesh(new THREE.CylinderGeometry(.028,.045,.17,7),
   std(0xe8dcc4,1),MUSH_N);
@@ -4254,7 +4352,7 @@ deferEnv(3,function(){
    berryX.push([bx+Math.cos(ba2)*.5*bs,.42*bs+srand()*.3*bs,bz+Math.sin(ba2)*.5*bs]);
   }
  }
- bushes.castShadow=true;bushes.receiveShadow=true;scene.add(bushes);
+ bushes.castShadow=true;bushes.receiveShadow=true;bushes.renderOrder=1;addFadeAttr(bushes);scene.add(bushes);
  var berries=new THREE.InstancedMesh(new THREE.SphereGeometry(.038,8,6),
   new THREE.MeshStandardMaterial({color:0xc23a4a,roughness:.35}),Math.max(1,berryX.length));
  berryX.forEach(function(bp,i2){
@@ -4270,6 +4368,8 @@ deferEnv(3,function(){
  var pineCols=[0x38684a,0x437552,0x315c40];
  var sakuraCols=[0xf2b8cc,0xf7cede,0xefa8c0];
  function buildTree(tree,wx,wz){
+  var startIdx={trunk:trunkX.length,birch:birchX.length,branch:branchX.length,
+   blob:blobX.length,pine:pineX.length,fruit:fruitX.length,card:cardX.length};
   var s=tree.s,rot=tree.rot!==undefined?tree.rot:srand()*Math.PI*2;
   var seed=tree.seed!==undefined?tree.seed:srand()*10;
   var treeM=new THREE.Matrix4().compose(
@@ -4349,6 +4449,17 @@ deferEnv(3,function(){
   /* Serasah + bayangan kontak bergeser menjauhi matahari */
   litterX.push({x:wx-1.05*s,z:wz+.72*s,s:(tree.type==='pine'?1.95:2.5)*s,
    c:gCol.setRGB(.92+srand()*.14,.95+srand()*.1,.88+srand()*.1).getHex()});
+  /* Daftarkan pohon ini sebagai penghalang kamera: semua instance-nya
+     (batang, cabang, kanopi, kartu daun, buah) memudar bersama. */
+  var lists={trunk:trunkX,birch:birchX,branch:branchX,blob:blobX,
+   pine:pineX,fruit:fruitX,card:cardX},parts=[];
+  for(var ln in lists){
+   var cnt=lists[ln].length-startIdx[ln];
+   if(cnt>0)parts.push({list:ln,start:startIdx[ln],count:cnt});
+  }
+  registerOccluder({x:wx,z:wz,
+   r:(tree.type==='pine'?1.4:tree.type==='birch'?1.35:1.8)*s,y0:0,
+   y1:(tree.type==='pine'?7.1:tree.type==='birch'?5.8:5.3)*s,parts:parts});
  }
  TREES.forEach(function(tree){buildTree(tree,X3(tree.x),Z3(tree.y));});
  /* Pepohonan luar arena mengelilingi padang (tanpa tabrakan, di luar batas) */
@@ -4372,35 +4483,36 @@ deferEnv(3,function(){
    }
   });
  })();
- function makeInstanced(geo,mat,list,shadow){
+ function makeInstanced(geo,mat,list,shadow,name){
   if(!list.length)return null;
   var mesh=new THREE.InstancedMesh(geo,mat,list.length);
   list.forEach(function(item,i3){
    mesh.setMatrixAt(i3,item.m);
    if(item.c!==undefined)mesh.setColorAt(i3,gCol.set(item.c));
   });
-  mesh.castShadow=!!shadow;mesh.receiveShadow=true;
+  mesh.castShadow=!!shadow;mesh.receiveShadow=true;mesh.renderOrder=1;
+  if(name)instFadeMeshes[name]=addFadeAttr(mesh);
   scene.add(mesh);return mesh;
  }
  var trunkProfile=[[1.3,0],[1.08,.05],[.86,.22],[.7,.55],[.58,.85],[.5,1]]
   .map(function(p){return new THREE.Vector2(p[0],p[1]);});
  var trunkGeo=new THREE.LatheGeometry(trunkProfile,13);
- makeInstanced(trunkGeo,barkMat2,trunkX,true);
- makeInstanced(trunkGeo,new THREE.MeshStandardMaterial({
-  map:birchTex,bumpMap:birchTex,bumpScale:.012,roughness:.85}),birchX,true);
- makeInstanced(new THREE.CylinderGeometry(.34,1,1,7),barkMat2,branchX,true);
+ makeInstanced(trunkGeo,barkMat2,trunkX,true,'trunk');
+ makeInstanced(trunkGeo,fadeify(new THREE.MeshStandardMaterial({
+  map:birchTex,bumpMap:birchTex,bumpScale:.012,roughness:.85})),birchX,true,'birch');
+ makeInstanced(new THREE.CylinderGeometry(.34,1,1,7),barkMat2,branchX,true,'branch');
  var canopyMat=windify(new THREE.MeshStandardMaterial({
   map:leafTex,bumpMap:leafTex,bumpScale:.04,roughness:1,vertexColors:true}),'.03');
  makeInstanced(displacedGeo(new THREE.IcosahedronGeometry(1,PERF_HI?2:1),.4,true),
-  canopyMat,blobX,true);
+  canopyMat,blobX,true,'blob');
  var pineGeo=displacedGeo(new THREE.ConeGeometry(1,1,13,4),.22,true);
  var pineMat=windify(new THREE.MeshStandardMaterial({
   map:pineTex,bumpMap:pineTex,bumpScale:.03,roughness:1,vertexColors:true}),'.018');
- makeInstanced(pineGeo,pineMat,pineX,true);
- makeInstanced(new THREE.SphereGeometry(1,8,8),std(0xffffff,.5),fruitX,false);
+ makeInstanced(pineGeo,pineMat,pineX,true,'pine');
+ makeInstanced(new THREE.SphereGeometry(1,8,8),fadeify(std(0xffffff,.5)),fruitX,false,'fruit');
  /* Semua kartu daun (pohon, semak, batu, log) satu draw call */
  var cardMat=windify(new THREE.MeshStandardMaterial({
-  map:leafCardTex,alphaTest:.42,side:THREE.DoubleSide,roughness:1}),'.045');
+  map:leafCardTex,alphaTest:.42,side:THREE.DoubleSide,roughness:1}),'.045',true);
  var cards=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),cardMat,cardX.length);
  cardX.forEach(function(cd,i3){
   eul.set(cd.rx,cd.ry,cd.rz);q.setFromEuler(eul);
@@ -4409,7 +4521,7 @@ deferEnv(3,function(){
   cards.setMatrixAt(i3,mtx);
   cards.setColorAt(i3,gCol.set(cd.c));
  });
- cards.receiveShadow=true;scene.add(cards);
+ cards.receiveShadow=true;instFadeMeshes.card=addFadeAttr(cards);scene.add(cards);
  var litter=new THREE.InstancedMesh(new THREE.CircleGeometry(1,28),
   new THREE.MeshBasicMaterial({map:litterTex,transparent:true,depthWrite:false}),
   litterX.length);
@@ -4578,6 +4690,7 @@ scene.add(chestLight);
   ring.rotation.x=-Math.PI/2;ring.position.y=.035;ring.renderOrder=2;g.add(ring);
   g.userData={lid:lid,glint:glint,ring:ring,innerGlow:innerGlow,gem:gem};
   chestMeshes[ci]=g;scene.add(g);
+  registerOccluder({x:X3(def.x),z:Z3(def.y),r:.85,y0:0,y1:1.3,mats:occluderMats(g)});
  });
 })();
 function syncChests(now){
@@ -5441,7 +5554,18 @@ function poseModel(m,e,isPlayer,dt,now){
  var rollRot=0,bladeGlow=0,spinRot=0;
  if(st==='attack'){
   var p=clamp(t/.34,0,1);
-  if(player.combo===2){ // tebasan horizontal
+  if(isPlayer&&player.sprintAtk){ // running light: tebasan menyapu sambil melesat, kaki tetap berlari
+   P.armRx=keyAt(p,[[0,-.5],[.18,-1.5],[.5,-1.55],[1,-.45]]);
+   P.armRz=keyAt(p,[[0,1.3],[.18,1.15],[.5,-1.2],[1,-.35]]);
+   P.twist=keyAt(p,[[0,-.95],[.18,-.85],[.5,.9],[1,.05]]);
+   P.lean=keyAt(p,[[0,.3],[.5,.48],[1,.16]]);
+   P.crouch=keyAt(p,[[0,.1],[.5,.16],[1,.05]]);
+   P.elbowR=keyAt(p,[[0,-.9],[.5,-.08],[1,-.5]]);
+   P.armLx=.85;P.elbowL=-.6;P.side=-.06;P.headX=.12;
+   P.legRx=-step*.95;P.legLx=step*.95;
+   P.kneeR=.35+Math.max(0,stepCos)*.75;P.kneeL=.35+Math.max(0,-stepCos)*.75;
+   bladeGlow=.6;
+  }else if(player.combo===2){ // tebasan horizontal
    P.armRx=keyAt(p,[[0,-.28],[.3,-1.38],[.55,-1.42],[1,-.4]]);
    P.armRz=keyAt(p,[[0,-.2],[.3,1.05],[.55,-1.05],[1,-.3]]);
    P.twist=keyAt(p,[[0,0],[.3,-.8],[.55,.8],[1,0]]);
@@ -5462,9 +5586,11 @@ function poseModel(m,e,isPlayer,dt,now){
    P.innerZ=keyAt(p,[[0,0],[.52,.16],[1,0]]);
    P.elbowR=keyAt(p,[[0,-.55],[.32,-.9],[.52,-.12],[1,-.5]]);
   }
-  P.armLx=.45;P.elbowL=-.4;P.side=0;
-  P.legRx=-.42;P.legLx=.38;P.kneeR=.38;P.kneeL=.24;
-  bladeGlow=.35;
+  if(!(isPlayer&&player.sprintAtk)){
+   P.armLx=.45;P.elbowL=-.4;P.side=0;
+   P.legRx=-.42;P.legLx=.38;P.kneeR=.38;P.kneeL=.24;
+   bladeGlow=.35;
+  }
  }else if(st==='charging'){
   // pedang terangkat makin tinggi seiring charge; bergetar saat penuh
   var cg=easeOut(player.charge),trem=player.charge>=1?Math.sin(now*.09)*.035:0;
@@ -5475,6 +5601,26 @@ function poseModel(m,e,isPlayer,dt,now){
   P.armLx=.6;P.elbowL=-.5;P.side=0;
   P.legRx=-.48;P.legLx=.42;P.kneeR=.45;P.kneeL=.28;
   bladeGlow=.3+.7*player.charge;
+ }else if(st==='heavy'&&isPlayer&&player.sprintAtk){
+  // running heavy: melompat, pedang dua tangan terangkat, lalu slam menghantam tanah
+  var hp3=clamp(t/.64,0,1);
+  P.armRx=keyAt(hp3,[[0,-.4],[.28,2.85],[.5,3.0],[.68,-2.05],[.82,-1.55],[1,-.4]]);
+  P.armLx=keyAt(hp3,[[0,.2],[.28,2.5],[.5,2.65],[.68,-1.7],[1,.3]]);
+  P.elbowR=keyAt(hp3,[[0,-.6],[.5,-1.0],[.68,-.1],[1,-.5]]);
+  P.elbowL=keyAt(hp3,[[0,-.5],[.5,-.9],[.68,-.15],[1,-.5]]);
+  P.armRz=-.12;P.armLz=.12;
+  P.lean=keyAt(hp3,[[0,.25],[.5,-.22],[.7,.58],[1,.14]]);
+  P.crouch=keyAt(hp3,[[0,.1],[.5,.06],[.7,.34],[1,.05]]);
+  P.twist=keyAt(hp3,[[0,-.3],[.5,-.45],[.7,.25],[1,0]]);
+  P.innerZ=keyAt(hp3,[[0,0],[.5,-.05],[.7,.26],[1,0]]);
+  P.headX=keyAt(hp3,[[0,0],[.5,-.15],[.7,.22],[1,0]]);
+  P.legRx=keyAt(hp3,[[0,-.7],[.5,-.95],[.7,-.55],[1,-.4]]);
+  P.legLx=keyAt(hp3,[[0,.5],[.5,.75],[.7,.5],[1,.35]]);
+  P.kneeR=keyAt(hp3,[[0,.7],[.5,.95],[.7,.6],[1,.4]]);
+  P.kneeL=keyAt(hp3,[[0,.55],[.5,.75],[.7,.45],[1,.3]]);
+  P.side=0;
+  bob=Math.sin(Math.PI*clamp(hp3/.7,0,1))*.36; // badan terangkat selama lompatan
+  bladeGlow=.85;
  }else if(st==='heavy'){
   var hp2=clamp(t/.58,0,1);
   P.armRx=keyAt(hp2,[[0,-.28],[.48,2.75],[.68,-1.95],[.85,-1.5],[1,-.35]]);
@@ -5726,7 +5872,7 @@ function poseModel(m,e,isPlayer,dt,now){
  if(swinging)tStrength=Math.max(tStrength,.5);
  if(!isPlayer)tStrength*=.62;
  var tCol=isPlayer?
-   ((st==='skill'||st==='critical'||(st==='heavy'&&player.charge>.45)||
+   ((st==='skill'||st==='critical'||(st==='heavy'&&(player.charge>.45||player.sprintAtk))||
      (st==='charging'&&player.charge>.7))?[1,.72,.3]:[.72,.84,1]):
    [.92,.46,.2];
  if(tStrength>.04&&state!=='menu'){
@@ -6131,6 +6277,7 @@ function updateCamera(dt,now){
   camera.position.y+=(Math.cos(now*.071+.6)+Math.sin(now*.11))*.5*sh;
  }
  camera.lookAt(lookSmooth);
+ updateOcclusion(dt); // objek di antara kamera & pemain jadi transparan
  // matahari mengikuti pemain supaya bayangan pohon/karakter tetap ada di padang luas
  sunLight.position.set(X3(player.x)+SUN_DIR.x*48,SUN_DIR.y*48,Z3(player.y)+SUN_DIR.z*48);
  sunLight.target.position.set(X3(player.x),0,Z3(player.y));
