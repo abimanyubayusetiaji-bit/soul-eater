@@ -512,7 +512,7 @@ body.land-compact #btns{--tbtn:clamp(43px,12.5cqh,52px)}
     <b>H (saat tutorial)</b><span>Lewati langkah tutorial — Shift+H untuk keluar dari tutorial</span>
     <b>Esc / M / Tombol Gir</b><span>Menu pengaturan &amp; jeda — permainan berhenti selama menu terbuka: suara on/off &amp; volume, sensitivitas kamera, guncangan layar, layar penuh, ulangi tutorial, dan <b>keluar ke menu utama</b>. Di layar sentuh ketuk tombol gir di kanan atas</span>
   </div>
-  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh semua tombol kontrol berupa <b>ikon tanpa tulisan</b> supaya layar lega: joystick kiri untuk bergerak, ikon pedang = serangan ringan, ikon palu = serangan berat (tahan untuk charge), ikon panah melingkar = roll/sprint (tahan), ikon panah ke atas = lompat, ikon perisai = blok/parry, ikon kristal = remas Kristal Jiwa, ikon tongkat = sihir, ikon panah berputar = ganti sihir, ikon putaran pedang = skill, ikon target = lock musuh, ikon lingkaran bidik = aksi (api unggun/jiwa tertinggal), ikon tas di kanan atas = tas &amp; item, ikon gir = pengaturan. Dorong joystick penuh (berlari) lalu ketuk ikon pedang/palu untuk serangan lari yang animasinya berbeda. Dekati peti kuno sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> untuk membukanya. Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah, di atas joystick. Bos menunggu di dalam ruangan di utara — pintunya tersegel begitu kamu masuk. Seret layar untuk memutar kamera. Tampilan selalu mendatar dan menyesuaikan ukuran layar HP apa pun; di iPhone, untuk layar penuh tanpa address bar ketuk Bagikan → Tambahkan ke Layar Utama lalu buka dari ikonnya.</p>
+  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh semua tombol kontrol berupa <b>ikon tanpa tulisan</b> supaya layar lega: joystick kiri untuk bergerak, ikon pedang = serangan ringan, ikon palu = serangan berat (tahan untuk charge), ikon panah melingkar = roll/sprint (tahan), ikon panah ke atas = lompat, ikon perisai = blok/parry, ikon kristal = remas Kristal Jiwa, ikon tongkat = sihir, ikon panah berputar = ganti sihir, ikon putaran pedang = skill, ikon target = lock musuh, ikon lingkaran bidik = aksi (api unggun/jiwa tertinggal), ikon tas di kanan atas = tas &amp; item, ikon gir = pengaturan. Dorong joystick penuh (berlari) lalu ketuk ikon pedang/palu untuk serangan lari yang animasinya berbeda. Dekati peti kuno sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> untuk membukanya. Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah, di atas joystick. Bos menunggu di dalam ruangan besar di utara — pintunya tersegel begitu kamu masuk, dan tembok ruangan yang menghalangi kamera otomatis jadi transparan sampai pandanganmu bebas lagi, lalu kembali solid. Seret layar untuk memutar kamera. Tampilan selalu mendatar dan menyesuaikan ukuran layar HP apa pun; di iPhone, untuk layar penuh tanpa address bar ketuk Bagikan → Tambahkan ke Layar Utama lalu buka dari ikonnya.</p>
 </div>
 
 <div class="overlay hidden" id="died">
@@ -884,14 +884,14 @@ var BOSS_HOME={x:1700,y:380};
    tinggal di dalamnya. Pemain masuk lewat pintu selatan; begitu masuk,
    pintu tersegel kabut + jeruji sampai bos atau pemain tumbang.
    Musuh biasa tidak bisa masuk sama sekali. */
-var BOSS_ROOM={x1:1240,x2:2160,y1:110,y2:850};
-var BOSS_DOOR={x1:1610,x2:1790,y1:826,y2:874}; // celah pintu di dinding selatan
+var BOSS_ROOM={x1:1020,x2:2380,y1:110,y2:960}; // 1360x850, jauh lebih lapang dari aula lama (920x740)
+var BOSS_DOOR={x1:1600,x2:1800,y1:936,y2:984}; // celah pintu di dinding selatan
 var WALL_RECTS=[
- {x1:1216,x2:2184,y1:86,y2:134},   // dinding utara
- {x1:1216,x2:1264,y1:110,y2:850},  // dinding barat
- {x1:2136,x2:2184,y1:110,y2:850},  // dinding timur
- {x1:1216,x2:1610,y1:826,y2:874},  // dinding selatan kiri pintu
- {x1:1790,x2:2184,y1:826,y2:874}]; // dinding selatan kanan pintu
+ {x1:996,x2:2404,y1:86,y2:134},    // dinding utara
+ {x1:996,x2:1044,y1:110,y2:960},   // dinding barat
+ {x1:2356,x2:2404,y1:110,y2:960},  // dinding timur
+ {x1:996,x2:1600,y1:936,y2:984},   // dinding selatan kiri pintu
+ {x1:1800,x2:2404,y1:936,y2:984}]; // dinding selatan kanan pintu
 function inBossRoom(x,y,pad){
  pad=pad||0;
  return x>BOSS_ROOM.x1-pad&&x<BOSS_ROOM.x2+pad&&y>BOSS_ROOM.y1-pad&&y<BOSS_ROOM.y2+pad;
@@ -899,11 +899,11 @@ function inBossRoom(x,y,pad){
 function bossDoorSealed(){return bossActive&&!bossDead;}
 var pillars=[{x:500,y:520,r:36},{x:2900,y:520,r:36},{x:500,y:2120,r:34},{x:2900,y:2120,r:34},
  {x:1000,y:1120,r:32},{x:2400,y:1120,r:32},{x:700,y:1620,r:36},{x:2700,y:1620,r:36},
- {x:1420,y:720,r:30},{x:1980,y:720,r:30},{x:1420,y:300,r:30},{x:1980,y:300,r:30},
+ {x:1280,y:740,r:30},{x:2120,y:740,r:30},{x:1280,y:330,r:30},{x:2120,y:330,r:30},
  {x:1150,y:1920,r:30},{x:2250,y:1920,r:30}];
 var torches=[{x:1560,y:2050},{x:1840,y:2050},{x:1560,y:1650},{x:1840,y:1650},
  {x:1560,y:1250},{x:1840,y:1250},{x:700,y:1500},{x:2700,y:1500},{x:900,y:900},{x:2500,y:900},
- {x:1360,y:210},{x:2040,y:210},{x:1360,y:760},{x:2040,y:760}]; // brazier ruangan bos
+ {x:1170,y:240},{x:2230,y:240},{x:1170,y:820},{x:2230,y:820}]; // brazier ruangan bos
 /* Pepohonan hidup: oak berdaun lebar, pinus, birch, dan sakura langka.
    s = skala, r = radius tabrakan batang (kanopi di atas kepala). */
 var TREES=[
@@ -921,7 +921,7 @@ var TREES=[
  {x:2490,y:280,s:.95,type:'pine'},
  {x:800,y:1810,s:1.05,type:'oak'},{x:2600,y:1810,s:1.05,type:'oak'},
  {x:1110,y:1300,s:.95,type:'birch'},{x:2290,y:1300,s:.95,type:'birch'},
- {x:1260,y:1010,s:1,type:'pine'},{x:2140,y:1010,s:1,type:'pine'},
+ {x:1260,y:1150,s:1,type:'pine'},{x:2140,y:1150,s:1,type:'pine'},
  {x:720,y:620,s:1.12,type:'oak'},{x:2680,y:620,s:1.12,type:'oak'},
  {x:150,y:760,s:.9,type:'pine'},{x:3250,y:760,s:.9,type:'pine'},
  {x:150,y:2060,s:.95,type:'birch'},{x:3250,y:2060,s:.95,type:'birch'},
@@ -992,16 +992,16 @@ var ENEMY_DEFS=[
  {type:'spear',x:2220,y:1660,lvl:2,group:'jalan-timur',behavior:'follow'},
  // utara — elit sebelum boss: ksatria+raksasa berkelompok, gargoyle terbang
  {type:'dknight',x:900,y:860,group:'utara-barat',role:'leader',behavior:'patrol',
-  patrol:[[900,860],[760,760],[900,650],[1060,760]]},
+  patrol:[[900,860],[760,760],[900,650],[930,760]]},
  {type:'brute',x:790,y:960,group:'utara-barat',behavior:'follow'},
- {type:'cultist',x:1320,y:980,lvl:2,behavior:'guard'},
- {type:'gargoyle',x:1050,y:560,behavior:'wander'},
+ {type:'cultist',x:1320,y:1110,lvl:2,behavior:'guard'},
+ {type:'gargoyle',x:860,y:520,behavior:'wander'},
  {type:'wraith',x:2520,y:860,group:'utara-timur',role:'leader',behavior:'patrol',
-  patrol:[[2520,860],[2380,740],[2520,620],[2680,740]]},
+  patrol:[[2520,860],[2470,740],[2520,620],[2680,740]]},
  {type:'knight',x:2860,y:960,lvl:3,group:'utara-timur',behavior:'follow'},
- {type:'bandit',x:2080,y:980,lvl:2,behavior:'wander'},
- {type:'gargoyle',x:2380,y:620,group:'sayap-utara',role:'leader',behavior:'patrol',
-  patrol:[[2380,620],[2240,800],[2380,940],[2560,800]]},
+ {type:'bandit',x:2080,y:1110,lvl:2,behavior:'wander'},
+ {type:'gargoyle',x:2540,y:600,group:'sayap-utara',role:'leader',behavior:'patrol',
+  patrol:[[2540,600],[2430,800],[2520,960],[2680,780]]},
  {type:'harpy',x:2470,y:700,group:'sayap-utara',behavior:'follow'},
  {type:'slime',x:1700,y:1080,lvl:3,behavior:'guard'}
 ];
@@ -2871,7 +2871,7 @@ var TUTORIAL_STEPS=[
   touch:'Bila mati, kau bangkit di api unggun dan jiwa tertinggal di tempat kau gugur. Dekati penandanya dan ketuk <b>ikon aksi</b> untuk mengambilnya — mati lagi sebelumnya, jiwa hilang selamanya. Lanjutkan ke utara.',
   check:function(t){return t.dist>300;}},
  {title:'Bos, Level Berikutnya & Pengaturan',
-  desc:'Di utara ada <b>ruangan bos</b> berdinding &amp; beratap — hanya bos yang tinggal di dalamnya, musuh biasa tidak bisa masuk. Masuk lewat pintu selatannya dan pintu <b>tersegel</b> di belakangmu sampai bos atau kamu tumbang; bar HP bos muncul di bawah layar. Di bawah 50% HP bos masuk <b>fase 2</b>: lebih buas dengan jurus baru. Menang membuka <b>level berikutnya</b> (3 level, bos berbeda); tamat bisa <b>New Game+</b> yang lebih sulit. Terakhir: tekan <b>Esc</b> untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, layar penuh (juga tombol P), dan keluar ke menu utama. Buka menu pengaturan sekali untuk menyelesaikan tutorial!',
+  desc:'Di utara ada <b>ruangan bos</b> yang luas, berdinding &amp; beratap — hanya bos yang tinggal di dalamnya, musuh biasa tidak bisa masuk. Tembok yang menghalangi kamera otomatis jadi <b>transparan</b> sampai pandanganmu bebas lagi. Masuk lewat pintu selatannya dan pintu <b>tersegel</b> di belakangmu sampai bos atau kamu tumbang; bar HP bos muncul di bawah layar. Di bawah 50% HP bos masuk <b>fase 2</b>: lebih buas dengan jurus baru. Menang membuka <b>level berikutnya</b> (3 level, bos berbeda); tamat bisa <b>New Game+</b> yang lebih sulit. Terakhir: tekan <b>Esc</b> untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, layar penuh (juga tombol P), dan keluar ke menu utama. Buka menu pengaturan sekali untuk menyelesaikan tutorial!',
   touch:'Bos menunggu di dalam <b>ruangan</b> di utara — masuk pintunya, pintu tersegel sampai salah satu tumbang. Bos punya bar HP sendiri dan <b>fase 2</b> di bawah 50% HP. Menang membuka level berikutnya (3 level); tamat bisa New Game+. Terakhir: ketuk tombol <b>gir</b> di kanan atas untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, keluar ke menu utama. Buka sekali untuk menyelesaikan tutorial!',
   check:function(t){return t.openedSettings||t.dist>500;}}
 ];
@@ -3887,9 +3887,13 @@ resize3D();
 var _envQueue=[];
 function deferEnv(order,fn){_envQueue.push({order:order,fn:fn});}
 
-/* Objek penghalang kamera: bila garis kamera->pemain melewati objek
-   (pohon, pilar, patung, peti), objek memudar transparan supaya pemain
-   tetap terlihat, lalu kembali normal begitu tidak menghalangi lagi.
+/* Objek penghalang kamera: bila garis kamera->pemain (atau kamera->bos
+   saat pertarungan bos) melewati objek (pohon, pilar, patung, peti, dan
+   tembok ruangan bos), objek memudar transparan supaya pandangan tidak
+   terhalang, lalu kembali solid begitu tidak menghalangi lagi. Tembok
+   ruangan bos diuji per potongan segmen dinding (o.seg), bukan lingkaran
+   besar di tengah dinding, jadi bagian tembok yang benar-benar menutupi
+   kamera/pemain/bos selalu terdeteksi — termasuk di ujung & sudut ruangan.
    Pohon instanced memakai atribut aFade per-instance di shader;
    objek biasa memakai opacity materialnya sendiri (di-clone). */
 var occluders=[],instFadeMeshes={};
@@ -3917,8 +3921,8 @@ function occluderMats(group){
  var mats=[];
  group.traverse(function(n){
   if(n.isMesh){n.material=n.material.clone();
-   mats.push({mat:n.material,op:n.material.opacity,
-    tr:n.material.transparent,dw:n.material.depthWrite});}
+   mats.push({mesh:n,mat:n.material,op:n.material.opacity,
+    tr:n.material.transparent,dw:n.material.depthWrite,cast:n.castShadow});}
  });
  return mats;
 }
@@ -3932,27 +3936,74 @@ function applyOccluderFade(o){
   m.mat.opacity=m.op*o.fade;
   m.mat.transparent=o.fade<.999||m.tr;
   m.mat.depthWrite=o.fade>.55?m.dw:false;
+  if(m.mesh)m.mesh.castShadow=o.fade>.5?m.cast:false; // yang transparan tak lagi membayangi ruangan
  });
 }
+/* Jarak terdekat dua segmen 2D (XZ) + parameter s di segmen pertama. */
+function segClosest(ax,az,bx,bz,cx2,cz2,dx2,dz2){
+ var d1x=bx-ax,d1z=bz-az,d2x=dx2-cx2,d2z=dz2-cz2,rx=ax-cx2,rz=az-cz2;
+ var a=d1x*d1x+d1z*d1z,e=d2x*d2x+d2z*d2z,f=d2x*rx+d2z*rz,s,t;
+ if(a<=1e-9&&e<=1e-9){s=0;t=0;}
+ else if(a<=1e-9){s=0;t=clamp(f/e,0,1);}
+ else{
+  var c=d1x*rx+d1z*rz;
+  if(e<=1e-9){t=0;s=clamp(-c/a,0,1);}
+  else{
+   var b=d1x*d2x+d1z*d2z,den=a*e-b*b;
+   s=den>1e-9?clamp((b*f-c*e)/den,0,1):0;
+   t=(b*s+f)/e;
+   if(t<0){t=0;s=clamp(-c/a,0,1);}
+   else if(t>1){t=1;s=clamp((b-c)/a,0,1);}
+  }
+ }
+ return {s:s,d:Math.hypot(ax+d1x*s-(cx2+d2x*t),az+d1z*s-(cz2+d2z*t))};
+}
+function pointSegDist(px,pz,ax,az,bx,bz){
+ var dx=bx-ax,dz=bz-az,l2=dx*dx+dz*dz||1e-9;
+ var t=clamp(((px-ax)*dx+(pz-az)*dz)/l2,0,1);
+ return Math.hypot(px-(ax+dx*t),pz-(az+dz*t));
+}
+/* Apakah objek o menghalangi garis kamera (cx,cy,cz) -> target (tx,ty,tz)? */
+function occluderBlocking(o,cx,cy,cz,tx,ty,tz){
+ var rr=o.r*(o.fade<.9?1.12:.94); // histeresis: tidak berkedip di tepi objek
+ if(o.seg){ // potongan tembok: uji segmen dinding yang sebenarnya
+  var sg=o.seg;
+  // kamera sendiri menempel/di dalam tembok: tembok memenuhi layar
+  if(pointSegDist(cx,cz,sg.x1,sg.z1,sg.x2,sg.z2)<.58&&cy<o.y1+.2&&cy>o.y0-.6)return true;
+  var hit=segClosest(cx,cz,tx,tz,sg.x1,sg.z1,sg.x2,sg.z2);
+  if(hit.d>=rr)return false;
+  // hanya dekat ujung target = tembok di belakang pemain/bos, bukan penghalang
+  if(hit.s>.97&&hit.d>.14)return false;
+  if(hit.s<.02&&hit.d>.14)return false;
+  var y=cy+(ty-cy)*hit.s;
+  return y<o.y1+.2&&y>o.y0-.6;
+ }
+ var dx=tx-cx,dz=tz-cz,len2=dx*dx+dz*dz||.0001;
+ var t=((o.x-cx)*dx+(o.z-cz)*dz)/len2;
+ var tc=clamp(t,0,1);
+ var d=Math.hypot(o.x-(cx+dx*tc),o.z-(cz+dz*tc));
+ var y2=cy+(ty-cy)*tc;
+ var camInside=Math.hypot(o.x-cx,o.z-cz)<o.r*.95&&cy<o.y1;
+ return (camInside||(t>.05&&t<.95&&d<rr))&&y2<o.y1+.2&&y2>o.y0-.6;
+}
 function updateOcclusion(dt){
- var active=state==='play'||state==='dead'||state==='victory';
+ var active=state==='play'||state==='dead'||state==='victory'||state==='settings';
  var cx=camera.position.x,cy=camera.position.y,cz=camera.position.z;
  var px=X3(player.x),py=1.15+player.jumpH,pz=Z3(player.y);
- var dx=px-cx,dz=pz-cz,len2=dx*dx+dz*dz||.0001;
+ // saat bos aktif, tembok yang menutupi bos juga ikut transparan
+ var bossT=(active&&typeof bossActive!=='undefined'&&bossActive&&
+  typeof boss!=='undefined'&&boss&&!boss.dead)?
+  {x:X3(boss.x),y:1.35*(boss.scale||1),z:Z3(boss.y)}:null;
  for(var i=0;i<occluders.length;i++){
   var o=occluders[i],blocking=false;
   if(active){
-   var t=((o.x-cx)*dx+(o.z-cz)*dz)/len2;
-   var tc=clamp(t,0,1);
-   var d=Math.hypot(o.x-(cx+dx*tc),o.z-(cz+dz*tc));
-   var y=cy+(py-cy)*tc;
-   var rr=o.r*(o.fade<.9?1.08:.94); // histeresis: tidak berkedip di tepi objek
-   var camInside=Math.hypot(o.x-cx,o.z-cz)<o.r*.95&&cy<o.y1;
-   blocking=(camInside||(t>.05&&t<.95&&d<rr))&&y<o.y1+.2&&y>o.y0-.6;
+   blocking=occluderBlocking(o,cx,cy,cz,px,py,pz)||
+    (bossT?occluderBlocking(o,cx,cy,cz,bossT.x,bossT.y,bossT.z):false);
   }
-  o.target=blocking?.16:1;
+  o.target=blocking?(o.minFade!==undefined?o.minFade:.16):1;
   if(Math.abs(o.fade-o.target)>.002){
-   o.fade+=(o.target-o.fade)*(1-Math.exp(-dt*8.5));
+   var rate=o.target<o.fade?11:6.5; // cepat jadi transparan, halus kembali solid
+   o.fade+=(o.target-o.fade)*(1-Math.exp(-dt*rate));
    if(Math.abs(o.fade-o.target)<=.002)o.fade=o.target;
    applyOccluderFade(o);
   }
@@ -4634,7 +4685,7 @@ deferEnv(1,function(){
   new THREE.MeshBasicMaterial({map:macroTex,transparent:true,opacity:.85,depthWrite:false}));
  macro.rotation.x=-Math.PI/2;macro.position.y=.012;macro.renderOrder=1;scene.add(macro);
  // jalan tanah dari api unggun ke lingkaran boss
- var pathTop=905; // jalan tanah berakhir di depan pintu ruangan bos
+ var pathTop=1015; // jalan tanah berakhir di depan pintu ruangan bos
  var carpetLen=(BONFIRE.y-pathTop)/SC;
  var carpet=new THREE.Mesh(new THREE.PlaneGeometry(3.1,carpetLen),
   new THREE.MeshStandardMaterial({map:pathTex,roughness:1,transparent:true,
@@ -4682,7 +4733,7 @@ deferEnv(1,function(){
  });
  bounds.castShadow=true;bounds.receiveShadow=true;scene.add(bounds);
  // lingkaran ritual di lantai ruangan bos, mengelilingi takhta
- [[3.36,.4],[2.76,.22]].forEach(function(r){
+ [[4.2,.4],[3.5,.22]].forEach(function(r){
   var ring=new THREE.Mesh(new THREE.RingGeometry(r[0]-.07,r[0],72),
    new THREE.MeshBasicMaterial({color:0xc98a3a,transparent:true,opacity:r[1],side:THREE.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;ring.position.set(X3(BOSS_HOME.x),.025,Z3(BOSS_HOME.y));
@@ -4826,7 +4877,7 @@ deferEnv(3,function(){
  });
  // pilar mengapit pintu masuk ruangan bos
  [BOSS_HOME.x-170,BOSS_HOME.x+170].forEach(function(px){
-  var x=X3(px),z=Z3(905);
+  var x=X3(px),z=Z3(1045);
   var g=new THREE.Group();g.position.set(x,0,z);
   g.add(box(1.3,.5,1.3,stoneDark,0,.25,0));
   g.add(cyl(.44,.56,3.6,stone,0,2.3,0,14));
@@ -5507,7 +5558,7 @@ function syncChests(now){
    merah menuju takhta, panji, dan pintu selatan berjeruji + kabut segel.
    Atap memudar saat pemain/kamera di dalam supaya pertarungan tetap
    terlihat; dinding yang menghalangi kamera ikut memudar (occluder). */
-var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoomBannerMat=null,bossSealAmt=0;
+var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossBannerMats=[],bossSealAmt=0;
 (function(){
  var rx1=X3(BOSS_ROOM.x1),rx2=X3(BOSS_ROOM.x2),rz1=Z3(BOSS_ROOM.y1),rz2=Z3(BOSS_ROOM.y2);
  var rcx=(rx1+rx2)/2,rcz=(rz1+rz2)/2,rw=rx2-rx1,rd=rz2-rz1,wallH=4.8,thick=.96;
@@ -5516,19 +5567,30 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
  var darkMat2=std(0x4a4038,.95);
  var goldMat2=std(0xc9a24f,.42,.72);
  function wallSeg(cx,cz,w,d){
-  var g=new THREE.Group();g.position.set(cx,0,cz);
-  g.add(box(w,wallH,d,wallMat,0,wallH/2,0));
-  g.add(box(w+.22,.34,d+.22,trimMat,0,wallH+.17,0));        // lis atas
-  g.add(box(w+.18,.5,d+.18,trimMat,0,.25,0));               // alas dinding
   var alongX=w>d,len=Math.max(w,d);
-  for(var i=0;i<Math.floor(len/1.15);i++){                  // benteng kecil di puncak dinding
-   var off=-len/2+.65+i*1.15;
-   g.add(box(alongX?.62:thick+.1,.52,alongX?thick+.1:.62,trimMat,
-    alongX?off:0,wallH+.6,alongX?0:off));
+  var nChunk=Math.max(1,Math.round(len/5.4)),chunk=len/nChunk;
+  for(var ci=0;ci<nChunk;ci++){
+   var off=-len/2+chunk*(ci+.5);
+   var gx=cx+(alongX?off:0),gz=cz+(alongX?0:off);
+   var cw=alongX?chunk:w,cd=alongX?d:chunk;
+   var g=new THREE.Group();g.position.set(gx,0,gz);
+   g.add(box(cw,wallH,cd,wallMat,0,wallH/2,0));
+   g.add(box(cw+(alongX?0:.22),.34,cd+(alongX?.22:0),trimMat,0,wallH+.17,0)); // lis atas
+   g.add(box(cw+(alongX?0:.18),.5,cd+(alongX?.18:0),trimMat,0,.25,0));       // alas dinding
+   var nMer=Math.max(2,Math.round(chunk/1.15));
+   for(var i=0;i<nMer;i++){                                 // benteng kecil di puncak dinding
+    var mo=-chunk/2+chunk*(i+.5)/nMer;
+    g.add(box(alongX?.62:thick+.1,.52,alongX?thick+.1:.62,trimMat,
+     alongX?mo:0,wallH+.6,alongX?0:mo));
+   }
+   scene.add(g);
+   // occluder segmen per potongan: potongan tembok yang menghalangi garis
+   // kamera->pemain/bos jadi transparan, sisanya tetap solid; begitu
+   // pandangan bebas lagi, potongan itu kembali solid
+   registerOccluder({seg:alongX?{x1:gx-chunk/2,z1:gz,x2:gx+chunk/2,z2:gz}
+                               :{x1:gx,z1:gz-chunk/2,x2:gx,z2:gz+chunk/2},
+    r:.74,y0:0,y1:wallH+.9,minFade:.1,mats:occluderMats(g)});
   }
-  scene.add(g);
-  registerOccluder({x:cx,z:cz,r:Math.max(w,d)/2+.4,y0:0,y1:wallH+.9,mats:occluderMats(g)});
-  return g;
  }
  wallSeg(rcx,rz1-thick/2+.24,rw+thick,thick);               // utara
  wallSeg(rx1-thick/2+.24,rcz,thick,rd);                     // barat
@@ -5550,7 +5612,7 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
   new THREE.MeshStandardMaterial({color:0xff8c3a,emissive:0xff5a14,emissiveIntensity:1.9,roughness:.3}));
  emblemCore.position.copy(emblem.position);lintel.add(emblemCore);
  scene.add(lintel);
- registerOccluder({x:rcx,z:rz2,r:2.5,y0:2.6,y1:wallH+.9,mats:occluderMats(lintel)});
+ registerOccluder({seg:{x1:rcx-doorHalf-.3,z1:rz2+.24,x2:rcx+doorHalf+.3,z2:rz2+.24},r:.74,y0:2.6,y1:wallH+.9,minFade:.1,mats:occluderMats(lintel)});
  // menara sudut berkerucut
  [[rx1,rz1],[rx2,rz1],[rx1,rz2],[rx2,rz2]].forEach(function(cn){
   var g=new THREE.Group();g.position.set(cn[0],0,cn[1]);
@@ -5562,16 +5624,16 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
    0,4.7,cn[1]<rcz?-1.08:1.08);
   g.add(win);
   scene.add(g);
-  registerOccluder({x:cn[0],z:cn[1],r:1.5,y0:0,y1:8.2,mats:occluderMats(g)});
+  registerOccluder({x:cn[0],z:cn[1],r:1.5,y0:0,y1:8.2,minFade:.12,mats:occluderMats(g)});
  });
  // lantai batu ruangan + karpet merah ke takhta
  var floorSlab=box(rw+.6,.09,rd+.6,new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.015,roughness:.9,color:0x9d9180}),rcx,.045,rcz);
  floorSlab.castShadow=false;scene.add(floorSlab);
- var carpet2=new THREE.Mesh(new THREE.PlaneGeometry(2.7,rd-1.6),
+ var carpet2=new THREE.Mesh(new THREE.PlaneGeometry(3.4,rd-1.6),
   new THREE.MeshStandardMaterial({color:0x7e1f18,roughness:1}));
  carpet2.rotation.x=-Math.PI/2;carpet2.position.set(rcx,.105,rcz+.4);
  carpet2.receiveShadow=true;carpet2.renderOrder=2;scene.add(carpet2);
- [-1.42,1.42].forEach(function(off){
+ [-1.78,1.78].forEach(function(off){
   var trim=new THREE.Mesh(new THREE.PlaneGeometry(.14,rd-1.6),
    new THREE.MeshStandardMaterial({color:0xc9a24f,roughness:.7}));
   trim.rotation.x=-Math.PI/2;trim.position.set(rcx+off,.106,rcz+.4);
@@ -5592,27 +5654,34 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
  var throneGem=new THREE.Mesh(new THREE.OctahedronGeometry(.34),
   new THREE.MeshStandardMaterial({color:0xff8c3a,emissive:0xff5a14,emissiveIntensity:2.2,roughness:.25}));
  throneGem.position.set(0,3.45,-.42);throne.add(throneGem);
+ throne.scale.set(1.18,1.08,1.18);
  scene.add(throne);
- registerOccluder({x:rcx,z:rz1+1.15,r:1.9,y0:0,y1:4.6,mats:occluderMats(throne)});
+ registerOccluder({x:rcx,z:rz1+1.15,r:2.2,y0:0,y1:4.9,mats:occluderMats(throne)});
  // panji di dinding dalam (warnanya mengikuti tema level)
- bossRoomBannerMat=new THREE.MeshStandardMaterial({color:0x9e2b20,roughness:1,side:THREE.DoubleSide});
- [[rx1+.62,rcz-3.6,Math.PI/2],[rx1+.62,rcz+3.6,Math.PI/2],
-  [rx2-.62,rcz-3.6,-Math.PI/2],[rx2-.62,rcz+3.6,-Math.PI/2],
-  [rcx-4.6,rz1+.62,0],[rcx+4.6,rz1+.62,0]].forEach(function(bp){
-  var bn=new THREE.Mesh(new THREE.PlaneGeometry(1.5,3.1),bossRoomBannerMat);
-  bn.position.set(bp[0],2.85,bp[1]);bn.rotation.y=bp[2];
-  bn.userData.baseRotY=bp[2];
-  bn.castShadow=true;scene.add(bn);banners.push(bn);
-  var rod=cyl(.035,.035,1.8,goldMat2,bp[0],4.45,bp[1],8);
-  rod.rotation.z=Math.PI/2;rod.rotation.y=bp[2];scene.add(rod);
+ [[rx1+.62,rcz-5.4,Math.PI/2],[rx1+.62,rcz+5.4,Math.PI/2],
+  [rx2-.62,rcz-5.4,-Math.PI/2],[rx2-.62,rcz+5.4,-Math.PI/2],
+  [rcx-6.6,rz1+.62,0],[rcx+6.6,rz1+.62,0]].forEach(function(bp){
+  var bg=new THREE.Group();bg.position.set(bp[0],2.9,bp[1]);
+  bg.userData.baseRotY=bp[2];bg.rotation.y=bp[2];
+  var bn=new THREE.Mesh(new THREE.PlaneGeometry(1.7,3.3),
+   new THREE.MeshStandardMaterial({color:0x9e2b20,roughness:1,side:THREE.DoubleSide}));
+  bn.castShadow=true;bg.add(bn);
+  var rod=cyl(.035,.035,2.0,goldMat2,0,1.72,0,8);
+  rod.rotation.z=Math.PI/2;bg.add(rod);
+  scene.add(bg);banners.push(bg);
+  // panji ikut transparan bila menghalangi kamera, seperti temboknya
+  var occ=registerOccluder({x:bp[0],z:bp[1],r:1.05,y0:1.1,y1:4.7,minFade:.1,mats:occluderMats(bg)});
+  bossBannerMats.push(occ.mats[0].mat); // warna panji mengikuti tema level
  });
  // balok atap + lampu gantung cincin lilin
  var beamMat=std(0x4a3421,.95,0,woodTex,.02);
- for(var bi=0;bi<5;bi++){
-  var bz=rz1+1.8+bi*(rd-3.6)/4;
-  scene.add(box(rw+.8,.34,.42,beamMat,rcx,wallH+.55,bz));
+ beamMat.transparent=true;bossRoofMats.push(beamMat); // balok ikut memudar bersama atap
+ for(var bi=0;bi<7;bi++){
+  var bz=rz1+1.8+bi*(rd-3.6)/6;
+  var beam=box(rw+.8,.34,.42,beamMat,rcx,wallH+.55,bz);
+  scene.add(beam);bossRoofMeshes.push(beam);
  }
- [-3.4,3.4].forEach(function(off){
+ [-5.2,0,5.2].forEach(function(off){
   var ch=new THREE.Group();ch.position.set(rcx,wallH+.35,rcz+off);
   ch.add(cyl(.03,.03,1.15,darkMat2,0,-.57,0,6));
   var ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.07,8,26),goldMat2);
@@ -5624,22 +5693,26 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
    candle.position.set(Math.cos(ca)*.85,-1.02,Math.sin(ca)*.85);ch.add(candle);
   }
   scene.add(ch);
+  // lampu gantung ikut transparan bila menghalangi garis kamera
+  registerOccluder({x:rcx,z:rcz+off,r:1.05,y0:3.55,y1:4.55,minFade:.12,mats:occluderMats(ch)});
  });
  // atap pelana: terlihat dari luar, memudar saat pemain di dalam
  var roofMat=new THREE.MeshStandardMaterial({color:0x5e3a30,roughness:.95,transparent:true,side:THREE.DoubleSide});
  var roofMat2=new THREE.MeshStandardMaterial({color:0x6e4438,roughness:.95,transparent:true,side:THREE.DoubleSide});
  bossRoofMats=[roofMat,roofMat2];
- var roofLen=Math.hypot(rw/2+1.1,2.5);
+ var roofLen=Math.hypot(rw/2+1.1,3.4);
  [-1,1].forEach(function(side){
   var panel=new THREE.Mesh(new THREE.BoxGeometry(roofLen,.16,rd+2.2),side<0?roofMat:roofMat2);
-  panel.position.set(rcx+side*(rw/4+.28),wallH+1.62,rcz);
-  panel.rotation.z=-side*Math.atan2(2.5,rw/2+1.1);
+  panel.position.set(rcx+side*(rw/4+.28),wallH+2.19,rcz);
+  panel.rotation.z=-side*Math.atan2(3.4,rw/2+1.1);
   panel.castShadow=true;panel.receiveShadow=true;scene.add(panel);bossRoofMeshes.push(panel);
  });
- scene.add(box(.5,.42,rd+2.3,trimMat,rcx,wallH+2.92,rcz)); // bubungan
+ var ridgeMat=trimMat.clone();ridgeMat.transparent=true;bossRoofMats.push(ridgeMat);
+ var ridge=box(.5,.42,rd+2.3,ridgeMat,rcx,wallH+3.82,rcz); // bubungan
+ scene.add(ridge);bossRoofMeshes.push(ridge);
  [rz1-.55,rz2+.55].forEach(function(gz){ // segitiga gable ujung atap
   var shape=new THREE.Shape();
-  shape.moveTo(-rw/2-.7,0);shape.lineTo(rw/2+.7,0);shape.lineTo(0,2.62);shape.closePath();
+  shape.moveTo(-rw/2-.7,0);shape.lineTo(rw/2+.7,0);shape.lineTo(0,3.55);shape.closePath();
   var gable=new THREE.Mesh(new THREE.ShapeGeometry(shape),
    new THREE.MeshStandardMaterial({map:wallTex,roughness:.95,transparent:true,side:THREE.DoubleSide,color:0xb8ab96}));
   gable.position.set(rcx,wallH+.34,gz);gable.castShadow=true;scene.add(gable);
@@ -5659,6 +5732,8 @@ var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoo
   bossDoorBars.add(box(doorHalf*2,.13,.09,ironMat,0,-hy,0));
  });
  bossDoorBars.visible=false;scene.add(bossDoorBars);
+ registerOccluder({seg:{x1:rcx-doorHalf,z1:rz2+.24,x2:rcx+doorHalf,z2:rz2+.24},
+  r:.6,y0:0,y1:3.7,minFade:.12,mats:occluderMats(bossDoorBars)});
  bossDoorFog=new THREE.Mesh(new THREE.PlaneGeometry(doorHalf*2,wallH-1.05),
   new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
  bossDoorFog.position.set(rcx,(wallH-1.05)/2,rz2+thick/2-.24);
@@ -7413,8 +7488,8 @@ function applyLevelTheme(n){
   sunCoreRef.position.copy(SUN_DIR).multiplyScalar(330);
  if(typeof clouds!=='undefined'&&clouds)
   clouds.forEach(function(c){if(c.material)c.material.color.setHex(th.cloudTint);});
- if(typeof bossRoomBannerMat!=='undefined'&&bossRoomBannerMat)
-  bossRoomBannerMat.color.setHex(n===1?0x9e2b20:n===2?0x4a2a6e:0x2a0f16);
+ if(typeof bossBannerMats!=='undefined'&&bossBannerMats)
+  bossBannerMats.forEach(function(m){m.color.setHex(n===1?0x9e2b20:n===2?0x4a2a6e:0x2a0f16);});
 }
 
 /* Boot setelah halaman termuat & menu terlukis: bangun lingkungan,
