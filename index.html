@@ -70,8 +70,8 @@ body.pseudo-fs #menu .controls,body.pseudo-fs #menu .lore{display:none}
 body.pseudo-fs h1.title{font-size:clamp(48px,11vw,96px)}
 @media (max-height:560px){body.pseudo-fs h1.title{font-size:40px}body.pseudo-fs #menu .subtitle{display:none}body.pseudo-fs #menu .btn{margin-top:8px;padding:10px 30px;min-height:44px}body.pseudo-fs .lvlBtn{padding:7px 12px 6px}}
 /* ---------- HUD ---------- */
-#hud{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .6s}
-#hud.on{opacity:1}
+#hud{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .6s,visibility 0s linear .6s}
+#hud.on{opacity:1;visibility:visible;transition:opacity .6s}
 #bars{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:16px;width:min(340px,52vw)}
 .bar{height:14px;background:rgba(0,0,0,.65);border:1px solid rgba(216,190,140,.55);margin-bottom:5px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.7)}
 .bar .fill{height:100%;transition:width .18s ease-out}
@@ -87,7 +87,8 @@ body.pseudo-fs h1.title{font-size:clamp(48px,11vw,96px)}
 #chargeBar.full{border-color:#ffe9a8;box-shadow:0 0 14px rgba(255,201,90,.85)}
 /* slot sihir & skill */
 #spellBar{margin-top:8px;display:flex;gap:6px;align-items:stretch;pointer-events:none}
-.slot{width:46px;height:52px;background:rgba(6,8,14,.72);border:1px solid rgba(140,170,220,.45);color:#cfe0f4;text-align:center;padding:4px 2px 2px;position:relative;cursor:pointer;pointer-events:auto;font-family:Cinzel,serif}
+.slot{width:46px;height:52px;background:rgba(6,8,14,.72);border:1px solid rgba(140,170,220,.45);color:#cfe0f4;text-align:center;padding:4px 2px 2px;position:relative;cursor:pointer;pointer-events:auto;touch-action:none;font-family:Cinzel,serif}
+.slot:active{border-color:#ffe9a8;background:rgba(52,64,104,.92)}
 .slot svg{width:22px;height:22px;display:block;margin:0 auto}
 .slot .cost{font-size:11px;color:#9fc0ee;letter-spacing:.04em}
 .slot .key{position:absolute;top:1px;left:4px;font-size:10px;color:#8fa8c8}
@@ -157,6 +158,7 @@ body.locked #wrap,body.aim-fallback #wrap{cursor:none}
 #bossTrack{height:11px;background:rgba(0,0,0,.7);border:1px solid rgba(216,190,140,.6)}
 #bossFill{height:100%;background:linear-gradient(180deg,#d8d2c4,#8d8574);width:100%;transition:width .25s}
 #prompt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(8,6,4,.78);border:1px solid rgba(202,169,106,.5);padding:7px 16px;font-size:17px;letter-spacing:.05em;display:none;white-space:nowrap}
+body.touch #prompt{padding:13px 22px;min-height:48px}
 #prompt b{color:#f0c987;font-family:Cinzel,serif}
 /* pop-up item drop di tanah: kartu kecil di pojok kiri bawah saat pemain
    mendekat — nama, rarity, dan stats item tanpa menutupi pandangan */
@@ -236,15 +238,30 @@ body.touch #touch.playing{display:block}
 body.touch .slot .key{display:none}
 #joy{position:absolute;left:22px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;border:1px solid rgba(202,169,106,.45);background:rgba(10,8,5,.35);pointer-events:auto;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,rgba(240,220,180,.85),rgba(120,90,50,.85));border:1px solid #caa96a}
-#btns{position:absolute;right:12px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:grid;grid-template-columns:58px 58px 58px;gap:8px;pointer-events:auto}
-.tbtn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(202,169,106,.6);background:rgba(14,10,6,.55);color:#ecd9ac;touch-action:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
-.tbtn svg{width:27px;height:27px;display:block;pointer-events:none}
-.tbtn.big svg{width:31px;height:31px}
+/* Klaster tombol kanan 3x3 (tanpa tombol ganti sihir & tanpa tombol
+   AKSI): baris tengah khusus serangan — pedang berat & pedang ringan
+   jauh lebih besar dari tombol lain supaya gampang diketuk jempol.
+   Celah antar tombol tembus sentuhan (kamera tetap bisa diseret). */
+#btns{position:absolute;right:12px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:grid;grid-template-columns:70px 78px 58px;grid-template-rows:58px 78px 58px;gap:8px;align-items:center;justify-items:center;pointer-events:none}
+.tbtn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(202,169,106,.6);background:rgba(14,10,6,.55);color:#ecd9ac;touch-action:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;pointer-events:auto}
+.tbtn svg{width:52%;height:52%;display:block;pointer-events:none}
 .tbtn:active,.tbtn.held{background:rgba(150,95,35,.65)}
 .tbtn.big{width:64px;height:64px;border-color:rgba(240,201,135,.85)}
+/* serangan ringan: pedang miring, tombol terbesar */
+.tbtn.atk{width:78px;height:78px;border:2px solid rgba(255,233,168,.95);background:rgba(46,32,12,.62);color:#ffe9a8;box-shadow:0 0 16px rgba(255,190,80,.28)}
+.tbtn.atk svg{width:60%;height:60%}
+.tbtn.atk:active,.tbtn.atk.held{background:rgba(170,110,35,.75)}
+/* serangan berat: pedang tegak besar, cincin ganda oranye (tahan=charge) */
+.tbtn.heavy{width:70px;height:70px;border:2px solid rgba(255,170,80,.95);background:rgba(52,28,8,.62);color:#ffc98a;box-shadow:inset 0 0 0 3px rgba(255,150,60,.35),0 0 14px rgba(255,140,50,.25)}
+.tbtn.heavy svg{width:58%;height:58%}
+.tbtn.heavy:active,.tbtn.heavy.held{background:rgba(175,90,25,.78)}
+/* heal: tanda plus tebal hijau ala rumah sakit */
+.tbtn.heal{border-color:rgba(143,232,176,.85);color:#8fe8b0}
+.tbtn.heal svg{width:56%;height:56%}
+.tbtn.heal:active,.tbtn.heal.held{background:rgba(30,110,60,.65)}
 .tbtn.magic{border-color:rgba(140,180,240,.8);color:#cfe4ff}
 .tbtn.magic:active,.tbtn.magic.held{background:rgba(40,80,160,.65)}
-#bLock{grid-column:3;border-color:rgba(240,201,135,.85);color:#ffe9a8}
+#bLock{border-color:rgba(240,201,135,.85);color:#ffe9a8}
 #bLock.on{background:rgba(150,95,35,.8);box-shadow:0 0 14px rgba(240,201,135,.65)}
 @media (max-width:640px){.controls{display:none}#bars{width:52vw}#soulsNum{font-size:21px}#prompt{bottom:calc(338px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:15px}.slot{width:38px;height:46px}.slot svg{width:18px;height:18px}#spellName{font-size:13px}#bossBar{bottom:calc(290px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}#critPrompt{bottom:calc(376px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));font-size:14px}}
 #vignette{position:absolute;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 66%,rgba(24,44,34,.2) 100%)}
@@ -322,11 +339,7 @@ body.land-compact #fsBtn{top:10px;right:118px}
 body.land-compact #setBtn{top:10px;right:170px}
 body.land-compact #joy{left:16px;bottom:16px;width:104px;height:104px}
 body.land-compact #joyKnob{width:46px;height:46px}
-body.land-compact #btns{right:10px;bottom:12px;grid-template-columns:52px 52px 52px;gap:7px}
-body.land-compact .tbtn{width:52px;height:52px}
-body.land-compact .tbtn svg{width:25px;height:25px}
-body.land-compact .tbtn.big{width:58px;height:58px}
-body.land-compact .tbtn.big svg{width:29px;height:29px}
+body.land-compact #btns{right:10px;bottom:12px;gap:7px}
 body.land-compact #bossBar{bottom:14px;width:min(520px,46%)}
 body.land-compact #prompt{bottom:25%;font-size:15px}
 body.land-compact #critPrompt{bottom:33%;font-size:15px}
@@ -378,11 +391,23 @@ h1.title{font-size:clamp(34px,10.5cqh,84px)}
 #joy{width:clamp(94px,25cqh,124px);height:clamp(94px,25cqh,124px);
  left:calc(20px + env(safe-area-inset-left,0px))}
 #joyKnob{width:42%;height:42%}
-#btns{--tbtn:clamp(46px,12cqh,58px);grid-template-columns:repeat(3,var(--tbtn));
+#btns{--tbtn:clamp(52px,12cqh,64px);
+ grid-template-columns:calc(var(--tbtn) + 12px) calc(var(--tbtn) + 18px) var(--tbtn);
+ grid-template-rows:var(--tbtn) calc(var(--tbtn) + 18px) var(--tbtn);
  gap:clamp(5px,1.6cqh,8px);right:calc(10px + env(safe-area-inset-right,0px))}
 .tbtn{width:var(--tbtn);height:var(--tbtn)}
 .tbtn.big{width:calc(var(--tbtn) + 6px);height:calc(var(--tbtn) + 6px)}
+.tbtn.atk{width:calc(var(--tbtn) + 18px);height:calc(var(--tbtn) + 18px)}
+.tbtn.heavy{width:calc(var(--tbtn) + 12px);height:calc(var(--tbtn) + 12px)}
 .tbtn svg{width:52%;height:52%}
+.tbtn.atk svg{width:60%;height:60%}
+.tbtn.heavy svg{width:58%;height:58%}
+.tbtn.heal svg{width:56%;height:56%}
+/* Ikon sihir di kiri atas diketuk langsung untuk ganti sihir (tidak ada
+   lagi tombol ganti sihir): target sentuh diperbesar di HP. */
+body.touch .slot,body.touch.land-compact .slot{width:clamp(46px,12.5cqh,54px);height:clamp(52px,14cqh,60px)}
+body.touch .slot svg,body.touch.land-compact .slot svg{width:clamp(22px,6cqh,27px);height:clamp(22px,6cqh,27px)}
+body.touch.land-compact #bars{width:min(320px,44cqw)}
 .setPanel{width:min(460px,94cqw)}
 .setRange input[type=range]{width:min(168px,38cqw)}
 .invGrid{width:min(920px,97cqw);grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
@@ -397,7 +422,7 @@ body.land-compact #tutorialCard{width:min(540px,66cqw)}
 body.land-compact .invGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);width:min(920px,98cqw)}
 body.land-compact #bagList{max-height:40cqh}
 body.land-compact #joy{width:clamp(88px,26cqh,108px);height:clamp(88px,26cqh,108px)}
-body.land-compact #btns{--tbtn:clamp(43px,12.5cqh,52px)}
+body.land-compact #btns{--tbtn:clamp(48px,14cqh,58px)}
 @container (max-height:400px){
  body.land-compact h1.title{font-size:30px}
  body.land-compact .lvlBtn .lvBoss{display:none}
@@ -455,17 +480,15 @@ body.land-compact #btns{--tbtn:clamp(43px,12.5cqh,52px)}
 <div id="touch">
   <div id="joy"><div id="joyKnob"></div></div>
   <div id="btns">
-    <button class="tbtn magic" id="bCycle" aria-label="Ganti sihir" title="Ganti sihir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18.2 2.4v5h-5"/></svg></button>
-    <button class="tbtn magic" id="bSpell" aria-label="Sihir" title="Sihir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5 14 10"/><path d="M15.5 3.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor" stroke="none"/><circle cx="20" cy="13.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.5" cy="4.5" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn magic" id="bSpell" aria-label="Rapal sihir" title="Rapal sihir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5 14 10"/><path d="M15.5 3.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor" stroke="none"/><circle cx="20" cy="13.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.5" cy="4.5" r="1.15" fill="currentColor" stroke="none"/></svg></button>
     <button class="tbtn" id="bSkill" aria-label="Skill Putaran Badai" title="Skill Putaran Badai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18 2v5h-5"/><path d="M5 19l5.5-5.5"/></svg></button>
-    <button class="tbtn" id="bHeavy" aria-label="Serangan berat (tahan untuk charge)" title="Serangan berat (tahan untuk charge)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3.5 20.5 11.5l-3.2 3.2L9.3 6.7z"/><path d="M10.8 10.8 3.6 18a2 2 0 0 0 2.8 2.8l7.2-7.2"/></svg></button>
-    <button class="tbtn big" id="bAtk" aria-label="Serangan ringan" title="Serangan ringan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15.5 8.5"/><path d="M13.8 3.8l6.4 6.4-4.6 1.2-3-3z"/><path d="M6.5 14.5l3 3"/></svg></button>
-    <button class="tbtn big" id="bRoll" aria-label="Roll / sprint (tahan)" title="Roll / sprint (tahan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6"/><path d="M18.6 2.2v4.6h-4.6"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/></svg></button>
-    <button class="tbtn" id="bEstus" aria-label="Remas Kristal Jiwa" title="Remas Kristal Jiwa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 18 9.5 12 21.2 6 9.5z"/><path d="M6 9.5h12M12 2.8 9.6 9.5 12 21.2 14.4 9.5 12 2.8"/></svg></button>
-    <button class="tbtn" id="bBlock" aria-label="Blok / parry" title="Blok / parry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.8-7 9.7-4-1.9-7-5.1-7-9.7V5.6z"/><path d="M12 6.2v11M7.6 10h8.8"/></svg></button>
-    <button class="tbtn" id="bAct" aria-label="Aksi" title="Aksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></button>
-    <button class="tbtn" id="bJump" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6"/><path d="M5.5 11.5 12 5l6.5 6.5"/><path d="M4.5 21h15"/></svg></button>
     <button class="tbtn" id="bLock" aria-label="Lock musuh" title="Lock musuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></svg></button>
+    <button class="tbtn heavy" id="bHeavy" aria-label="Serangan berat (tahan untuk charge)" title="Serangan berat (tahan untuk charge)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="2.7" r="1.7" fill="currentColor" stroke="none"/><path d="M12 4.2v2.6" stroke-width="2.6"/><path d="M5 7.4h14" stroke-width="2.6"/><path d="M9.3 8.6h5.4l-.8 7.6L12 21.6l-1.9-5.4z" fill="currentColor" stroke="none"/><path d="M12 9.6v9.6" stroke="rgba(24,14,4,.55)" stroke-width="1.3"/><path d="M4.4 15.4l2.3 2.3M19.6 15.4l-2.3 2.3" stroke-width="1.8"/></svg></button>
+    <button class="tbtn atk" id="bAtk" aria-label="Serangan ringan" title="Serangan ringan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.3 3.7 13.9 12.9 11.1 10.1z" fill="currentColor" stroke="none"/><path d="M19.4 4.6 12.9 11.1" stroke="rgba(24,14,4,.55)" stroke-width="1.3"/><path d="M10.1 9.1l4.8 4.8" stroke-width="2.4"/><path d="M11.8 12.2 6.2 17.8" stroke-width="2.6"/><circle cx="5" cy="19" r="1.7" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn big" id="bRoll" aria-label="Roll / sprint (tahan)" title="Roll / sprint (tahan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6"/><path d="M18.6 2.2v4.6h-4.6"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn heal" id="bEstus" aria-label="Heal — remas Kristal Jiwa" title="Heal — remas Kristal Jiwa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg></button>
+    <button class="tbtn" id="bBlock" aria-label="Blok / parry" title="Blok / parry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.8-7 9.7-4-1.9-7-5.1-7-9.7V5.6z"/><path d="M12 6.2v11M7.6 10h8.8"/></svg></button>
+    <button class="tbtn" id="bJump" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="3.9" r="2.2" fill="currentColor" stroke="none"/><path d="M14 6.2 11 11"/><path d="M13.4 7.4l3.4 1.8 2-2.4"/><path d="M13.2 7.8 9.8 9.6 7.2 8.2"/><path d="M11 11l4.2 1.8-1 3.8"/><path d="M11 11l-3.2 3.2-2.6 3"/><path d="M8.5 19.2q3.5 1.6 7 0" stroke-width="1.5" opacity=".7"/><path d="M4 20.9h16" stroke-width="1.7" stroke-dasharray="3 2.6" opacity=".8"/></svg></button>
   </div>
 </div>
 
@@ -505,14 +528,14 @@ body.land-compact #btns{--tbtn:clamp(43px,12.5cqh,52px)}
     <b>V</b><span>Skill senjata: Putaran Badai (FP + stamina)</span>
     <b>R</b><span>Remas <b>Kristal Jiwa</b> — angkat tangan dan pecahkan kristalnya untuk menyembuhkan HP (40% HP maks)</span>
     <b>F / Klik Tengah</b><span>Lock enemy — kunci musuh di depan kamera (penanda belah ketupat emas di atasnya); tekan lagi untuk melepas. Saat terkunci, geser mouse cepat ke kiri/kanan untuk pindah target</span>
-    <b>E</b><span>Istirahat di api unggun / buka peti kuno — di layar sentuh cukup <b>ketuk petinya langsung</b> saat ikon peti berkedip di atasnya, tanpa tombol aksi</span>
+    <b>E</b><span>Istirahat di api unggun / buka peti kuno — di layar sentuh cukup <b>ketuk peti atau api unggunnya langsung</b> (ikon peti berkedip di atasnya), tanpa tombol aksi</span>
     <b>I / Tab</b><span>Tas &amp; item — pasang senjata, armor, cincin, jimat (Common/Rare/Epic/Legendary), lihat stats akhir: (Base + flat) × (1 + %), dan <b>buang item</b> yang tidak perlu (tombol BUANG, klik dua kali) — item jatuh ke tanah dan bisa diambil lagi. Mendekati item drop di tanah menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah</span>
     <b>Mouse terkunci di game</b><span>Gerakkan mouse untuk melihat sekeliling — tanpa crosshair. Penargetan hanya lock enemy: serangan &amp; sihir mengarah ke musuh yang di-lock; tanpa lock, serangan mengikuti arah gerak/hadap karakter. Roda mouse untuk zoom</span>
     <b>P / Tombol ⛶</b><span>Layar penuh — game otomatis masuk layar penuh saat perjalanan dimulai; tekan P, tombol MODE LAYAR PENUH di menu, atau tombol di pojok kanan atas untuk masuk/keluar. Di <b>iPhone Safari</b> layar penuh asli tidak diizinkan untuk web: mode layar penuh dalam game mengisi seluruh layar yang tersedia — untuk layar penuh sungguhan tanpa address bar, ketuk <b>Bagikan → Tambahkan ke Layar Utama</b>, lalu buka Soul Eater dari ikonnya</span>
     <b>H (saat tutorial)</b><span>Lewati langkah tutorial — Shift+H untuk keluar dari tutorial</span>
     <b>Esc / M / Tombol Gir</b><span>Menu pengaturan &amp; jeda — permainan berhenti selama menu terbuka: suara on/off &amp; volume, sensitivitas kamera, guncangan layar, layar penuh, ulangi tutorial, dan <b>keluar ke menu utama</b>. Di layar sentuh ketuk tombol gir di kanan atas</span>
   </div>
-  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh semua tombol kontrol berupa <b>ikon tanpa tulisan</b> supaya layar lega: joystick kiri untuk bergerak, ikon pedang = serangan ringan, ikon palu = serangan berat (tahan untuk charge), ikon panah melingkar = roll/sprint (tahan), ikon panah ke atas = lompat, ikon perisai = blok/parry, ikon kristal = remas Kristal Jiwa, ikon tongkat = sihir, ikon panah berputar = ganti sihir, ikon putaran pedang = skill, ikon target = lock musuh, ikon lingkaran bidik = aksi (api unggun/jiwa tertinggal), ikon tas di kanan atas = tas &amp; item, ikon gir = pengaturan. Dorong joystick penuh (berlari) lalu ketuk ikon pedang/palu untuk serangan lari yang animasinya berbeda. Dekati peti kuno sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> untuk membukanya. Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah, di atas joystick. Bos menunggu di dalam ruangan besar di utara — pintunya tersegel begitu kamu masuk, dan tembok ruangan yang menghalangi kamera otomatis jadi transparan sampai pandanganmu bebas lagi, lalu kembali solid. Seret layar untuk memutar kamera. Tampilan selalu mendatar dan menyesuaikan ukuran layar HP apa pun; di iPhone, untuk layar penuh tanpa address bar ketuk Bagikan → Tambahkan ke Layar Utama lalu buka dari ikonnya.</p>
+  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh semua tombol kontrol berupa <b>ikon tanpa tulisan</b> supaya layar lega: joystick kiri untuk bergerak, ikon <b>pedang miring besar</b> = serangan ringan, ikon <b>pedang tegak besar</b> = serangan berat (tahan untuk charge), ikon panah melingkar = roll/sprint (tahan), ikon <b>orang melompat</b> = lompat, ikon perisai = blok/parry, ikon <b>plus tebal hijau</b> = heal (remas Kristal Jiwa), ikon tongkat = rapal sihir, ikon putaran pedang = skill, ikon target = lock musuh, ikon tas di kanan atas = tas &amp; item, ikon gir = pengaturan. Untuk <b>ganti sihir</b>, ketuk langsung <b>ikon sihirnya</b> di bar kiri atas. Dorong joystick penuh (berlari) lalu ketuk ikon pedang miring/tegak untuk serangan lari yang animasinya berbeda. Dekati peti kuno sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> untuk membukanya; begitu juga <b>api unggun diketuk langsung</b> untuk istirahat — tanpa tombol aksi. Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah, di atas joystick. Bos menunggu di dalam ruangan besar di utara — pintunya tersegel begitu kamu masuk, dan tembok ruangan yang menghalangi kamera otomatis jadi transparan sampai pandanganmu bebas lagi, lalu kembali solid. Seret layar untuk memutar kamera. Tampilan selalu mendatar dan menyesuaikan ukuran layar HP apa pun; di iPhone, untuk layar penuh tanpa address bar ketuk Bagikan → Tambahkan ke Layar Utama lalu buka dari ikonnya.</p>
 </div>
 
 <div class="overlay hidden" id="died">
@@ -1110,7 +1133,7 @@ var ICONS={
  soul:'<svg viewBox="0 0 24 24" fill="none" stroke="#9fc4ff" stroke-width="1.8"><path d="M4 20 L17 7"/><path d="M12 4 L20 4 L20 12" fill="#9fc4ff" stroke="none"/><circle cx="6" cy="18" r="2.4" fill="#9fc4ff" stroke="none"/></svg>',
  fire:'<svg viewBox="0 0 24 24" fill="#ffb347"><path d="M12 2c1 5-5 7-5 12a5.5 5.5 0 0 0 11 0c0-3-2-4.5-3-7-.8 1.6-1.8 2.4-3 2.6C12.6 7 12.4 4.4 12 2z"/></svg>',
  bolt:'<svg viewBox="0 0 24 24" fill="#ffe98a"><path d="M13 2 L5 13 h5 L9 22 L19 10 h-5.5 z"/></svg>',
- heal:'<svg viewBox="0 0 24 24" fill="none" stroke="#8fe8b0" stroke-width="2.2"><path d="M12 4v16M4 12h16"/></svg>',
+ heal:'<svg viewBox="0 0 24 24" fill="#8fe8b0"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg>',
  skill:'<svg viewBox="0 0 24 24" fill="none" stroke="#f0c987" stroke-width="1.8"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18 2v5h-5" fill="#f0c987" stroke="none"/></svg>'
 };
 var cam={x:BONFIRE.x,y:BONFIRE.y,shake:0};
@@ -1406,6 +1429,7 @@ window.addEventListener('blur',function(){
 });
 var dragCam=null,mouseLookX=null,tapInfo=null;
 var chestTapTarget=null; // {chest,x,y} posisi layar peti terdekat (diisi syncEffects)
+var bonfireTapTarget=null; // {x,y} posisi layar api unggun (diisi syncEffects)
 /* Koordinat layar sentuh -> koordinat game (memperhitungkan putaran
    mendatar saat HP portrait): kanan game menghadap bawah layar. */
 function screenToGame(clientX,clientY){
@@ -1418,6 +1442,18 @@ function screenToGame(clientX,clientY){
 /* Ketuk peti langsung di layar sentuh untuk membukanya — tanpa tombol
    AKSI terpisah. Ketukan harus mengenai peti (atau dekat sekali) dan
    pemain harus dalam jangkauan; bila masih jauh, beri petunjuk. */
+/* Ketuk api unggun langsung di layar sentuh untuk istirahat — tanpa
+   tombol AKSI terpisah (sama seperti peti). Tulisan prompt-nya juga
+   bisa diketuk sebagai cadangan. */
+function tryBonfireTap(clientX,clientY){
+ if(state!=='play'||player.dead||!bonfireTapTarget)return false;
+ var g=screenToGame(clientX,clientY);
+ if(Math.hypot(g.x-bonfireTapTarget.x,g.y-bonfireTapTarget.y)>92)return false;
+ if(nearBonfire()){openBonfire();return true;}
+ floater(BONFIRE.x,BONFIRE.y-64,'Dekati api unggun untuk istirahat','#ffe9a8',16);
+ tone(420,.14,'sine',.05);
+ return true;
+}
 function tryChestTap(clientX,clientY){
  if(state!=='play'||player.dead||!chestTapTarget)return false;
  var g=screenToGame(clientX,clientY);
@@ -1492,8 +1528,8 @@ function dragEnd(e){
  if(e.pointerType==='mouse'&&e.button===2)setChargeSrc('mouse',false);
  else if(e.pointerType!=='mouse'){
   // ketukan singkat tanpa geser di atas peti = buka peti langsung
-  if(tapInfo&&tapInfo.id===e.pointerId&&!tapInfo.moved&&Date.now()-tapInfo.t<400)
-   tryChestTap(e.clientX,e.clientY);
+  if(tapInfo&&tapInfo.id===e.pointerId&&!tapInfo.moved&&Date.now()-tapInfo.t<400){
+   if(!tryChestTap(e.clientX,e.clientY))tryBonfireTap(e.clientX,e.clientY);}
   tapInfo=null;dragCam=null;
  }
 }
@@ -1518,12 +1554,10 @@ bindBtn('bHeavy',function(){if(state==='play'){setChargeSrc('touch',true);startC
 bindBtn('bRoll',function(){rollHeld=true;if(state==='play')tryRoll();},function(){rollHeld=false;});
 bindBtn('bJump',function(){if(state==='play')tryJump();},function(){jumpCut();});
 bindBtn('bEstus',function(){if(state==='play')tryEstus();});
-bindBtn('bAct',function(){if(state==='play')interact();});
 bindBtn('bBlock',function(){if(state==='play')setBlockSrc('touch',true);},
  function(){setBlockSrc('touch',false);});
 bindBtn('bSpell',function(){if(state==='play')tryCast();});
 bindBtn('bSkill',function(){if(state==='play')trySkill();});
-bindBtn('bCycle',function(){if(state==='play')cycleSpell();});
 bindBtn('bLock',function(){if(state==='play')toggleLock();});
 var joy=document.getElementById('joy'),knob=document.getElementById('joyKnob'),joyId=null;
 joy.addEventListener('pointerdown',function(e){joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);audio();});
@@ -1753,9 +1787,9 @@ function tryEstus(){
 }
 /* ---- Sihir & skill senjata ---- */
 function spellDmg(sp){return sp.dmg*(.55+player.derived.magic/220);} // Magic 100 = damage dasar; scaling jinak, tidak meledak
-function selectSpell(i){spellIdx=i;updateSpellBar();tone(740,.09,'sine',.05);}
-function cycleSpell(){selectSpell((spellIdx+1)%SPELLS.length);
- floater(player.x,player.y-52,SPELLS[spellIdx].name,'#cfe4ff',16);}
+function selectSpell(i){spellIdx=i;updateSpellBar();tone(740,.09,'sine',.05);
+ if(state==='play'&&player)floater(player.x,player.y-52,SPELLS[spellIdx].name,'#cfe4ff',16);}
+function cycleSpell(){selectSpell((spellIdx+1)%SPELLS.length);}
 function spendFp(n){
  if(player.fp<n){floater(player.x,player.y-40,'FP tidak cukup','#8fb4e8',16);tone(180,.15,'sine',.06);return false;}
  player.fp-=n;player.fpDelay=2.2;updateHUD();return true;
@@ -2559,6 +2593,10 @@ function closeInventory(){
  else{state='play';setTouch(true);lockPointer();}
 }
 document.getElementById('invBtn').addEventListener('click',function(){openInventory('play');});
+document.getElementById('prompt').addEventListener('click',function(){
+ audio();
+ if(state==='play'&&!nearChest()&&nearBonfire())openBonfire();
+});
 document.getElementById('chestPop').addEventListener('click',function(){
  audio();
  if(chestTapTarget&&!chestTapTarget.chest.opened&&
@@ -2808,15 +2846,15 @@ var TUTORIAL_STEPS=[
   check:function(t){return t.camTurn>1.0;}},
  {title:'Serangan Ringan',
   desc:'<b>Klik kiri</b> (atau J) untuk serangan ringan. Tekan beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat; jangkauannya mengikuti panjang bilah pedang, dan arah ayunan masih bisa diarahkan di awal gerakan.',
-  touch:'Ketuk <b>ikon pedang</b> untuk serangan ringan. Ketuk beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat.',
+  touch:'Ketuk <b>ikon pedang miring besar</b> untuk serangan ringan. Ketuk beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat.',
   check:function(){return player.state==='attack';}},
  {title:'Serangan Berat (Charge)',
   desc:'<b>Tahan klik kanan</b> (atau K) untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat berdamage besar yang juga membuat musuh <b>stagger</b> (terhuyung terbuka). Ketuk sebentar saja = serangan berat biasa.',
-  touch:'<b>Tahan ikon palu</b> untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat yang membuat musuh <b>stagger</b>. Ketuk sebentar = serangan berat biasa.',
+  touch:'<b>Tahan ikon pedang tegak besar</b> untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat yang membuat musuh <b>stagger</b>. Ketuk sebentar = serangan berat biasa.',
   check:function(t){return t.maxCharge>=.55||player.state==='heavy';}},
  {title:'Serangan Lari',
   desc:'Saat <b>berlari</b> (tahan WASD, tidak perlu Shift), <b>klik kiri</b> jadi <b>serangan lari</b>: putaran tebasan menyapu 360° sambil melesat. <b>Klik kanan</b> saat berlari langsung keluar tanpa charge jadi <b>serangan lari berat</b>: lompatan tebasan dua tangan yang menghantam tanah dengan gelombang kejut. Coba salah satunya sambil berlari!',
-  touch:'Dorong joystick penuh (<b>berlari</b>) lalu ketuk <b>ikon pedang</b> untuk putaran tebasan 360° sambil melesat, atau <b>ikon palu</b> untuk lompatan tebasan dua tangan bergelombang kejut tanpa charge. Coba salah satunya!',
+  touch:'Dorong joystick penuh (<b>berlari</b>) lalu ketuk <b>ikon pedang miring</b> untuk putaran tebasan 360° sambil melesat, atau <b>ikon pedang tegak</b> untuk lompatan tebasan dua tangan bergelombang kejut tanpa charge. Coba salah satunya!',
   check:function(t){return t.didRunAtk;}},
  {title:'Roll & Sprint',
   desc:'Tekan <b>Shift</b> untuk roll — kamu <b>kebal sesaat</b> saat berguling, menembus serangan musuh. <b>Tahan Shift</b> untuk sprint lebih kencang. Roll adalah kunci selamat di Soul Eater.',
@@ -2824,7 +2862,7 @@ var TUTORIAL_STEPS=[
   check:function(){return player.state==='roll';}},
  {title:'Lompat',
   desc:'Tekan <b>Spasi</b> untuk melompat (lepas cepat = lompat pendek). Di udara kamu tetap bisa menyerang, dan lompatan menghindari <b>gelombang hantaman di tanah</b>. Harpie &amp; gargoyle terbang menukik dari langit — serang mereka saat turun rendah.',
-  touch:'Ketuk <b>ikon panah ke atas</b> untuk melompat. Di udara kamu tetap bisa menyerang dan menghindari gelombang hantaman tanah. Musuh terbang menukik dari langit — serang saat ia turun rendah.',
+  touch:'Ketuk <b>ikon orang melompat</b> untuk melompat. Di udara kamu tetap bisa menyerang dan menghindari gelombang hantaman tanah. Musuh terbang menukik dari langit — serang saat ia turun rendah.',
   check:function(){return player.airborne;}},
  {title:'Stamina & Guard Break',
   desc:'Bar <b>hijau</b> adalah stamina: serangan, roll, sprint, dan blok mengurasnya; ia pulih saat kamu berhenti menyerang. Bar <b>merah</b> = HP, bar <b>biru</b> = FP untuk sihir. Bila stamina habis saat memblok, kamu kena <b>guard break</b> — terbuka tak berdaya sesaat. Jangan serakah menyerang! Lanjutkan berjalan ke utara.',
@@ -2840,7 +2878,7 @@ var TUTORIAL_STEPS=[
   check:function(){return !!lockTarget;}},
  {title:'Sihir',
   desc:'Tekan <b>Q</b> untuk merapal sihir terpilih (menguras FP biru, yang pulih perlahan). Ganti dengan <b>T</b> atau 1–4: <b>Panah Jiwa</b> mengejar target, <b>Bola Api</b> meledak &amp; membakar tanah, <b>Petir</b> nyaris sekejap, <b>Sembuh</b> memulihkan HP tapi rapuh saat merapal.',
-  touch:'Ketuk <b>ikon tongkat sihir</b> untuk merapal (menguras FP biru). <b>Ikon panah berputar</b> untuk ganti sihir: Panah Jiwa mengejar, Bola Api membakar tanah, Petir sekejap, Sembuh memulihkan HP.',
+  touch:'Ketuk <b>ikon tongkat sihir</b> untuk merapal (menguras FP biru). Untuk <b>ganti sihir</b>, ketuk langsung <b>ikon sihirnya</b> di bar kiri atas: Panah Jiwa mengejar, Bola Api membakar tanah, Petir sekejap, Sembuh memulihkan HP.',
   check:function(){return player.state==='cast';}},
  {title:'Skill Senjata',
   desc:'Tekan <b>V</b> untuk skill <b>Putaran Badai</b> — tebasan memutar ke segala arah (FP + stamina), penyelamat saat dikepung banyak musuh.',
@@ -2856,11 +2894,11 @@ var TUTORIAL_STEPS=[
   check:function(t){return chests.some(function(c){return c.opened;})||t.dist>1400;}},
  {title:'Kristal Jiwa — Menyembuhkan Diri',
   desc:'Tekan <b>R</b>: karaktermu mengangkat tangan dan <b>meremas Kristal Jiwa sampai pecah</b> — cahaya pecahannya terserap ke tubuh dan memulihkan 40% HP maks (3 kristal; terisi lagi saat istirahat di api unggun atau membuka peti). Meremas butuh waktu — jangan di depan musuh. Bila HP-mu masih penuh, lewati dengan H.',
-  touch:'Ketuk <b>ikon kristal</b>: tangan terangkat meremas Kristal Jiwa sampai pecah dan HP pulih 40% (3 kristal, terisi lagi saat istirahat). Bila HP masih penuh, ketuk LEWATI LANGKAH.',
+  touch:'Ketuk <b>ikon plus tebal hijau</b> (heal): tangan terangkat meremas Kristal Jiwa sampai pecah dan HP pulih 40% (3 kristal, terisi lagi saat istirahat). Bila HP masih penuh, ketuk LEWATI LANGKAH.',
   check:function(){return player.state==='estus';}},
  {title:'Api Unggun & Naik Level',
   desc:'Tekan <b>E</b> di dekat <b>api unggun</b>: <b>BERISTIRAHAT</b> memulihkan HP, FP &amp; Kristal Jiwa — tetapi para monster bangkit kembali. Tukar jiwa (EXP) untuk naik level: <b>Vigor</b> = HP, <b>Kekuatan</b> = ATK, <b>Intelijensi</b> = FP &amp; Magic; biayanya naik tiap level.',
-  touch:'Ketuk <b>ikon aksi</b> (lingkaran bidik) di dekat <b>api unggun</b>: istirahat memulihkan HP/FP/Kristal Jiwa tapi monster bangkit lagi. Tukar jiwa untuk Vigor (HP), Kekuatan (ATK), Intelijensi (FP &amp; Magic).',
+  touch:'Dekati <b>api unggun</b> lalu <b>ketuk api unggunnya langsung</b> (atau tulisan prompt-nya): istirahat memulihkan HP/FP/Kristal Jiwa tapi monster bangkit lagi. Tukar jiwa untuk Vigor (HP), Kekuatan (ATK), Intelijensi (FP &amp; Magic).',
   check:function(t){return state==='bonfire'||t.dist>600;}},
  {title:'Tas & Perlengkapan',
   desc:'Tekan <b>I</b> atau Tab untuk membuka <b>tas</b>: pasang senjata, armor, cincin, dan jimat dari drop musuh &amp; peti. Rarity <b>Common &lt; Rare &lt; Epic &lt; Legendary</b>; stats akhir = (Base + flat) × (1 + %). Item yang tidak perlu bisa <b>dibuang</b> dengan tombol BUANG (klik dua kali) — item jatuh ke tanah dan bisa diambil lagi. Mendekati item drop di tanah menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah.',
@@ -2868,7 +2906,7 @@ var TUTORIAL_STEPS=[
   check:function(t){return state==='inventory'||t.dist>600;}},
  {title:'Kematian & Jiwa Tertinggal',
   desc:'Bila kau mati, kau bangkit di api unggun — level dan item tetap milikmu, tetapi <b>seluruh jiwa tertinggal</b> di tempat kau gugur sebagai penanda bercahaya. Dekati dan tekan <b>E</b> untuk mengambilnya kembali; mati lagi sebelum mengambilnya, jiwa itu <b>hilang selamanya</b>. Lanjutkan ke utara.',
-  touch:'Bila mati, kau bangkit di api unggun dan jiwa tertinggal di tempat kau gugur. Dekati penandanya dan ketuk <b>ikon aksi</b> untuk mengambilnya — mati lagi sebelumnya, jiwa hilang selamanya. Lanjutkan ke utara.',
+  touch:'Bila mati, kau bangkit di api unggun dan jiwa tertinggal di tempat kau gugur. Dekati dan <b>lewati penandanya</b> untuk mengambilnya kembali — mati lagi sebelumnya, jiwa hilang selamanya. Lanjutkan ke utara.',
   check:function(t){return t.dist>300;}},
  {title:'Bos, Level Berikutnya & Pengaturan',
   desc:'Di utara ada <b>ruangan bos</b> yang luas, berdinding &amp; beratap — hanya bos yang tinggal di dalamnya, musuh biasa tidak bisa masuk. Tembok yang menghalangi kamera otomatis jadi <b>transparan</b> sampai pandanganmu bebas lagi. Masuk lewat pintu selatannya dan pintu <b>tersegel</b> di belakangmu sampai bos atau kamu tumbang; bar HP bos muncul di bawah layar. Di bawah 50% HP bos masuk <b>fase 2</b>: lebih buas dengan jurus baru. Menang membuka <b>level berikutnya</b> (3 level, bos berbeda); tamat bisa <b>New Game+</b> yang lebih sulit. Terakhir: tekan <b>Esc</b> untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, layar penuh (juga tombol P), dan keluar ke menu utama. Buka menu pengaturan sekali untuk menyelesaikan tutorial!',
@@ -2954,16 +2992,16 @@ function updateSpellBar(){
  var bar=document.getElementById('spellBar');if(!bar)return;
  var html='';
  SPELLS.forEach(function(sp,i){
-  html+='<div class="slot'+(i===spellIdx?' sel':'')+(player.fp<sp.cost?' cd':'')+'" data-spell="'+i+'" title="'+sp.name+' — '+sp.desc+'">'
+  html+='<div class="slot'+(i===spellIdx?' sel':'')+(player.fp<sp.cost?' cd':'')+'" data-spell="'+i+'" title="'+sp.name+' — ketuk untuk ganti sihir. '+sp.desc+'">'
    +'<span class="key">'+(i+1)+'</span>'+ICONS[sp.id]+'<div class="cost">'+sp.cost+' FP</div></div>';
  });
  html+='<div class="slot skill'+(skillCd>0||player.fp<SKILL.cost?' cd':'')+'" data-skill="1" title="'+SKILL.name+' — '+SKILL.desc+'">'
   +'<span class="key">V</span>'+ICONS.skill+'<div class="cost">'+SKILL.cost+' FP</div></div>';
  bar.innerHTML=html;
  var sp=SPELLS[spellIdx];
- document.getElementById('spellName').innerHTML='<b>Q</b> '+sp.name+' · '+Math.floor(player.fp)+'/'+player.maxFp+' FP';
+ document.getElementById('spellName').innerHTML=(document.body.classList.contains('touch')?'':'<b>Q</b> ')+sp.name+' · '+Math.floor(player.fp)+'/'+player.maxFp+' FP';
  Array.prototype.forEach.call(bar.querySelectorAll('[data-spell]'),function(el){
-  el.addEventListener('pointerdown',function(ev){ev.preventDefault();audio();selectSpell(parseInt(el.getAttribute('data-spell'),10));});
+  el.addEventListener('pointerdown',function(ev){ev.preventDefault();ev.stopPropagation();audio();selectSpell(parseInt(el.getAttribute('data-spell'),10));});
  });
  var sk=bar.querySelector('[data-skill]');
  if(sk)sk.addEventListener('pointerdown',function(ev){ev.preventDefault();audio();if(state==='play')trySkill();});
@@ -3321,8 +3359,10 @@ function updatePlayer(dt){
    ?'Ketuk peti untuk membukanya':'<b>E</b> &nbsp;Buka peti kuno';}
  else if(nearBonfire()&&state==='play'){pr.style.display='block';
   pr.innerHTML=document.body.classList.contains('touch')
-   ?'Ketuk ikon aksi untuk istirahat di api unggun':'<b>E</b> &nbsp;Istirahat di api unggun';}
+   ?'Ketuk api unggun untuk istirahat':'<b>E</b> &nbsp;Istirahat di api unggun';}
  else pr.style.display='none';
+ pr.style.pointerEvents=(document.body.classList.contains('touch')&&state==='play'&&!promptChest&&nearBonfire())?'auto':'none';
+ pr.style.cursor=pr.style.pointerEvents==='auto'?'pointer':'default';
  document.getElementById('stFill').style.width=(player.st/player.maxSt*100)+'%';
  document.getElementById('fpFill').style.width=(player.fp/player.maxFp*100)+'%';
  var cb=document.getElementById('chargeBar'),charging=player.state==='charging';
@@ -7283,6 +7323,13 @@ function syncEffects(dt,now){
    }else chestPopEl.classList.remove('on');
   }else{chestTapTarget=null;chestPopEl.classList.remove('on');}
  }else{chestTapTarget=null;chestPopEl.classList.remove('on');}
+ // posisi layar api unggun supaya bisa diketuk langsung untuk istirahat
+ if(state==='play'&&!player.dead&&Math.hypot(player.x-BONFIRE.x,player.y-BONFIRE.y)<460){
+  var bv3=new THREE.Vector3(X3(BONFIRE.x),1.8,Z3(BONFIRE.y)).project(camera);
+  if(bv3.z<1&&Math.abs(bv3.x)<1.08&&Math.abs(bv3.y)<1.08)
+   bonfireTapTarget={x:(bv3.x*.5+.5)*W,y:(-bv3.y*.5+.5)*H};
+  else bonfireTapTarget=null;
+ }else bonfireTapTarget=null;
  // telegraph hantaman tanah (boss / raksasa batu)
  var slamFoe=null;
  allFoes().forEach(function(e){if(!e.dead&&e.state==='slamwind')slamFoe=e;});
