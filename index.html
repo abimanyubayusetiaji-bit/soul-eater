@@ -12109,12 +12109,29 @@ function syncEffects(dt,now){
 
 /* ---------- kamera ---------- */
 var camPosInit=false;
-var camRoomAmt=0; // 0 = di luar ruangan bos, 1 = di dalam (di-smoothing)
+var camRoomAmt=0; // 0 = di luar ruangan bos, 1 = di dalam/dekat pintu (di-smoothing)
+var camInAmt=0;   // 1 = pemain benar-benar di dalam ruangan bos (batas dinding kamera)
+var camPull=1;    // faktor tarik-masuk kamera saat dekat dinding ruangan bos
 var camPosSmooth=new THREE.Vector3(),lookSmooth=new THREE.Vector3();
 var camRateSmooth=2.4;
 function snapCamera(){
- camYaw=camYawT=0;camPitch=camPitchT=.34;camDist=camDistT=8.4;camRoomAmt=0;
+ camYaw=camYawT=0;camPitch=camPitchT=.34;camDist=camDistT=8.4;
+ camRoomAmt=0;camInAmt=0;camPull=1;
  camRateSmooth=7; // kamera meluncur ke belakang pemain, bukan teleport
+}
+/* Batas keras posisi kamera di ruangan bos: interior ruangan dengan
+   margin 0,55 m dari tepi ruangan (dinding tidak ditembus) dan plafon
+   3,4 m (di bawah lampu gantung & atap). Selama transisi masuk/keluar
+   batasnya melonggar mengikuti camInAmt supaya kamera meluncur halus
+   lewat pintu, dan begitu pemain di dalam (camInAmt=1) kamera tidak
+   bisa keluar ruangan sama sekali. */
+function clampCamToBossRoom(pos){
+ if(camInAmt<=0)return;
+ var ex=(1-camInAmt)*(1-camInAmt)*10/Math.max(camInAmt,.02); // longgar saat transisi
+ pos.x=clamp(pos.x,X3(BOSS_ROOM.x1)+.55-ex,X3(BOSS_ROOM.x2)-.55+ex);
+ pos.z=clamp(pos.z,Z3(BOSS_ROOM.y1)+.55-ex,Z3(BOSS_ROOM.y2)-.55+ex);
+ var e=camInAmt*camInAmt*(3-2*camInAmt);
+ pos.y=Math.min(pos.y,lerp(12,3.4,e));
 }
 function updateCamera(dt,now){
  // sudut/jarak kamera mengejar target geser-mouse/seret/zoom/lock-on dengan smoothing
@@ -12125,6 +12142,13 @@ function updateCamera(dt,now){
  camYaw=lerpAng(camYaw,camYawT,1-Math.exp(-dt*16));
  camPitch+=(camPitchT-camPitch)*(1-Math.exp(-dt*14));
  camDist+=(camDistT-camDist)*(1-Math.exp(-dt*7));
+ // pemain di dalam ruangan bos? (juga saat mati/menang di dalam, supaya
+ // kamera orbit tidak keluar menembus dinding)
+ var inTarget=(player&&state!=='menu'&&state!=='bonfire'&&state!=='inventory'&&
+  inBossRoom(player.x,player.y,10))?1:0;
+ camInAmt+=(inTarget-camInAmt)*(1-Math.exp(-dt*(inTarget>camInAmt?3.2:2.6)));
+ if(Math.abs(inTarget-camInAmt)<.008)camInAmt=inTarget;
+ if(state==='menu'||state==='bonfire'||state==='inventory')camInAmt=0; // kamera menu/api unggun bebas
  var focus,look;
  if(state==='menu'){
   var a=now*.00011;
@@ -12141,21 +12165,47 @@ function updateCamera(dt,now){
  }else{
   var fx=Math.sin(camYaw),fz=-Math.cos(camYaw);
   var tx=X3(cam.x),tz=Z3(cam.y);
-  /* Di dalam ruangan bos kamera turun menyesuaikan ketinggian ruangan:
-     jarak sedikit ditarik masuk dan ketinggian dibatasi di bawah lis
-     dinding (4,8) & lampu gantung, supaya tidak menabrak atap dan
-     pandangan ke bos tetap jelas. Transisi masuk/keluar di-smoothing
-     lewat camRoomAmt, jadi tidak ada lompatan kamera di pintu. */
-  var roomTarget=((state==='play'||state==='settings')&&player&&inBossRoom(player.x,player.y,10))?1:0;
-  camRoomAmt+=(roomTarget-camRoomAmt)*(1-Math.exp(-dt*2.4));
-  var distEff=camDist*(1-.18*camRoomAmt);
+  /* Di dalam ruangan bos kamera dipepetkan ke pemain dan tetap di dalam
+     ruangan: jarak dipotong jadi ~55% (maks 5 m), ketinggian dibatasi di
+     bawah lampu gantung & atap, dan bila posisi idealnya menembus
+     dinding kamera ditarik masuk mendekati pemain (camPull) alih-alih
+     keluar ruangan. Transisi mulai sejak pemain mendekati pintu selatan
+     (koridor pintu) dan di-smoothing lewat camRoomAmt/camPull, jadi
+     masuk/keluar ruangan halus; di luar ruangan jarak kembali normal. */
+  var nearDoor=player&&player.x>BOSS_DOOR.x1-60&&player.x<BOSS_DOOR.x2+60&&
+   player.y>=BOSS_ROOM.y2-10&&player.y<BOSS_ROOM.y2+230;
+  var roomTarget=((state==='play'||state==='settings')&&player&&
+   (inBossRoom(player.x,player.y,10)||nearDoor))?1:0;
+  camRoomAmt+=(roomTarget-camRoomAmt)*(1-Math.exp(-dt*(roomTarget>camRoomAmt?2.6:2.2)));
+  if(Math.abs(roomTarget-camRoomAmt)<.008)camRoomAmt=roomTarget;
+  var roomE=camRoomAmt*camRoomAmt*(3-2*camRoomAmt); // smoothstep
+  var distEff=lerp(camDist,clamp(camDist*.55,3.6,5),roomE); // dalam ruangan: pepet ke pemain
   var horiz=Math.cos(camPitch)*distEff;
-  var vert=Math.min(Math.sin(camPitch)*distEff,9-7.25*camRoomAmt); // dalam ruangan: maks ~3,1 m
+  var vert=Math.min(Math.sin(camPitch)*distEff,9-7.25*roomE); // dalam ruangan: maks ~3,1 m
+  /* Tarik-masuk dinding: sejauh apa kamera boleh mundur dari titik fokus
+     sebelum menembus dinding ruangan? camPull mengecilkan jarak
+     horizontal sampai pas di dalam ruangan (pepet ke pemain saat pemain
+     menempel dinding), lalu pulih halus begitu ada ruang lagi. */
+  var pullTarget=1;
+  if(inTarget===1&&horiz>.01){
+   var ox=clamp(tx,X3(BOSS_ROOM.x1)+.55,X3(BOSS_ROOM.x2)-.55);
+   var oz=clamp(tz,Z3(BOSS_ROOM.y1)+.55,Z3(BOSS_ROOM.y2)-.55);
+   var dx=-fx,dz=-fz,maxD=1e9;
+   if(dx>.001)maxD=Math.min(maxD,(X3(BOSS_ROOM.x2)-.55-ox)/dx);
+   else if(dx<-.001)maxD=Math.min(maxD,(X3(BOSS_ROOM.x1)+.55-ox)/dx);
+   if(dz>.001)maxD=Math.min(maxD,(Z3(BOSS_ROOM.y2)-.55-oz)/dz);
+   else if(dz<-.001)maxD=Math.min(maxD,(Z3(BOSS_ROOM.y1)+.55-oz)/dz);
+   pullTarget=clamp(maxD/horiz,.1,1);
+  }
+  camPull+=(pullTarget-camPull)*(1-Math.exp(-dt*(pullTarget<camPull?3.2:2.4)));
+  var horizEff=horiz*camPull;
   focus=new THREE.Vector3(
-   clamp(tx-fx*horiz,-ARENA_W/2-5,ARENA_W/2+5),
-   Math.max(.85,1.35+vert+player.jumpH*.45*(1-.5*camRoomAmt)),
-   clamp(tz-fz*horiz,-ARENA_D/2-5,ARENA_D/2+5));
-  look=new THREE.Vector3(tx+fx*1.7,1.45-.15*camRoomAmt+player.jumpH*.55,tz+fz*1.7);
+   clamp(tx-fx*horizEff,-ARENA_W/2-5,ARENA_W/2+5),
+   Math.max(.85,1.35+vert+(1-camPull)*.85*roomE+player.jumpH*.45*(1-.5*roomE)),
+   clamp(tz-fz*horizEff,-ARENA_D/2-5,ARENA_D/2+5));
+  clampCamToBossRoom(focus);
+  var lookAhead=1.7*(.45+.55*camPull); // kamera pepet: tatapan lebih dekat ke pemain
+  look=new THREE.Vector3(tx+fx*lookAhead,1.45-.15*roomE+player.jumpH*.55,tz+fz*lookAhead);
  }
  var rateTarget=(state==='play'||state==='settings')?26:state==='bonfire'?3.2:(state==='dead'||state==='victory')?3.6:2.4;
  camRateSmooth+=(rateTarget-camRateSmooth)*(1-Math.exp(-dt*2.2));
@@ -12171,6 +12221,7 @@ function updateCamera(dt,now){
   camera.position.x+=(Math.sin(now*.087)+Math.sin(now*.053+1.7))*.5*sh;
   camera.position.y+=(Math.cos(now*.071+.6)+Math.sin(now*.11))*.5*sh;
  }
+ clampCamToBossRoom(camera.position); // jaminan akhir: tidak keluar ruangan bos
  camera.lookAt(lookSmooth);
  // objek di antara kamera & pemain jadi transparan (di kualitas
  // selain Tinggi cukup tiap 2 frame, dt digandakan supaya halus)
