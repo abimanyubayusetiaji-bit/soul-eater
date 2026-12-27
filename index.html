@@ -984,26 +984,38 @@ var BOSS_HOME={x:1700,y:380};
    tinggal di dalamnya. Pemain masuk lewat pintu selatan; begitu masuk,
    pintu tersegel kabut + jeruji sampai bos atau pemain tumbang.
    Musuh biasa tidak bisa masuk sama sekali. */
-var BOSS_ROOM={x1:1020,x2:2380,y1:110,y2:960}; // 1360x850, jauh lebih lapang dari aula lama (920x740)
+var BOSS_ROOM={x1:920,x2:2480,y1:110,y2:960}; // 1560x850, sedikit lebih lebar dari sebelumnya (1360x850)
 var BOSS_DOOR={x1:1600,x2:1800,y1:936,y2:984}; // celah pintu di dinding selatan
 var WALL_RECTS=[
- {x1:996,x2:2404,y1:86,y2:134},    // dinding utara
- {x1:996,x2:1044,y1:110,y2:960},   // dinding barat
- {x1:2356,x2:2404,y1:110,y2:960},  // dinding timur
- {x1:996,x2:1600,y1:936,y2:984},   // dinding selatan kiri pintu
- {x1:1800,x2:2404,y1:936,y2:984}]; // dinding selatan kanan pintu
+ {x1:896,x2:2504,y1:86,y2:134},    // dinding utara
+ {x1:896,x2:944,y1:110,y2:960},   // dinding barat
+ {x1:2456,x2:2504,y1:110,y2:960},  // dinding timur
+ {x1:896,x2:1600,y1:936,y2:984},   // dinding selatan kiri pintu
+ {x1:1800,x2:2504,y1:936,y2:984}]; // dinding selatan kanan pintu
 function inBossRoom(x,y,pad){
  pad=pad||0;
  return x>BOSS_ROOM.x1-pad&&x<BOSS_ROOM.x2+pad&&y>BOSS_ROOM.y1-pad&&y<BOSS_ROOM.y2+pad;
 }
+/* versi koordinat 3D (meter) untuk scatter lingkungan: rumput, batu,
+   semak, log, jamur tidak boleh mendarat di dalam ruangan bos */
+function inBossRoom3(x,z,pad){
+ pad=pad||0;
+ return x>X3(BOSS_ROOM.x1)-pad&&x<X3(BOSS_ROOM.x2)+pad&&z>Z3(BOSS_ROOM.y1)-pad&&z<Z3(BOSS_ROOM.y2)+pad;
+}
+/* geser titik scatter {x,z} keluar ruangan bos ke sisi terdekat */
+function pushOutBossRoom3(pt,pad){
+ if(inBossRoom3(pt.x,pt.z,pad))
+  pt.x=pt.x<0?X3(BOSS_ROOM.x1)-pad-.8-srand()*3:X3(BOSS_ROOM.x2)+pad+.8+srand()*3;
+ return pt;
+}
 function bossDoorSealed(){return bossActive&&!bossDead;}
 var pillars=[{x:500,y:520,r:36},{x:2900,y:520,r:36},{x:500,y:2120,r:34},{x:2900,y:2120,r:34},
  {x:1000,y:1120,r:32},{x:2400,y:1120,r:32},{x:700,y:1620,r:36},{x:2700,y:1620,r:36},
- {x:1280,y:740,r:30},{x:2120,y:740,r:30},{x:1280,y:330,r:30},{x:2120,y:330,r:30},
+ {x:1200,y:740,r:30},{x:2200,y:740,r:30},{x:1200,y:330,r:30},{x:2200,y:330,r:30},
  {x:1150,y:1920,r:30},{x:2250,y:1920,r:30}];
 var torches=[{x:1560,y:2050},{x:1840,y:2050},{x:1560,y:1650},{x:1840,y:1650},
- {x:1560,y:1250},{x:1840,y:1250},{x:700,y:1500},{x:2700,y:1500},{x:900,y:900},{x:2500,y:900},
- {x:1170,y:240},{x:2230,y:240},{x:1170,y:820},{x:2230,y:820}]; // brazier ruangan bos
+ {x:1560,y:1250},{x:1840,y:1250},{x:700,y:1500},{x:2700,y:1500},{x:810,y:900},{x:2590,y:900},
+ {x:1100,y:240},{x:2300,y:240},{x:1100,y:820},{x:2300,y:820}]; // brazier ruangan bos
 /* Pepohonan hidup: oak berdaun lebar, pinus, birch, dan sakura langka.
    s = skala, r = radius tabrakan batang (kanopi di atas kepala). */
 var TREES=[
@@ -1014,11 +1026,11 @@ var TREES=[
  {x:230,y:1880,s:1.1,type:'oak'},{x:350,y:1540,s:.95,type:'pine'},
  {x:240,y:1160,s:1.15,type:'birch'},{x:410,y:800,s:1,type:'oak'},
  {x:290,y:420,s:1.2,type:'pine'},{x:620,y:290,s:1,type:'oak'},
- {x:910,y:280,s:.92,type:'birch'},
+ {x:800,y:280,s:.92,type:'birch'},
  {x:3170,y:1880,s:1.08,type:'oak'},{x:3050,y:1540,s:1,type:'birch'},
  {x:3160,y:1160,s:1.12,type:'oak'},{x:2990,y:800,s:.96,type:'pine'},
  {x:3110,y:420,s:1.15,type:'oak'},{x:2780,y:290,s:1,type:'sakura'},
- {x:2490,y:280,s:.95,type:'pine'},
+ {x:2600,y:280,s:.95,type:'pine'},
  {x:800,y:1810,s:1.05,type:'oak'},{x:2600,y:1810,s:1.05,type:'oak'},
  {x:1110,y:1300,s:.95,type:'birch'},{x:2290,y:1300,s:.95,type:'birch'},
  {x:1260,y:1150,s:1,type:'pine'},{x:2140,y:1150,s:1,type:'pine'},
@@ -1035,7 +1047,7 @@ var CHEST_DEFS=[
  {x:760,y:2140,tier:1,rot:.35},{x:2640,y:2140,tier:1,rot:-.35},
  {x:520,y:1320,tier:2,rot:.2},{x:2880,y:1320,tier:2,rot:-.2},
  {x:1160,y:1540,tier:2,rot:.55},{x:2240,y:1540,tier:2,rot:-.55},
- {x:980,y:760,tier:3,rot:.3},{x:2420,y:760,tier:3,rot:-.3},
+ {x:800,y:760,tier:3,rot:.3},{x:2600,y:760,tier:3,rot:-.3},
  {x:1450,y:1085,tier:4,rot:0}
 ];
 var chests=[];
@@ -1091,18 +1103,18 @@ var ENEMY_DEFS=[
  {type:'hollow',x:1180,y:1660,lvl:2,group:'jalan',behavior:'follow'},
  {type:'spear',x:2220,y:1660,lvl:2,group:'jalan-timur',behavior:'follow'},
  // utara — elit sebelum boss: ksatria+raksasa berkelompok, gargoyle terbang
- {type:'dknight',x:900,y:860,group:'utara-barat',role:'leader',behavior:'patrol',
-  patrol:[[900,860],[760,760],[900,650],[930,760]]},
+ {type:'dknight',x:840,y:860,group:'utara-barat',role:'leader',behavior:'patrol',
+  patrol:[[840,860],[700,760],[840,650],[855,760]]},
  {type:'brute',x:790,y:960,group:'utara-barat',behavior:'follow'},
  {type:'cultist',x:1320,y:1110,lvl:2,behavior:'guard'},
  {type:'gargoyle',x:860,y:520,behavior:'wander'},
- {type:'wraith',x:2520,y:860,group:'utara-timur',role:'leader',behavior:'patrol',
-  patrol:[[2520,860],[2470,740],[2520,620],[2680,740]]},
+ {type:'wraith',x:2560,y:860,group:'utara-timur',role:'leader',behavior:'patrol',
+  patrol:[[2560,860],[2570,740],[2560,620],[2700,740]]},
  {type:'knight',x:2860,y:960,lvl:3,group:'utara-timur',behavior:'follow'},
  {type:'bandit',x:2080,y:1110,lvl:2,behavior:'wander'},
  {type:'gargoyle',x:2540,y:600,group:'sayap-utara',role:'leader',behavior:'patrol',
-  patrol:[[2540,600],[2430,800],[2520,960],[2680,780]]},
- {type:'harpy',x:2470,y:700,group:'sayap-utara',behavior:'follow'},
+  patrol:[[2540,600],[2580,800],[2560,960],[2700,780]]},
+ {type:'harpy',x:2620,y:700,group:'sayap-utara',behavior:'follow'},
  {type:'slime',x:1700,y:1080,lvl:3,behavior:'guard'}
 ];
 /* Balance target kira-kira 60 musuh : 40 player: musuh lebih alot &
@@ -5080,8 +5092,10 @@ deferEnv(1,function(){
    var a=srand()*Math.PI*2;
    var rx=pd[0]+Math.cos(a)*pd[2]*(1.02+srand()*.24);
    var rz=pd[1]+Math.sin(a)*pd[3]*(1.02+srand()*.24);
-   reedStems.push([rx,rz,.75+srand()*.65]);
-   if(srand()<.4)reedHeads.push([rx,rz,reedStems[reedStems.length-1][2]]);
+   var reedH=.75+srand()*.65;
+   if(inBossRoom3(rx,rz,.4))continue; // ilalang tepi genangan tidak masuk ruangan bos
+   reedStems.push([rx,rz,reedH]);
+   if(srand()<.4)reedHeads.push([rx,rz,reedH]);
   }
  });
  var reedMesh=new THREE.InstancedMesh(new THREE.CylinderGeometry(.008,.02,1,5),
@@ -5158,7 +5172,7 @@ deferEnv(3,function(){
  var stone=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.022,roughness:.95});
  var stoneDark=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.022,roughness:.97,color:0x9a8f7c});
  pillars.forEach(function(p,i){
-  var x=X3(p.x),z=Z3(p.y),r=p.r/SC,broken=(i%3===2),h=broken?1.9:4.3;
+  var x=X3(p.x),z=Z3(p.y),r=p.r/SC,broken=(i%3===2)&&!inBossRoom(p.x,p.y,0),h=broken?1.9:4.3; // pilar ruangan bos berdiri utuh, tanpa puing roboh
   var g=new THREE.Group();g.position.set(x,0,z);
   g.add(box(r*2.5,.42,r*2.5,stoneDark,0,.21,0));
   g.add(cyl(r*.88,r,h,stone,0,.42+h/2,0,16));
@@ -5242,16 +5256,17 @@ deferEnv(3,function(){
  var rockMat=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.02,roughness:.96});
  var RUBBLE_N=170,BOULDER_N=18;
  var rubble=new THREE.InstancedMesh(rockGeo,rockMat,RUBBLE_N+BOULDER_N);
+ var outPillars=pillars.filter(function(pp){return !inBossRoom(pp.x,pp.y,60);});
  for(var i=0;i<RUBBLE_N+BOULDER_N;i++){
   var big=i>=RUBBLE_N,rx,rz;
-  if(big){var pp0=pillars[i%pillars.length];
+  if(big){var pp0=outPillars[i%outPillars.length]; // bongkahan hanya di pilar luar ruangan
    rx=X3(pp0.x)+(srand()-.5)*7;rz=Z3(pp0.y)+(srand()-.5)*7;
    if(Math.abs(rx)<3.4)rx+=rx<0?-4:4;
   }else{
    rx=(srand()-.5)*(ARENA_W-3);rz=(srand()-.5)*(ARENA_D-3);
    if(Math.abs(rx)<2.1&&rz>Z3(905))rx+=3.6;
-   if(rx>X3(BOSS_ROOM.x1)-.8&&rx<X3(BOSS_ROOM.x2)+.8&&rz>Z3(BOSS_ROOM.y1)-.8&&rz<Z3(BOSS_ROOM.y2)+.8)rx+=13.5; // puing di luar ruangan bos
   }
+  var rp=pushOutBossRoom3({x:rx,z:rz},1.2);rx=rp.x;rz=rp.z; // tidak ada batu di dalam ruangan bos
   eul.set(srand()*3,srand()*3,srand()*3);q.setFromEuler(eul);
   var rsc=big?1.7+srand()*2.1:.45+srand()*1.3;
   scl.set(rsc,rsc*(.55+srand()*.3),rsc*(.8+srand()*.4));
@@ -5271,6 +5286,7 @@ deferEnv(3,function(){
   var tt0=TREES[(i*7)%TREES.length];
   var lx=X3(tt0.x)+(srand()-.5)*6,lz=Z3(tt0.y)+(srand()-.5)*6;
   if(Math.abs(lx)<2.6)lx+=lx<0?-3.4:3.4;
+  var lp=pushOutBossRoom3({x:lx,z:lz},1);lx=lp.x;lz=lp.z;
   eul.set(0,srand()*Math.PI,(srand()-.5)*.09);q.setFromEuler(eul);
   var llen=1.7+srand()*1.5;
   scl.set(llen,1,1);
@@ -5287,6 +5303,7 @@ deferEnv(3,function(){
   var tt1=TREES[(i*11+3)%TREES.length];
   var sx2=X3(tt1.x)+(srand()-.5)*7,sz2=Z3(tt1.y)+(srand()-.5)*7;
   if(Math.abs(sx2)<2.6)sx2+=sx2<0?-3.4:3.4;
+  var sp2=pushOutBossRoom3({x:sx2,z:sz2},1);sx2=sp2.x;sz2=sp2.z;
   eul.set(0,srand()*3,0);q.setFromEuler(eul);
   var ss=.8+srand()*.7;scl.set(ss,ss,ss);
   mtx.compose(new THREE.Vector3(sx2,.26*ss,sz2),q,scl);
@@ -5304,6 +5321,7 @@ deferEnv(3,function(){
  for(i=0;i<MUSH_N;i++){
   var tt2=TREES[(i*5+1)%TREES.length];
   var mx=X3(tt2.x)+(srand()-.5)*4.4,mz=Z3(tt2.y)+(srand()-.5)*4.4;
+  var mp=pushOutBossRoom3({x:mx,z:mz},.8);mx=mp.x;mz=mp.z;
   var ms=.7+srand()*1.15;
   eul.set((srand()-.5)*.25,srand()*3,(srand()-.5)*.25);q.setFromEuler(eul);
   scl.set(ms,ms,ms);
@@ -5370,6 +5388,7 @@ deferEnv(3,function(){
  var grass=new THREE.InstancedMesh(grassTuftGeometry(),grassMat,GRASS_N);
  var clusters=[];
  for(i=0;i<300;i++)clusters.push([(srand()-.5)*(ARENA_W-2),(srand()-.5)*(ARENA_D-2)]);
+ clusters=clusters.filter(function(cl){return !inBossRoom3(cl[0],cl[1],1.2);}); // pusat rumpun pun di luar ruangan bos
  var gPlaced=0,gGuard=0;
  while(gPlaced<GRASS_N&&gGuard++<GRASS_N*8){
   var gx,gz;
@@ -5378,7 +5397,7 @@ deferEnv(3,function(){
   else{gx=(srand()-.5)*(ARENA_W-1.4);gz=(srand()-.5)*(ARENA_D-1.4);}
   if(Math.abs(gx)>ARENA_W/2-.6||Math.abs(gz)>ARENA_D/2-.6)continue;
   if(Math.abs(gx)<1.95&&gz>Z3(905))continue;         // jalan utama
-  if(gx>X3(BOSS_ROOM.x1)-.6&&gx<X3(BOSS_ROOM.x2)+.6&&gz>Z3(BOSS_ROOM.y1)-.6&&gz<Z3(BOSS_ROOM.y2)+.6)continue; // lantai ruangan bos
+  if(inBossRoom3(gx,gz,1.2))continue; // tidak ada rumput di ruangan bos (pad 1,2: bilah+ayunan tak menembus dinding)
   if(Math.abs(gz-Z3(1540))<1.5&&Math.abs(gx)>2)continue;            // jalan cabang
   if(inPuddle(gx,gz))continue;
   if(Math.hypot(gx-X3(BONFIRE.x),gz-Z3(BONFIRE.y))<2.1)continue;
@@ -5403,7 +5422,7 @@ deferEnv(3,function(){
   var wx=(srand()-.5)*(ARENA_W-3),wz=(srand()-.5)*(ARENA_D-3);
   if(fbm(wx*.045+7,wz*.045+3)<.56)continue;
   if(Math.abs(wx)<2&&wz>Z3(905))continue;
-  if(wx>X3(BOSS_ROOM.x1)-.6&&wx<X3(BOSS_ROOM.x2)+.6&&wz>Z3(BOSS_ROOM.y1)-.6&&wz<Z3(BOSS_ROOM.y2)+.6)continue;
+  if(inBossRoom3(wx,wz,1.2))continue; // kepala biji rumput juga di luar ruangan bos
   if(inPuddle(wx,wz))continue;
   var wh=.62+srand()*.5;
   eul.set((srand()-.5)*.3,srand()*3,(srand()-.5)*.3);q.setFromEuler(eul);
@@ -5435,7 +5454,7 @@ deferEnv(3,function(){
  while(fPlaced<FLOWER_N&&fGuard++<FLOWER_N*10){
   var fx2=(srand()-.5)*(ARENA_W-2.6),fz2=(srand()-.5)*(ARENA_D-2.6);
   if(Math.abs(fx2)<2&&fz2>Z3(905))continue;
-  if(fx2>X3(BOSS_ROOM.x1)-.6&&fx2<X3(BOSS_ROOM.x2)+.6&&fz2>Z3(BOSS_ROOM.y1)-.6&&fz2<Z3(BOSS_ROOM.y2)+.6)continue;
+  if(inBossRoom3(fx2,fz2,1.2))continue; // bunga & daun pangkalnya di luar ruangan bos
   if(inPuddle(fx2,fz2))continue;
   if(fbm(fx2*.06+2,fz2*.06+9)<.4&&srand()<.6)continue; // gerombolan bunga
   var fs=.85+srand()*.8;
@@ -5477,8 +5496,8 @@ deferEnv(3,function(){
    bx=X3(tt3.x)+(srand()-.5)*2.6;bz=Z3(tt3.y)+(srand()-.5)*2.6;}
   else{bx=(srand()-.5)*(ARENA_W-3);bz=(srand()-.5)*(ARENA_D-3);
    if(Math.abs(bx)<2.4&&bz>Z3(905))bx+=4.4;}
-  if(bx>X3(BOSS_ROOM.x1)-.8&&bx<X3(BOSS_ROOM.x2)+.8&&bz>Z3(BOSS_ROOM.y1)-.8&&bz<Z3(BOSS_ROOM.y2)+.8)bx+=13.5; // semak di luar ruangan bos
   if(inPuddle(bx,bz)){bx+=3.4;}
+  var bp3=pushOutBossRoom3({x:bx,z:bz},1);bx=bp3.x;bz=bp3.z; // semak & daunnya di luar ruangan bos
   eul.set(0,srand()*Math.PI*2,0);q.setFromEuler(eul);
   var bs=.7+srand()*1.15;scl.set(bs,bs*.74,bs);
   mtx.compose(new THREE.Vector3(bx,.36*bs,bz),q,scl);
@@ -5711,6 +5730,7 @@ deferEnv(3,function(){
    body.rotation.x=Math.PI/2;g.add(body);g.add(wl);g.add(wr);
    var cx3=(srand()-.5)*(ARENA_W-14),cz3=(srand()-.5)*(ARENA_D-12);
    if(Math.abs(cx3)<3)cx3+=5;
+   if(inBossRoom3(cx3,cz3,6))cz3=Z3(BOSS_ROOM.y2)+7; // kupu-kupu tetap di padang luar
    g.userData={cx:cx3,cz:cz3,phase:srand()*Math.PI*2,
     speed:.24+srand()*.3,radius:2.2+srand()*3.4,wl:wl,wr:wr,px:cx3,pz:cz3};
    butterflies.push(g);scene.add(g);
@@ -12089,10 +12109,11 @@ function syncEffects(dt,now){
 
 /* ---------- kamera ---------- */
 var camPosInit=false;
+var camRoomAmt=0; // 0 = di luar ruangan bos, 1 = di dalam (di-smoothing)
 var camPosSmooth=new THREE.Vector3(),lookSmooth=new THREE.Vector3();
 var camRateSmooth=2.4;
 function snapCamera(){
- camYaw=camYawT=0;camPitch=camPitchT=.34;camDist=camDistT=8.4;
+ camYaw=camYawT=0;camPitch=camPitchT=.34;camDist=camDistT=8.4;camRoomAmt=0;
  camRateSmooth=7; // kamera meluncur ke belakang pemain, bukan teleport
 }
 function updateCamera(dt,now){
@@ -12120,12 +12141,21 @@ function updateCamera(dt,now){
  }else{
   var fx=Math.sin(camYaw),fz=-Math.cos(camYaw);
   var tx=X3(cam.x),tz=Z3(cam.y);
-  var horiz=Math.cos(camPitch)*camDist,vert=Math.sin(camPitch)*camDist;
+  /* Di dalam ruangan bos kamera turun menyesuaikan ketinggian ruangan:
+     jarak sedikit ditarik masuk dan ketinggian dibatasi di bawah lis
+     dinding (4,8) & lampu gantung, supaya tidak menabrak atap dan
+     pandangan ke bos tetap jelas. Transisi masuk/keluar di-smoothing
+     lewat camRoomAmt, jadi tidak ada lompatan kamera di pintu. */
+  var roomTarget=((state==='play'||state==='settings')&&player&&inBossRoom(player.x,player.y,10))?1:0;
+  camRoomAmt+=(roomTarget-camRoomAmt)*(1-Math.exp(-dt*2.4));
+  var distEff=camDist*(1-.18*camRoomAmt);
+  var horiz=Math.cos(camPitch)*distEff;
+  var vert=Math.min(Math.sin(camPitch)*distEff,9-7.25*camRoomAmt); // dalam ruangan: maks ~3,1 m
   focus=new THREE.Vector3(
    clamp(tx-fx*horiz,-ARENA_W/2-5,ARENA_W/2+5),
-   Math.max(.85,1.35+vert+player.jumpH*.45),
+   Math.max(.85,1.35+vert+player.jumpH*.45*(1-.5*camRoomAmt)),
    clamp(tz-fz*horiz,-ARENA_D/2-5,ARENA_D/2+5));
-  look=new THREE.Vector3(tx+fx*1.7,1.45+player.jumpH*.55,tz+fz*1.7);
+  look=new THREE.Vector3(tx+fx*1.7,1.45-.15*camRoomAmt+player.jumpH*.55,tz+fz*1.7);
  }
  var rateTarget=(state==='play'||state==='settings')?26:state==='bonfire'?3.2:(state==='dead'||state==='victory')?3.6:2.4;
  camRateSmooth+=(rateTarget-camRateSmooth)*(1-Math.exp(-dt*2.2));
