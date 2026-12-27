@@ -4,15 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light dark">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Soul Eater">
+<meta name="theme-color" content="#0b1226">
 <link rel="icon" href="data:,">
 <title>Soul Eater — Game Souls-Like</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:#8ec9ee;color:#e8ddc9;font-family:"EB Garamond",Georgia,serif}
-#wrap{position:fixed;inset:0;width:100%;width:100dvw;height:100%;height:100dvh;background:linear-gradient(180deg,#6db6ec 0%,#bfe6f7 55%,#79a95c 100%)}
-#wrap:fullscreen,#wrap:-webkit-full-screen{width:100%;height:100%}
+:root{--app-w:100dvw;--app-h:100dvh;--vv-x:0px;--vv-y:0px}
+html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0b1226;color:#e8ddc9;font-family:"EB Garamond",Georgia,serif}
+/* #wrap tepat sebesar area yang benar-benar terlihat (visualViewport):
+   di iPhone Safari toolbar/address bar memakan sebagian layar, dan
+   ukuran ini mengikuti saat toolbar muncul/sembunyi. */
+#wrap{container-type:size;position:fixed;left:var(--vv-x);top:var(--vv-y);width:var(--app-w);height:var(--app-h);background:linear-gradient(180deg,#6db6ec 0%,#bfe6f7 55%,#79a95c 100%)}
+#wrap:fullscreen,#wrap:-webkit-full-screen{left:0;top:0;width:100%;height:100%}
+body.standalone #fsBtn,body.standalone #fsMenuBtn{display:none}
 canvas{display:block;width:100%;height:100%;touch-action:none}
 /* tombol layar penuh (pojok kanan atas, di bawah kotak jiwa) */
 #fsBtn{position:absolute;top:calc(134px + env(safe-area-inset-top,0px));right:16px;z-index:6;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#f0dfba;background:rgba(10,7,4,.62);border:1px solid rgba(202,169,106,.65);padding:0;opacity:.75;transition:opacity .2s,background .2s}
@@ -46,14 +56,14 @@ body.fs #fsBtn .ic-exit{display:block}
 #setExitBtn.armed{border-color:#e06a4e;color:#ffc9b8;background:linear-gradient(180deg,rgba(110,32,18,.95),rgba(64,16,8,.95));box-shadow:0 0 18px rgba(220,80,40,.35)}
 /* pemberitahuan layar penuh: selalu terlihat, termasuk di menu utama
    (toast biasa ada di dalam HUD yang tersembunyi saat di menu) */
-#fsNotice{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-8px);z-index:20;max-width:min(640px,92vw);background:rgba(10,7,4,.93);border:1px solid rgba(240,201,135,.85);color:#f7ead0;font-family:Cinzel,serif;font-size:13.5px;letter-spacing:.05em;line-height:1.55;text-align:center;padding:11px 18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#fsNotice{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translate(-50%,-8px);z-index:20;width:max-content;max-width:min(600px,92%);background:rgba(10,7,4,.93);border:1px solid rgba(240,201,135,.85);color:#f7ead0;font-family:Cinzel,serif;font-size:13.5px;letter-spacing:.05em;line-height:1.55;text-align:center;padding:11px 18px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;box-shadow:0 8px 28px rgba(0,0,0,.55)}
 #fsNotice.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#fsNotice{transition:none}}
 /* Mode layar penuh dalam game (cadangan bila aplikasi/browser menolak
    fullscreen asli, mis. di dalam iframe tanpa izin fullscreen atau
    iPhone Safari): game memenuhi seluruh layar yang tersedia dan menu
    jadi ringkas di tengah agar latar 3D terlihat penuh. */
-body.pseudo-fs #wrap{width:100dvw;height:100dvh}
+body.pseudo-fs #wrap{width:var(--app-w);height:var(--app-h)}
 body.pseudo-fs #fsBtn{opacity:1}
 body.pseudo-fs #menu{justify-content:center;justify-content:safe center;padding-top:16px;overflow-y:auto;background:radial-gradient(ellipse at 50% 38%,rgba(20,42,32,.02),rgba(12,34,30,.28) 80%)}
 body.pseudo-fs #menu .controls,body.pseudo-fs #menu .lore{display:none}
@@ -87,9 +97,10 @@ body.pseudo-fs h1.title{font-size:clamp(48px,11vw,96px)}
 #spellName{margin-top:5px;font-size:15px;letter-spacing:.08em;color:#eaf4ff;text-shadow:0 1px 4px rgba(8,36,48,.95),0 0 10px rgba(8,36,48,.75)}
 #statLine{margin-top:3px;font-size:14px;letter-spacing:.05em;color:#fff0c8;text-shadow:0 1px 4px rgba(8,36,48,.95),0 0 10px rgba(8,36,48,.75)}
 #statLine b{color:#ffe9a8;font-family:Cinzel,serif;font-size:13px}
-#invBtn{display:none;pointer-events:auto;cursor:pointer;margin-top:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.18em;color:#f0dfba;background:rgba(10,7,4,.72);border:1px solid rgba(202,169,106,.7);padding:8px 14px;min-height:36px}
+#invBtn{display:none;pointer-events:auto;cursor:pointer;margin-top:6px;color:#f0dfba;background:rgba(10,7,4,.72);border:1px solid rgba(202,169,106,.7);padding:0;width:46px;height:46px;border-radius:50%;align-items:center;justify-content:center}
+#invBtn svg{width:25px;height:25px;display:block}
 #invBtn:hover,#invBtn:focus-visible{background:rgba(64,42,18,.9);outline:none}
-#hud.on #invBtn{display:inline-block}
+#hud.on #invBtn{display:inline-flex}
 /* ---------- Inventory / item ---------- */
 #inventory{background:radial-gradient(ellipse at 50% 40%,rgba(36,26,16,.88),rgba(4,3,2,.96) 78%);justify-content:flex-start;overflow-y:auto;padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 #inventory h2{font-family:Cinzel,serif;letter-spacing:.3em;font-size:clamp(22px,5vw,34px);margin:4px 0 2px;color:#f0dfba}
@@ -100,8 +111,12 @@ body.pseudo-fs h1.title{font-size:clamp(48px,11vw,96px)}
 .statRow{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid rgba(202,169,106,.16);font-size:16px;color:#d8cbae}
 .statRow b{color:#ffe9a8;font-family:Cinzel,serif}
 .statRow small{color:#9d8f70;font-size:12.5px;text-align:right}
-.itemCard{display:block;width:100%;text-align:left;cursor:pointer;background:rgba(18,13,8,.85);border:1px solid #6b5f4c;color:#e8ddc9;padding:9px 11px;margin:0 0 8px;font-family:"EB Garamond",Georgia,serif}
-.itemCard:hover,.itemCard:focus-visible{border-color:#f0c987;outline:none}
+.itemCard{display:flex;align-items:stretch;gap:8px;width:100%;text-align:left;background:rgba(18,13,8,.85);border:1px solid #6b5f4c;color:#e8ddc9;padding:9px 11px;margin:0 0 8px;font-family:"EB Garamond",Georgia,serif}
+.itemCard .itMain{flex:1;min-width:0;text-align:left;cursor:pointer;background:none;border:none;color:inherit;padding:0;font-family:inherit}
+.itemCard:hover,.itemCard .itMain:focus-visible{border-color:#f0c987;outline:none}
+.itemCard .itDrop{flex:none;align-self:center;cursor:pointer;font-family:Cinzel,serif;font-size:11px;letter-spacing:.12em;color:#e8a08a;background:rgba(70,24,14,.55);border:1px solid rgba(224,106,78,.55);padding:8px 10px;min-height:44px}
+.itemCard .itDrop:hover,.itemCard .itDrop:focus-visible{border-color:#e06a4e;color:#ffc9b8;outline:none}
+.itemCard .itDrop.armed{color:#fff;background:linear-gradient(180deg,rgba(150,40,20,.95),rgba(90,20,10,.95));border-color:#ff8a6a;box-shadow:0 0 14px rgba(220,80,40,.45)}
 .itemCard .itName{font-family:Cinzel,serif;font-size:15px;letter-spacing:.04em}
 .itemCard .itMeta{font-size:13px;color:#b3a37f;letter-spacing:.06em}
 .itemCard .itStats{font-size:14.5px;color:#cfe0c8;margin-top:2px;line-height:1.35}
@@ -143,6 +158,28 @@ body.locked #wrap,body.aim-fallback #wrap{cursor:none}
 #bossFill{height:100%;background:linear-gradient(180deg,#d8d2c4,#8d8574);width:100%;transition:width .25s}
 #prompt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(8,6,4,.78);border:1px solid rgba(202,169,106,.5);padding:7px 16px;font-size:17px;letter-spacing:.05em;display:none;white-space:nowrap}
 #prompt b{color:#f0c987;font-family:Cinzel,serif}
+/* pop-up item drop di tanah: kartu kecil di pojok kiri bawah saat pemain
+   mendekat — nama, rarity, dan stats item tanpa menutupi pandangan */
+#dropPop{position:absolute;left:16px;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(302px,74vw);background:rgba(8,7,5,.82);border:1px solid rgba(202,169,106,.65);border-left-width:4px;padding:9px 12px 8px;opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s;pointer-events:none;text-align:left;box-shadow:0 6px 22px rgba(0,0,0,.55)}
+#dropPop.on{opacity:1;transform:translateY(0)}
+#dropPop .dpName{font-family:Cinzel,serif;font-size:16px;letter-spacing:.05em;line-height:1.25}
+#dropPop .dpMeta{font-size:13px;color:#b3a37f;letter-spacing:.06em;margin-top:1px}
+#dropPop .dpStats{font-size:14.5px;color:#cfe0c8;line-height:1.4;margin-top:3px}
+#dropPop .dpCmp{font-size:13.5px;color:#a99a7c;font-style:italic;line-height:1.35;margin-top:3px}
+#dropPop .dpHint{font-size:13px;color:#f0c987;letter-spacing:.04em;margin-top:5px}
+/* ikon pop-up peti: berkedip di atas peti saat pemain dalam jangkauan,
+   ketuk ikonnya atau petinya langsung untuk membuka (tanpa tombol AKSI) */
+#chestPop{position:absolute;left:0;top:0;z-index:7;width:56px;height:56px;margin:0;padding:0;border-radius:50%;
+ border:2px solid rgba(255,217,94,.95);background:rgba(20,14,6,.78);color:#ffd95e;cursor:pointer;
+ display:none;align-items:center;justify-content:center;pointer-events:auto;
+ transform:translate(-50%,-115%);box-shadow:0 0 18px rgba(255,190,60,.65),0 6px 18px rgba(0,0,0,.55);
+ animation:chestPulse .62s ease-in-out infinite alternate}
+#chestPop.on{display:flex}
+#chestPop svg{width:34px;height:34px;display:block;pointer-events:none}
+@keyframes chestPulse{from{scale:.92;opacity:.82}to{scale:1.1;opacity:1}}
+@media (prefers-reduced-motion:reduce){#chestPop{animation:none}}
+body.touch #dropPop{bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media (prefers-reduced-motion:reduce){#dropPop{transition:none}}
 #toast{position:absolute;top:19%;left:50%;transform:translateX(-50%);font-family:Cinzel,serif;letter-spacing:.3em;font-size:clamp(15px,3vw,24px);color:#e9dcc0;text-shadow:0 2px 12px #000;opacity:0;transition:opacity .5s;text-align:center;pointer-events:none;width:94vw}
 /* ---------- Overlays ---------- */
 .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,rgba(20,42,32,.06),rgba(12,34,30,.4) 80%);z-index:5}
@@ -196,12 +233,15 @@ h1.title{font-family:Cinzel,serif;font-weight:900;font-size:clamp(40px,9vw,84px)
 /* ---------- Touch controls ---------- */
 #touch{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
 body.touch #touch.playing{display:block}
+body.touch .slot .key{display:none}
 #joy{position:absolute;left:22px;bottom:calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:124px;height:124px;border-radius:50%;border:1px solid rgba(202,169,106,.45);background:rgba(10,8,5,.35);pointer-events:auto;touch-action:none}
 #joyKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 38% 32%,rgba(240,220,180,.85),rgba(120,90,50,.85));border:1px solid #caa96a}
 #btns{position:absolute;right:12px;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:grid;grid-template-columns:58px 58px 58px;gap:8px;pointer-events:auto}
-.tbtn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(202,169,106,.6);background:rgba(14,10,6,.55);color:#ecd9ac;font-family:Cinzel,serif;font-size:10px;letter-spacing:.04em;touch-action:none;cursor:pointer;padding:0}
+.tbtn{width:58px;height:58px;border-radius:50%;border:1px solid rgba(202,169,106,.6);background:rgba(14,10,6,.55);color:#ecd9ac;touch-action:none;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.tbtn svg{width:27px;height:27px;display:block;pointer-events:none}
+.tbtn.big svg{width:31px;height:31px}
 .tbtn:active,.tbtn.held{background:rgba(150,95,35,.65)}
-.tbtn.big{width:64px;height:64px;font-size:11px;border-color:rgba(240,201,135,.85)}
+.tbtn.big{width:64px;height:64px;border-color:rgba(240,201,135,.85)}
 .tbtn.magic{border-color:rgba(140,180,240,.8);color:#cfe4ff}
 .tbtn.magic:active,.tbtn.magic.held{background:rgba(40,80,160,.65)}
 #bLock{grid-column:3;border-color:rgba(240,201,135,.85);color:#ffe9a8}
@@ -226,25 +266,26 @@ body.touch #touch.playing{display:block}
    dengan syarat yang sama persis dengan deteksi di JS, supaya
    ukuran kanvas (W/H ditukar) dan arah joystick/seret kamera
    selalu sejalan dengan yang terlihat. */
-body.force-land #wrap{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
-body.force-land #wrap:fullscreen,body.force-land #wrap:-webkit-full-screen{inset:auto;left:50%;top:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+body.force-land #wrap{inset:auto;left:calc(var(--vv-x) + var(--app-w)/2);top:calc(var(--vv-y) + var(--app-h)/2);width:var(--app-h);height:var(--app-w);transform:translate(-50%,-50%) rotate(90deg);transform-origin:center}
+body.force-land #wrap:fullscreen,body.force-land #wrap:-webkit-full-screen{inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 /* Menu ringkas untuk layar mendatar yang pendek (HP landscape asli
    maupun hasil putaran di atas): tanpa ini menu portrait yang tinggi
    harus di-scroll dan tombol-tombolnya bertumpuk. */
-body.land-compact #menu{justify-content:flex-start;padding:10px 18px 14px}
+body.land-compact #menu{justify-content:flex-start;padding:8px 14px 10px}
 body.land-compact #menu .lore,body.land-compact #menu .controls{display:none}
-body.land-compact h1.title{font-size:44px}
-body.land-compact .subtitle{font-size:11px;letter-spacing:.32em;margin:2px 0}
-body.land-compact #levelSelect{margin-top:10px;gap:8px;flex-wrap:nowrap;max-width:98%}
-body.land-compact .lvlBtn{min-width:0;padding:7px 14px 6px}
-body.land-compact .lvlBtn .lvName{font-size:15px;white-space:nowrap}
-body.land-compact .lvlBtn .lvBoss{font-size:13px}
-body.land-compact .btn{margin-top:10px;padding:11px 30px;min-height:46px}
-body.land-compact .btn.small{margin-top:8px;padding:9px 14px;min-height:40px;font-size:12.5px;letter-spacing:.18em;white-space:nowrap}
+body.land-compact h1.title{font-size:38px;line-height:1.05}
+body.land-compact .subtitle{display:none}
+body.land-compact #levelSelect{margin-top:7px;gap:6px;flex-wrap:nowrap;max-width:99%}
+body.land-compact .lvlBtn{min-width:0;padding:5px 10px 4px}
+body.land-compact .lvlBtn .lvNo{font-size:10px}
+body.land-compact .lvlBtn .lvName{font-size:14px;white-space:nowrap;margin:1px 0}
+body.land-compact .lvlBtn .lvBoss{font-size:12px;white-space:nowrap}
+body.land-compact .btn{margin-top:7px;padding:8px 26px;min-height:42px;font-size:14.5px}
+body.land-compact .btn.small{margin-top:6px;padding:7px 10px;min-height:37px;font-size:11px;letter-spacing:.11em;white-space:nowrap}
 body.land-compact .menuBtnRow{max-width:98%;flex-wrap:nowrap}
 body.land-compact .overlay{padding:12px 18px;overflow-y:auto;justify-content:center;justify-content:safe center}
 body.land-compact #menu,body.land-compact #settings,body.land-compact #inventory{justify-content:flex-start}
-#landHint{display:none;margin-top:10px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.22em;color:#ffe2a0;text-shadow:0 1px 6px rgba(10,40,55,.95)}
+#landHint{display:none;margin-top:6px;font-family:Cinzel,serif;font-size:12px;letter-spacing:.22em;color:#ffe2a0;text-shadow:0 1px 6px rgba(10,40,55,.95)}
 body.force-land #landHint{display:block}
 body.land-compact #died h2{font-size:56px}
 body.land-compact #victory h2{font-size:34px}
@@ -255,11 +296,17 @@ body.land-compact .menuNote{font-size:14.5px;margin:4px 0}
 body.land-compact #settings{padding-top:12px}
 body.land-compact .setPanel{width:min(480px,90%);margin-top:8px}
 body.land-compact .setRow{padding:7px 0}
-body.land-compact #inventory{padding:10px 14px}
-body.land-compact #inventory h2{font-size:24px}
-body.land-compact .invSub{font-size:14px;margin-bottom:8px}
-body.land-compact .invGrid{grid-template-columns:minmax(230px,320px) minmax(260px,500px);width:min(920px,97%)}
-body.land-compact #bagList{max-height:170px}
+body.land-compact #inventory{padding:8px 12px}
+body.land-compact #inventory h2{font-size:21px}
+body.land-compact .invSub{font-size:13px;line-height:1.3;margin-bottom:6px}
+body.land-compact .invGrid{grid-template-columns:minmax(230px,320px) minmax(260px,500px);width:min(920px,98%);gap:10px}
+body.land-compact .invPanel{padding:10px}
+body.land-compact .statRow{padding:2px 0;font-size:14.5px}
+body.land-compact .itemCard{padding:6px 8px;margin-bottom:6px}
+body.land-compact .itemCard .itName{font-size:14px}
+body.land-compact .itemCard .itStats{font-size:13.5px}
+body.land-compact .eqSlot{margin-bottom:5px}
+body.land-compact #bagList{max-height:150px}
 /* HUD & kontrol sentuh versi mendatar: bar lebih ramping, tombol
    gir/layar-penuh naik ke baris atas (di posisi portrait mereka
    menimpa grid tombol kanan), dan penanda bawah tidak lagi memakai
@@ -277,15 +324,20 @@ body.land-compact #joy{left:16px;bottom:16px;width:104px;height:104px}
 body.land-compact #joyKnob{width:46px;height:46px}
 body.land-compact #btns{right:10px;bottom:12px;grid-template-columns:52px 52px 52px;gap:7px}
 body.land-compact .tbtn{width:52px;height:52px}
+body.land-compact .tbtn svg{width:25px;height:25px}
 body.land-compact .tbtn.big{width:58px;height:58px}
+body.land-compact .tbtn.big svg{width:29px;height:29px}
 body.land-compact #bossBar{bottom:14px;width:min(520px,46%)}
 body.land-compact #prompt{bottom:25%;font-size:15px}
 body.land-compact #critPrompt{bottom:33%;font-size:15px}
 body.land-compact #tutorialCard{bottom:88px;width:min(540px,64%);padding:10px 14px 9px}
 body.land-compact #tutDesc{font-size:15px}
 body.land-compact #toast{width:92%}
-body.land-compact #fsNotice{top:10px;max-width:min(640px,92%)}
+body.land-compact #fsNotice{top:8px;max-width:min(540px,88%);font-size:12.5px;line-height:1.45;padding:8px 12px}
 body.land-compact #lockHint{bottom:18%}
+body.land-compact #dropPop{left:12px;bottom:132px;width:min(280px,42%)}
+body.land-compact #dropPop .dpName{font-size:14.5px}
+body.land-compact #dropPop .dpStats{font-size:13.5px}
 /* Dalam mode putaran, sisi kanan game menghadap tepi bawah layar
    (tempat bar aplikasi) dan sisi kiri game menghadap tepi atas
    (notch) — geser kontrol menjauh dari kedua tepi itu. */
@@ -295,6 +347,71 @@ body.force-land #fsBtn{right:calc(118px + var(--bottom-padding,0px))}
 body.force-land #setBtn{right:calc(170px + var(--bottom-padding,0px))}
 body.force-land #joy{left:calc(16px + env(safe-area-inset-top,0px))}
 body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
+body.force-land #dropPop{left:calc(12px + env(safe-area-inset-top,0px))}
+/* ---------- Responsive penuh ----------
+   Semua ukuran kunci mengikuti lebar/tinggi area game (cqw/cqh), jadi
+   menu, HUD, joystick, tombol ikon, dan panel menyesuaikan otomatis
+   di HP apa pun (termasuk iPhone 16 Pro Max) tanpa terpotong,
+   bertumpuk, atau keluar layar. Overlay tetap bisa di-scroll sebagai
+   pengaman terakhir di layar yang sangat pendek. */
+.overlay{padding:clamp(10px,3cqh,24px) clamp(10px,3cqw,24px)}
+h1.title{font-size:clamp(34px,10.5cqh,84px)}
+.subtitle{font-size:clamp(10px,2.2cqh,15px)}
+.lore{max-width:min(560px,92cqw);font-size:clamp(14px,2.6cqh,19px)}
+#levelSelect,.menuBtnRow,.controls{max-width:97cqw}
+.lvlBtn{min-width:min(168px,30cqw)}
+.controls{max-width:min(920px,96cqw)}
+#bars{width:min(340px,40cqw);left:calc(14px + env(safe-area-inset-left,0px))}
+#soulsBox{right:calc(14px + env(safe-area-inset-right,0px))}
+#soulsNum{font-size:clamp(18px,4.6cqh,26px)}
+.slot{width:clamp(34px,8.6cqh,46px);height:clamp(42px,10.4cqh,52px)}
+.slot svg{width:clamp(16px,4.4cqh,22px);height:clamp(16px,4.4cqh,22px)}
+#spellName{font-size:clamp(12px,2.8cqh,15px)}
+#statLine{font-size:clamp(11.5px,2.6cqh,14px)}
+#invBtn{width:clamp(40px,9.5cqh,46px);height:clamp(40px,9.5cqh,46px)}
+#bossBar{width:min(680px,86cqw)}
+#bossName{font-size:clamp(12px,3.4cqh,19px)}
+#toast{width:94cqw;font-size:clamp(14px,4cqh,24px)}
+#tutorialCard{width:min(560px,94cqw)}
+#dropPop{width:min(302px,44cqw)}
+#chestPop{width:clamp(46px,11cqh,58px);height:clamp(46px,11cqh,58px)}
+#joy{width:clamp(94px,25cqh,124px);height:clamp(94px,25cqh,124px);
+ left:calc(20px + env(safe-area-inset-left,0px))}
+#joyKnob{width:42%;height:42%}
+#btns{--tbtn:clamp(46px,12cqh,58px);grid-template-columns:repeat(3,var(--tbtn));
+ gap:clamp(5px,1.6cqh,8px);right:calc(10px + env(safe-area-inset-right,0px))}
+.tbtn{width:var(--tbtn);height:var(--tbtn)}
+.tbtn.big{width:calc(var(--tbtn) + 6px);height:calc(var(--tbtn) + 6px)}
+.tbtn svg{width:52%;height:52%}
+.setPanel{width:min(460px,94cqw)}
+.setRange input[type=range]{width:min(168px,38cqw)}
+.invGrid{width:min(920px,97cqw);grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}
+#bagList{max-height:46cqh}
+.menuCol{width:min(380px,90cqw)}
+#fsNotice{max-width:min(600px,92cqw)}
+body.land-compact h1.title{font-size:clamp(28px,9cqh,44px)}
+body.land-compact #bars{width:min(300px,37cqw)}
+body.land-compact #bossBar{width:min(520px,47cqw)}
+body.land-compact #dropPop{width:min(280px,40cqw)}
+body.land-compact #tutorialCard{width:min(540px,66cqw)}
+body.land-compact .invGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);width:min(920px,98cqw)}
+body.land-compact #bagList{max-height:40cqh}
+body.land-compact #joy{width:clamp(88px,26cqh,108px);height:clamp(88px,26cqh,108px)}
+body.land-compact #btns{--tbtn:clamp(43px,12.5cqh,52px)}
+@container (max-height:400px){
+ body.land-compact h1.title{font-size:30px}
+ body.land-compact .lvlBtn .lvBoss{display:none}
+ body.land-compact .btn{min-height:38px;padding:6px 22px}
+ body.land-compact .btn.small{min-height:34px}
+ #landHint{font-size:10.5px}
+ .invSub{display:none}
+}
+@container (max-width:640px){
+ .invGrid{grid-template-columns:minmax(0,1fr)}
+ #bagList{max-height:none}
+ .controls{display:none}
+ #bars{width:46cqw}
+}
 </style>
 </head>
 <body>
@@ -315,10 +432,12 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
     <div id="statLine"></div>
   </div>
   <div id="soulsBox"><div id="soulsNum">0</div><div id="soulsLbl">EXP · JIWA</div><div id="lvlLbl">Level 1</div>
-  <button type="button" id="invBtn">TAS / ITEM</button></div>
+  <button type="button" id="invBtn" aria-label="Tas dan item" title="Tas dan item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8.5A6 6 0 0 1 18 8.5V20a1.8 1.8 0 0 1-1.8 1.8H7.8A1.8 1.8 0 0 1 6 20z"/><path d="M6 13h12M9.5 8.5V6.8A2.5 2.5 0 0 1 14.5 6.8v1.7"/><rect x="10" y="15.5" width="4" height="3.4" rx=".8"/></svg></button></div>
   <div id="toast"></div>
   <div id="critPrompt">TERBUKA! SERANG — HIT KRITIKAL</div>
   <div id="prompt"></div>
+  <div id="dropPop" aria-live="polite"></div>
+  <button type="button" id="chestPop" aria-label="Buka peti kuno" title="Buka peti kuno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5A8 5.5 0 0 1 20 10.5V12H4z"/><path d="M4.6 12v7.2A1.8 1.8 0 0 0 6.4 21h11.2a1.8 1.8 0 0 0 1.8-1.8V12"/><path d="M4 12h16M9 5.6V21M15 5.6V21"/><rect x="10.2" y="11" width="3.6" height="4.4" rx=".8" fill="currentColor" stroke="none"/></svg></button>
   <div id="bossBar"><div id="bossName">PENJAGA ABU, RAJA MONSTER</div><div id="bossTrack"><div id="bossFill"></div></div></div>
 </div>
 
@@ -336,17 +455,17 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
 <div id="touch">
   <div id="joy"><div id="joyKnob"></div></div>
   <div id="btns">
-    <button class="tbtn magic" id="bCycle">GANTI SIHIR</button>
-    <button class="tbtn magic" id="bSpell">SIHIR</button>
-    <button class="tbtn" id="bSkill">SKILL</button>
-    <button class="tbtn" id="bHeavy">BERAT</button>
-    <button class="tbtn big" id="bAtk">SERANG</button>
-    <button class="tbtn big" id="bRoll">ROLL</button>
-    <button class="tbtn" id="bEstus">ESTUS</button>
-    <button class="tbtn" id="bBlock">BLOK / PARRY</button>
-    <button class="tbtn" id="bAct">AKSI</button>
-    <button class="tbtn" id="bJump">LOMPAT</button>
-    <button class="tbtn" id="bLock">LOCK</button>
+    <button class="tbtn magic" id="bCycle" aria-label="Ganti sihir" title="Ganti sihir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18.2 2.4v5h-5"/></svg></button>
+    <button class="tbtn magic" id="bSpell" aria-label="Sihir" title="Sihir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5 14 10"/><path d="M15.5 3.5l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="currentColor" stroke="none"/><circle cx="20" cy="13.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.5" cy="4.5" r="1.15" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn" id="bSkill" aria-label="Skill Putaran Badai" title="Skill Putaran Badai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M18 2v5h-5"/><path d="M5 19l5.5-5.5"/></svg></button>
+    <button class="tbtn" id="bHeavy" aria-label="Serangan berat (tahan untuk charge)" title="Serangan berat (tahan untuk charge)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 3.5 20.5 11.5l-3.2 3.2L9.3 6.7z"/><path d="M10.8 10.8 3.6 18a2 2 0 0 0 2.8 2.8l7.2-7.2"/></svg></button>
+    <button class="tbtn big" id="bAtk" aria-label="Serangan ringan" title="Serangan ringan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 15.5 8.5"/><path d="M13.8 3.8l6.4 6.4-4.6 1.2-3-3z"/><path d="M6.5 14.5l3 3"/></svg></button>
+    <button class="tbtn big" id="bRoll" aria-label="Roll / sprint (tahan)" title="Roll / sprint (tahan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.6-6"/><path d="M18.6 2.2v4.6h-4.6"/><circle cx="12" cy="12" r="2.1" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn" id="bEstus" aria-label="Remas Kristal Jiwa" title="Remas Kristal Jiwa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 18 9.5 12 21.2 6 9.5z"/><path d="M6 9.5h12M12 2.8 9.6 9.5 12 21.2 14.4 9.5 12 2.8"/></svg></button>
+    <button class="tbtn" id="bBlock" aria-label="Blok / parry" title="Blok / parry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.6v5.2c0 4.6-3 7.8-7 9.7-4-1.9-7-5.1-7-9.7V5.6z"/><path d="M12 6.2v11M7.6 10h8.8"/></svg></button>
+    <button class="tbtn" id="bAct" aria-label="Aksi" title="Aksi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/></svg></button>
+    <button class="tbtn" id="bJump" aria-label="Lompat" title="Lompat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V6"/><path d="M5.5 11.5 12 5l6.5 6.5"/><path d="M4.5 21h15"/></svg></button>
+    <button class="tbtn" id="bLock" aria-label="Lock musuh" title="Lock musuh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3.4"/><circle cx="12" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/></svg></button>
   </div>
 </div>
 
@@ -365,7 +484,7 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
 <div class="overlay" id="menu">
   <div class="subtitle">Padang rumput di bawah langit siang · kini dalam 3D</div>
   <h1 class="title">SOUL EATER</h1>
-  <p class="lore">Perjalananmu melintasi tiga level: <b>Padang Fajar</b> di bawah langit siang, <b>Lembah Senja</b> yang kemerahan, dan <b>Malam Abu</b> yang gelap — masing-masing dijaga bos yang berbeda. Monster berpatroli berkelompok dan mengepungmu, ada yang sendirian menjaga wilayahnya, dan harpie serta gargoyle terbang mengitari langit sebelum menukik. Serap EXP dari setiap musuh yang tumbang, buka peti-peti kuno, kalahkan bos di utara untuk membuka level berikutnya. Baru pertama kali bermain? Ikuti tutorial terpandunya.</p>
+  <p class="lore">Perjalananmu melintasi tiga level: <b>Padang Fajar</b> di bawah langit siang, <b>Lembah Senja</b> yang kemerahan, dan <b>Malam Abu</b> yang gelap — masing-masing dijaga bos yang berbeda yang menunggu di dalam <b>ruangan bos</b> di utara — masuk pintunya dan pintu tersegel sampai salah satu tumbang. Monster berpatroli berkelompok dan mengepungmu, ada yang sendirian menjaga wilayahnya, dan harpie serta gargoyle terbang mengitari langit sebelum menukik. Serap EXP dari setiap musuh yang tumbang, buka peti-peti kuno, kalahkan bos di utara untuk membuka level berikutnya. Baru pertama kali bermain? Ikuti tutorial terpandunya.</p>
   <div id="levelSelect" role="group" aria-label="Pilih level"></div>
   <button class="btn" id="startBtn">MULAI PERJALANAN</button>
   <div class="menuBtnRow">
@@ -384,16 +503,16 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
     <b>Q</b><span>Rapal sihir terpilih (menguras FP biru) — Panah Jiwa mengejar &amp; berakselerasi, Bola Api melengkung lalu membakar tanah, Petir nyaris sekejap</span>
     <b>T / 1–4</b><span>Ganti sihir: Panah Jiwa · Bola Api · Petir · Sembuh</span>
     <b>V</b><span>Skill senjata: Putaran Badai (FP + stamina)</span>
-    <b>R</b><span>Minum Estus (menyembuhkan)</span>
+    <b>R</b><span>Remas <b>Kristal Jiwa</b> — angkat tangan dan pecahkan kristalnya untuk menyembuhkan HP (40% HP maks)</span>
     <b>F / Klik Tengah</b><span>Lock enemy — kunci musuh di depan kamera (penanda belah ketupat emas di atasnya); tekan lagi untuk melepas. Saat terkunci, geser mouse cepat ke kiri/kanan untuk pindah target</span>
-    <b>E</b><span>Istirahat di api unggun / buka peti kuno</span>
-    <b>I / Tab</b><span>Tas &amp; item — pasang senjata, armor, cincin, jimat (Common/Rare/Epic/Legendary) dan lihat stats akhir: (Base + flat) × (1 + %), defense 100/(100+Defense)</span>
+    <b>E</b><span>Istirahat di api unggun / buka peti kuno — di layar sentuh cukup <b>ketuk petinya langsung</b> saat ikon peti berkedip di atasnya, tanpa tombol aksi</span>
+    <b>I / Tab</b><span>Tas &amp; item — pasang senjata, armor, cincin, jimat (Common/Rare/Epic/Legendary), lihat stats akhir: (Base + flat) × (1 + %), dan <b>buang item</b> yang tidak perlu (tombol BUANG, klik dua kali) — item jatuh ke tanah dan bisa diambil lagi. Mendekati item drop di tanah menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah</span>
     <b>Mouse terkunci di game</b><span>Gerakkan mouse untuk melihat sekeliling — tanpa crosshair. Penargetan hanya lock enemy: serangan &amp; sihir mengarah ke musuh yang di-lock; tanpa lock, serangan mengikuti arah gerak/hadap karakter. Roda mouse untuk zoom</span>
-    <b>P / Tombol ⛶</b><span>Layar penuh — game otomatis masuk layar penuh saat perjalanan dimulai; tekan P, tombol MODE LAYAR PENUH di menu, atau tombol di pojok kanan atas untuk masuk/keluar. Bila aplikasi/browser menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul di atas layar</span>
+    <b>P / Tombol ⛶</b><span>Layar penuh — game otomatis masuk layar penuh saat perjalanan dimulai; tekan P, tombol MODE LAYAR PENUH di menu, atau tombol di pojok kanan atas untuk masuk/keluar. Di <b>iPhone Safari</b> layar penuh asli tidak diizinkan untuk web: mode layar penuh dalam game mengisi seluruh layar yang tersedia — untuk layar penuh sungguhan tanpa address bar, ketuk <b>Bagikan → Tambahkan ke Layar Utama</b>, lalu buka Soul Eater dari ikonnya</span>
     <b>H (saat tutorial)</b><span>Lewati langkah tutorial — Shift+H untuk keluar dari tutorial</span>
     <b>Esc / M / Tombol Gir</b><span>Menu pengaturan &amp; jeda — permainan berhenti selama menu terbuka: suara on/off &amp; volume, sensitivitas kamera, guncangan layar, layar penuh, ulangi tutorial, dan <b>keluar ke menu utama</b>. Di layar sentuh ketuk tombol gir di kanan atas</span>
   </div>
-  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh: joystick kiri untuk bergerak, tombol kanan untuk bertarung — termasuk SIHIR, GANTI SIHIR, SKILL, dan LOMPAT (tahan ROLL untuk sprint). Tahan BERAT untuk charge serangan berat, lepas untuk menyerang. Dorong joystick penuh (berlari) lalu ketuk SERANG / BERAT untuk serangan lari ringan / berat yang animasinya berbeda. Ketuk BLOK/PARRY tepat sebelum serangan musuh mendarat untuk perfect parry. Ketuk LOCK untuk mengunci musuh (ketuk lagi untuk melepas) — serangan &amp; sihir mengarah ke musuh yang di-lock. Ketuk AKSI di dekat peti untuk membukanya dan di dekat api unggun untuk beristirahat. Ketuk TAS / ITEM untuk memasang perlengkapan dari drop musuh dan peti. Ketuk tombol gir di kanan atas untuk pengaturan — suara on/off, volume, sensitivitas kamera, dan keluar ke menu utama; permainan terjeda selama menu pengaturan terbuka. Seret layar untuk memutar kamera. Game berjalan layar penuh — ketuk tombol MODE LAYAR PENUH di menu atau tombol ⛶ di pojok kanan atas untuk masuk/keluar layar penuh; bila aplikasi menolak layar penuh asli, mode layar penuh dalam game yang aktif dan pemberitahuannya muncul.</p>
+  <p class="lore" style="font-size:15px">Di HP tampilan selalu mendatar (landscape) — putar HP menyamping untuk bermain, termasuk saat masih di menu. Di layar sentuh semua tombol kontrol berupa <b>ikon tanpa tulisan</b> supaya layar lega: joystick kiri untuk bergerak, ikon pedang = serangan ringan, ikon palu = serangan berat (tahan untuk charge), ikon panah melingkar = roll/sprint (tahan), ikon panah ke atas = lompat, ikon perisai = blok/parry, ikon kristal = remas Kristal Jiwa, ikon tongkat = sihir, ikon panah berputar = ganti sihir, ikon putaran pedang = skill, ikon target = lock musuh, ikon lingkaran bidik = aksi (api unggun/jiwa tertinggal), ikon tas di kanan atas = tas &amp; item, ikon gir = pengaturan. Dorong joystick penuh (berlari) lalu ketuk ikon pedang/palu untuk serangan lari yang animasinya berbeda. Dekati peti kuno sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> untuk membukanya. Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah, di atas joystick. Bos menunggu di dalam ruangan di utara — pintunya tersegel begitu kamu masuk. Seret layar untuk memutar kamera. Tampilan selalu mendatar dan menyesuaikan ukuran layar HP apa pun; di iPhone, untuk layar penuh tanpa address bar ketuk Bagikan → Tambahkan ke Layar Utama lalu buka dari ikonnya.</p>
 </div>
 
 <div class="overlay hidden" id="died">
@@ -415,7 +534,7 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
 <div class="overlay hidden" id="bonfireMenu">
   <div class="subtitle">Api unggun</div>
   <h2>ISTIRAHAT</h2>
-  <p class="menuNote">Beristirahat memulihkan HP &amp; Estus — tetapi para monster akan bangkit kembali. Tukar jiwa untuk menguatkan diri.</p>
+  <p class="menuNote">Beristirahat memulihkan HP &amp; Kristal Jiwa — tetapi para monster akan bangkit kembali. Tukar jiwa untuk menguatkan diri.</p>
   <div class="menuCol">
     <button class="btn" id="restBtn"><span>BERISTIRAHAT</span><span class="cost">musuh bangkit lagi</span></button>
     <button class="btn" id="lvlHpBtn"><span>VIGOR +1 <small id="hpNow"></small></span><span class="cost" id="hpCost"></span></button>
@@ -430,7 +549,7 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
 
 <div class="overlay hidden" id="inventory">
   <h2>TAS &amp; PERLENGKAPAN</h2>
-  <p class="invSub">Klik item di tas untuk memasang, klik perlengkapan terpasang untuk melepas. Stats akhir = (Base + total flat) × (1 + total % efektif); % besar kena diminishing returns (soft cap 75%), defense mengurangi damage sebesar 1 − 100/(100+Defense).</p>
+  <p class="invSub">Klik item di tas untuk memasang, klik perlengkapan terpasang untuk melepas. Tombol <b>BUANG</b> membuang item ke tanah di kakimu (klik dua kali untuk memastikan) — item yang dibuang bisa diambil lagi dengan berjalan melewatinya. Stats akhir = (Base + total flat) × (1 + total % efektif); % besar kena diminishing returns (soft cap 45%), defense mengurangi damage sebesar 1 − 100/(100+Defense).</p>
   <div class="invGrid">
     <div class="invPanel">
       <h3>STATS AKHIR</h3>
@@ -468,7 +587,7 @@ body.force-land #bars{left:calc(12px + env(safe-area-inset-top,0px))}
       <button type="button" class="setToggle on" id="setShakeBtn" aria-pressed="true">NYALA</button>
     </div>
     <div class="setRow">
-      <div class="setLbl">LAYAR PENUH<small>Sama seperti tombol P / tombol di pojok kanan atas</small></div>
+      <div class="setLbl">LAYAR PENUH<small>Sama seperti tombol P / tombol di pojok kanan atas. Di iPhone: Bagikan → Tambahkan ke Layar Utama untuk layar penuh tanpa address bar</small></div>
       <button type="button" class="setToggle" id="setFsBtn">MASUK</button>
     </div>
   </div>
@@ -509,16 +628,29 @@ function syncOrientation(){
    Saat tampilan diputar 90° searah jarum jam, kanan game menghadap
    bawah layar dan bawah game menghadap kiri layar. */
 function landDelta(dx,dy){return forceLand?{x:dy,y:-dx}:{x:dx,y:dy};}
+function syncViewportVars(){
+ var vv=window.visualViewport;
+ var vw=Math.round(vv&&vv.width?vv.width:window.innerWidth);
+ var vh=Math.round(vv&&vv.height?vv.height:window.innerHeight);
+ var root=document.documentElement.style;
+ root.setProperty('--app-w',vw+'px');
+ root.setProperty('--app-h',vh+'px');
+ root.setProperty('--vv-x',Math.round(vv?vv.offsetLeft||0:0)+'px');
+ root.setProperty('--vv-y',Math.round(vv?vv.offsetTop||0:0)+'px');
+ return {w:vw,h:vh};
+}
 function resize(){DPR=Math.min(window.devicePixelRatio||1,2);
  syncOrientation();
- var vv=window.visualViewport;
- W=Math.round(vv&&vv.width?vv.width:window.innerWidth);
- H=Math.round(vv&&vv.height?vv.height:window.innerHeight);
+ var vp=syncViewportVars();
+ W=vp.w;H=vp.h;
  if(forceLand){var t=W;W=H;H=t;} // kanvas landscape: lebar sisi panjang
  if(typeof resize3D==='function')resize3D();}
 window.addEventListener('resize',resize);
 window.addEventListener('orientationchange',function(){resize();setTimeout(resize,60);setTimeout(resize,300);});
-if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
+if(window.visualViewport){
+ window.visualViewport.addEventListener('resize',resize);
+ window.visualViewport.addEventListener('scroll',syncViewportVars);
+}
 if(PORTRAIT_MQ&&PORTRAIT_MQ.addEventListener)PORTRAIT_MQ.addEventListener('change',resize);
 resize();
 
@@ -540,15 +672,23 @@ resize();
    ringkas di tengah, label tombol berubah) dan muncul pemberitahuan
    yang menjelaskan sebabnya. Tekan tombolnya lagi untuk keluar. */
 var pseudoFs=false,fsEntering=false,fsDoneCallbacks=[];
+/* iPhone Safari tidak mengizinkan fullscreen elemen web (hanya video);
+   iPad & Android bisa. Di iPhone jalan keluarnya: pseudo-fullscreen
+   mengisi area terlihat + Add to Home Screen untuk fullscreen asli. */
+var IS_IPHONE=/iPhone|iPod/.test(navigator.userAgent||'');
+function isStandalone(){
+ return !!(navigator.standalone||
+  (window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));
+}
 var suppressPauseAt=0; // keluar layar penuh via P/tombol: jangan buka menu jeda
 var fsNoticeTimer=null,fsPendingFinish=null,fsPendingFail=null;
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
 function fsActive(){return isFullscreen()||pseudoFs;}
-function fsNotice(msg){
+function fsNotice(msg,ms){
  var el=document.getElementById('fsNotice');if(!el)return;
  el.textContent=msg;el.classList.add('on');
  clearTimeout(fsNoticeTimer);
- fsNoticeTimer=setTimeout(function(){el.classList.remove('on');},4200);
+ fsNoticeTimer=setTimeout(function(){el.classList.remove('on');},ms||4200);
 }
 function syncFsUI(){
  if(isFullscreen())pseudoFs=false; // fullscreen asli mengambil alih
@@ -567,16 +707,30 @@ function syncFsUI(){
 function setPseudoFs(on,announce){
  pseudoFs=on;syncFsUI();
  if(on)lockLandscape();
- if(announce)fsNotice(on
-  ?'Layar penuh asli ditolak aplikasi/browser ini, jadi mode layar penuh dalam game yang aktif: game memenuhi seluruh layar yang tersedia.'+(forceLand?' Tampilan dibuat mendatar (landscape) — putar HP menyamping.':'')+' Tekan tombol layar penuh / P lagi untuk keluar.'
-  :'Mode layar penuh dalam game dimatikan.');
+ if(!announce)return;
+ if(!on){fsNotice('Mode layar penuh dalam game dimatikan.');return;}
+ if(IS_IPHONE&&!isStandalone()){
+  fsNotice('Safari iPhone tidak mengizinkan layar penuh asli untuk web, jadi mode layar penuh dalam game aktif mengisi layar yang tersedia. '
+   +'Untuk layar penuh sungguhan tanpa address bar: buka di Safari, ketuk Bagikan → Tambahkan ke Layar Utama, lalu buka Soul Eater dari ikonnya. '
+   +(forceLand?'Putar HP menyamping untuk tampilan mendatar. ':''),9500);
+ }else{
+  fsNotice('Layar penuh asli ditolak aplikasi/browser ini, jadi mode layar penuh dalam game yang aktif: game memenuhi seluruh layar yang tersedia.'
+   +(forceLand?' Tampilan dibuat mendatar (landscape) — putar HP menyamping.':'')
+   +' Tekan tombol layar penuh / P lagi untuk keluar.');
+ }
 }
 /* done (opsional) dipanggil sekali setelah urusan fullscreen selesai —
    berhasil, ditolak, atau masuk mode cadangan. Dipakai untuk mengunci
    kursor SETELAH fullscreen beres: meminta pointer lock bersamaan
    dengan transisi fullscreen bisa membuat salah satunya ditolak. */
 function enterFullscreen(done){
+ if(isStandalone()){ // dibuka dari Layar Utama: sudah layar penuh asli
+  pseudoFs=true;syncFsUI();if(done)done();return;
+ }
  if(fsActive()){syncFsUI();if(done)done();return;}
+ if(IS_IPHONE){ // jangan buang waktu meminta yang pasti ditolak Safari iPhone
+  setPseudoFs(true,true);if(done)done();return;
+ }
  if(done)fsDoneCallbacks.push(done);
  if(fsEntering)return;
  fsEntering=true;
@@ -658,6 +812,9 @@ document.addEventListener('webkitfullscreenerror',function(){if(fsPendingFail)fs
    menghalangi tombol layar penuh. */
 document.getElementById('fsBtn').addEventListener('click',function(){toggleFullscreen();audio();});
 document.getElementById('fsMenuBtn').addEventListener('click',function(){toggleFullscreen();audio();});
+if(isStandalone()){ // dari Layar Utama: langsung layar penuh, tombolnya disembunyikan
+ document.body.classList.add('standalone');pseudoFs=true;syncFsUI();
+}
 if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 window.addEventListener('touchstart',function(){document.body.classList.add('touch');},{once:true,passive:true});
 
@@ -698,6 +855,7 @@ var SFX={swing:function(heavy,charge){whoosh(heavy,charge);},hit:function(){nois
  jump:function(){noise(.14,.05,950);tone(300,.16,'sine',.035,190);},land:function(){noise(.1,.11,320);tone(74,.12,'triangle',.1,-24);},
  block:function(){tone(620,.14,'square',.06,-200);noise(.08,.1,2400);},parry:function(){tone(1240,.35,'sine',.16);tone(1860,.3,'sine',.08);tone(2637,.22,'triangle',.05);noise(.07,.1,3400);},
  estus:function(){tone(520,.4,'sine',.07,260);},soul:function(){tone(880,.25,'sine',.06,440);},
+ crystal:function(){noise(.16,.16,3400);noise(.3,.1,5200);tone(1568,.5,'sine',.09,392);tone(2093,.42,'sine',.06,261);tone(784,.6,'triangle',.07,196);},
  die:function(){tone(196,1.6,'sine',.2,-60);tone(98,1.8,'triangle',.18,-30);},
  boss:function(){tone(73,1.4,'sawtooth',.14);tone(110,1.4,'sawtooth',.08);},
  bonfire:function(){noise(.6,.05,500);tone(392,.7,'sine',.06,98);},slam:function(){noise(.4,.3,160);tone(55,.45,'sine',.3,-20);},step:function(v){noise(.07,v||.03,430);},
@@ -722,12 +880,30 @@ var SFX={swing:function(heavy,charge){whoosh(heavy,charge);},hit:function(){nois
 var WORLD={w:3400,h:2600};
 var BONFIRE={x:1700,y:2180};
 var BOSS_HOME={x:1700,y:380};
-var BOSS_R=650; // radius lingkaran kabut arena boss
+/* Ruangan bos di utara: aula batu berdinding & beratap, hanya bos yang
+   tinggal di dalamnya. Pemain masuk lewat pintu selatan; begitu masuk,
+   pintu tersegel kabut + jeruji sampai bos atau pemain tumbang.
+   Musuh biasa tidak bisa masuk sama sekali. */
+var BOSS_ROOM={x1:1240,x2:2160,y1:110,y2:850};
+var BOSS_DOOR={x1:1610,x2:1790,y1:826,y2:874}; // celah pintu di dinding selatan
+var WALL_RECTS=[
+ {x1:1216,x2:2184,y1:86,y2:134},   // dinding utara
+ {x1:1216,x2:1264,y1:110,y2:850},  // dinding barat
+ {x1:2136,x2:2184,y1:110,y2:850},  // dinding timur
+ {x1:1216,x2:1610,y1:826,y2:874},  // dinding selatan kiri pintu
+ {x1:1790,x2:2184,y1:826,y2:874}]; // dinding selatan kanan pintu
+function inBossRoom(x,y,pad){
+ pad=pad||0;
+ return x>BOSS_ROOM.x1-pad&&x<BOSS_ROOM.x2+pad&&y>BOSS_ROOM.y1-pad&&y<BOSS_ROOM.y2+pad;
+}
+function bossDoorSealed(){return bossActive&&!bossDead;}
 var pillars=[{x:500,y:520,r:36},{x:2900,y:520,r:36},{x:500,y:2120,r:34},{x:2900,y:2120,r:34},
  {x:1000,y:1120,r:32},{x:2400,y:1120,r:32},{x:700,y:1620,r:36},{x:2700,y:1620,r:36},
- {x:1280,y:720,r:30},{x:2120,y:720,r:30},{x:1150,y:1920,r:30},{x:2250,y:1920,r:30}];
+ {x:1420,y:720,r:30},{x:1980,y:720,r:30},{x:1420,y:300,r:30},{x:1980,y:300,r:30},
+ {x:1150,y:1920,r:30},{x:2250,y:1920,r:30}];
 var torches=[{x:1560,y:2050},{x:1840,y:2050},{x:1560,y:1650},{x:1840,y:1650},
- {x:1560,y:1250},{x:1840,y:1250},{x:700,y:1500},{x:2700,y:1500},{x:900,y:900},{x:2500,y:900}];
+ {x:1560,y:1250},{x:1840,y:1250},{x:700,y:1500},{x:2700,y:1500},{x:900,y:900},{x:2500,y:900},
+ {x:1360,y:210},{x:2040,y:210},{x:1360,y:760},{x:2040,y:760}]; // brazier ruangan bos
 /* Pepohonan hidup: oak berdaun lebar, pinus, birch, dan sakura langka.
    s = skala, r = radius tabrakan batang (kanopi di atas kepala). */
 var TREES=[
@@ -829,23 +1005,27 @@ var ENEMY_DEFS=[
  {type:'harpy',x:2470,y:700,group:'sayap-utara',behavior:'follow'},
  {type:'slime',x:1700,y:1080,lvl:3,behavior:'guard'}
 ];
-/* Monster beragam kekuatan + musuh berwujud manusia (bandit/cultist/dknight).
+/* Balance target kira-kira 60 musuh : 40 player: musuh lebih alot &
+   lebih sakit dari player (terutama bos & kelompok), tetapi tidak
+   overpower — player yang membaca serangan, roll/parry, dan memakai
+   Kristal Jiwa pada saat yang tepat tetap punya peluang adil.
+   Monster beragam kekuatan + musuh berwujud manusia (bandit/cultist/dknight).
    lvl = level dasar (scaling drop), cast = sihir jarak jauh, combo = peluang
    serangan lanjutan, slam = hantaman tanah area (brute/boss). */
 var TYPES={
- hollow:{hp:58,dmg:14,speed:102,r:16,range:62,windup:.55,souls:60,poise:1,skin:'#7d8471',accent:'#b7e26a',scale:1,lvl:3,turn:5.6,accel:640,track:2.9,combo:0,lunge:215,rec:1.15},
- warg:{hp:46,dmg:12,speed:154,r:15,range:58,windup:.4,souls:55,poise:1,skin:'#5a4a3a',accent:'#ffb84a',scale:.86,lvl:2,turn:6.4,accel:780,track:3.4,combo:.35,lunge:310,rec:1.0},
- slime:{hp:138,dmg:10,speed:54,r:19,range:60,windup:.8,souls:78,poise:3,skin:'#4f7a4a',accent:'#9fe870',scale:1.04,lvl:4,turn:3.6,accel:430,track:2.0,combo:0,lunge:150,rec:1.3},
- spear:{hp:78,dmg:18,speed:88,r:16,range:92,windup:.7,souls:95,poise:2,skin:'#4f6b4a',accent:'#ffb84a',scale:1.05,lvl:6,turn:5.0,accel:580,track:2.6,combo:.15,lunge:215,rec:1.15},
- bandit:{hp:98,dmg:18,speed:114,r:16,range:66,windup:.44,souls:135,poise:2,skin:'#c98a62',accent:'#d8b25a',scale:1,lvl:7,human:true,turn:6.0,accel:700,track:3.2,combo:.45,lunge:250,rec:.95},
- cultist:{hp:88,dmg:15,speed:94,r:16,range:68,windup:.52,souls:165,poise:2,skin:'#b98a6a',accent:'#b06ee8',scale:.98,lvl:9,human:true,cast:'fire',castDmg:26,castCd:5.2,turn:5.2,accel:600,track:2.8,combo:.2,lunge:215,rec:1.05},
- wraith:{hp:74,dmg:17,speed:122,r:16,range:66,windup:.46,souls:150,poise:1,skin:'#3a3f52',accent:'#9fc4ff',scale:.96,lvl:10,cast:'soul',castDmg:24,castCd:4.6,turn:5.9,accel:690,track:3.1,combo:.3,lunge:265,rec:1.0},
- knight:{hp:152,dmg:25,speed:76,r:19,range:70,windup:.62,souls:205,poise:4,skin:'#7a5a44',accent:'#ff9a3a',scale:1.2,lvl:12,cast:'soul',castDmg:20,castCd:5.5,turn:4.3,accel:500,track:2.4,combo:.45,lunge:215,rec:.95},
- dknight:{hp:218,dmg:27,speed:98,r:17,range:74,windup:.52,souls:355,poise:4,skin:'#d9a37e',accent:'#c0c8d4',scale:1.08,lvl:14,human:true,turn:5.0,accel:620,track:2.9,combo:.55,lunge:245,rec:.9},
- brute:{hp:335,dmg:38,speed:60,r:24,range:88,windup:.85,souls:435,poise:7,skin:'#6e6258',accent:'#ff8c3a',scale:1.42,lvl:16,slam:true,turn:3.4,accel:460,track:2.0,combo:.5,lunge:200,rec:1.1},
- harpy:{hp:68,dmg:15,speed:138,r:15,range:72,windup:.42,souls:155,poise:1,skin:'#7a5a44',accent:'#39c2b0',scale:.92,lvl:8,fly:true,flyH:2.15,turn:6.2,accel:760,track:3.5,combo:.25,lunge:340,rec:1.0},
- gargoyle:{hp:196,dmg:27,speed:102,r:19,range:84,windup:.58,souls:345,poise:4,skin:'#6d7680',accent:'#ffb02e',scale:1.18,lvl:15,fly:true,flyH:2.7,cast:'fire',castDmg:28,castCd:5.6,turn:4.6,accel:620,track:2.8,combo:.35,lunge:300,rec:1.05},
- boss:{hp:680,dmg:31,speed:94,r:27,range:96,windup:.6,souls:2500,poise:9,skin:'#4a2e28',accent:'#ff5a26',scale:1.62,lvl:20,slam:true,cast:'fire',castDmg:30,castCd:4.2,turn:3.7,accel:540,track:2.2,combo:1,lunge:265,rec:.75}
+ hollow:{hp:68,dmg:15,speed:102,r:16,range:62,windup:.55,souls:60,poise:1,skin:'#7d8471',accent:'#b7e26a',scale:1,lvl:3,turn:5.6,accel:640,track:2.9,combo:0,lunge:215,rec:1.15},
+ warg:{hp:54,dmg:13,speed:154,r:15,range:58,windup:.4,souls:55,poise:1,skin:'#5a4a3a',accent:'#ffb84a',scale:.86,lvl:2,turn:6.4,accel:780,track:3.4,combo:.35,lunge:310,rec:1.0},
+ slime:{hp:156,dmg:11,speed:54,r:19,range:60,windup:.8,souls:78,poise:3,skin:'#4f7a4a',accent:'#9fe870',scale:1.04,lvl:4,turn:3.6,accel:430,track:2.0,combo:0,lunge:150,rec:1.3},
+ spear:{hp:90,dmg:19,speed:88,r:16,range:92,windup:.7,souls:95,poise:2,skin:'#4f6b4a',accent:'#ffb84a',scale:1.05,lvl:6,turn:5.0,accel:580,track:2.6,combo:.15,lunge:215,rec:1.15},
+ bandit:{hp:114,dmg:20,speed:114,r:16,range:66,windup:.44,souls:135,poise:2,skin:'#c98a62',accent:'#d8b25a',scale:1,lvl:7,human:true,turn:6.0,accel:700,track:3.2,combo:.45,lunge:250,rec:.95},
+ cultist:{hp:102,dmg:16,speed:94,r:16,range:68,windup:.52,souls:165,poise:2,skin:'#b98a6a',accent:'#b06ee8',scale:.98,lvl:9,human:true,cast:'fire',castDmg:28,castCd:5.2,turn:5.2,accel:600,track:2.8,combo:.2,lunge:215,rec:1.05},
+ wraith:{hp:86,dmg:19,speed:122,r:16,range:66,windup:.46,souls:150,poise:1,skin:'#3a3f52',accent:'#9fc4ff',scale:.96,lvl:10,cast:'soul',castDmg:26,castCd:4.6,turn:5.9,accel:690,track:3.1,combo:.3,lunge:265,rec:1.0},
+ knight:{hp:178,dmg:27,speed:76,r:19,range:70,windup:.62,souls:205,poise:4,skin:'#7a5a44',accent:'#ff9a3a',scale:1.2,lvl:12,cast:'soul',castDmg:23,castCd:5.5,turn:4.3,accel:500,track:2.4,combo:.45,lunge:215,rec:.95},
+ dknight:{hp:254,dmg:30,speed:98,r:17,range:74,windup:.52,souls:355,poise:4,skin:'#d9a37e',accent:'#c0c8d4',scale:1.08,lvl:14,human:true,turn:5.0,accel:620,track:2.9,combo:.55,lunge:245,rec:.9},
+ brute:{hp:392,dmg:41,speed:60,r:24,range:88,windup:.85,souls:435,poise:7,skin:'#6e6258',accent:'#ff8c3a',scale:1.42,lvl:16,slam:true,turn:3.4,accel:460,track:2.0,combo:.5,lunge:200,rec:1.1},
+ harpy:{hp:78,dmg:16,speed:138,r:15,range:72,windup:.42,souls:155,poise:1,skin:'#7a5a44',accent:'#39c2b0',scale:.92,lvl:8,fly:true,flyH:2.15,turn:6.2,accel:760,track:3.5,combo:.25,lunge:340,rec:1.0},
+ gargoyle:{hp:228,dmg:29,speed:102,r:19,range:84,windup:.58,souls:345,poise:4,skin:'#6d7680',accent:'#ffb02e',scale:1.18,lvl:15,fly:true,flyH:2.7,cast:'fire',castDmg:30,castCd:5.6,turn:4.6,accel:620,track:2.8,combo:.35,lunge:300,rec:1.05},
+ boss:{hp:900,dmg:34,speed:94,r:27,range:96,windup:.6,souls:2500,poise:9,skin:'#4a2e28',accent:'#ff5a26',scale:1.62,lvl:20,slam:true,cast:'fire',castDmg:32,castCd:4.2,turn:3.7,accel:540,track:2.2,combo:1,lunge:265,rec:.75}
 };
 
 /* ================= Tiga level, tiga bos =================
@@ -875,9 +1055,9 @@ var LEVELS=[null,
   enrage:'RATU SAYAP SENJA MENJERIT',victoryTitle:'RATU SAYAP SENJA TELAH JATUH',
   victoryLore:'Jeritan terakhir sang Ratu tenggelam bersama matahari. Kini hanya malam dan abu yang tersisa — dan Raja Abu Terakhir yang menunggu di kegelapan.',
   lvlBonus:4,remap:{hollow:'wraith',slime:'cultist',warg:'harpy'},
-  boss:{hp:860,dmg:27,speed:126,r:24,range:88,windup:.42,souls:4200,poise:7,
+  boss:{hp:1080,dmg:30,speed:126,r:24,range:88,windup:.42,souls:4200,poise:7,
    skin:'#3d2b4e',accent:'#b06ee8',belly:0x5e4478,cape:0x241335,scale:1.38,lvl:26,
-   slam:false,charge:true,cast:'soul',castDmg:34,castCd:3.4,castPhase:1,
+   slam:false,charge:true,cast:'soul',castDmg:36,castCd:3.4,castPhase:1,
    turn:4.6,accel:660,track:3.0,combo1:3,combo2:4,lunge:330,rec:.62,
    phase2Speed:152,phase2Windup:.33},
   theme:{bg:0xcf8a5e,fog:0xd9a06b,fogNear:46,fogFar:300,
@@ -892,9 +1072,9 @@ var LEVELS=[null,
   enrage:'RAJA ABU TERAKHIR MENGAMUK',victoryTitle:'RAJA ABU TERAKHIR TELAH JATUH',
   victoryLore:'Di bawah cahaya bulan, abu terakhir beterbangan dan lenyap. Soul Eater akhirnya bebas — padang, senja, dan malam kembali tenang.',
   lvlBonus:8,remap:{hollow:'knight',bandit:'dknight',spear:'dknight',slime:'wraith',harpy:'gargoyle'},
-  boss:{hp:1280,dmg:40,speed:98,r:30,range:104,windup:.55,souls:7000,poise:12,
+  boss:{hp:1540,dmg:43,speed:98,r:30,range:104,windup:.55,souls:7000,poise:12,
    skin:'#23202b',accent:'#ff3a1e',belly:0x3d3648,cape:0x12060a,scale:1.86,lvl:34,
-   slam:true,slamPhase:1,charge:true,cast:'fire',castDmg:42,castCd:3.6,castPhase:1,
+   slam:true,slamPhase:1,charge:true,cast:'fire',castDmg:43,castCd:3.6,castPhase:1,
    turn:3.9,accel:580,track:2.5,combo1:2,combo2:4,lunge:290,rec:.7,
    phase2Speed:124,phase2Windup:.4},
   theme:{bg:0x0b1226,fog:0x16203a,fogNear:34,fogFar:242,
@@ -919,12 +1099,12 @@ var player,enemies=[],boss=null,particles=[],floaters=[],slashes=[],shockwaves=[
 var foeSeq=1,camKick=0;
 /* ---- Skill & Sihir ---- */
 var SPELLS=[
- {id:'soul',name:'Panah Jiwa',cost:10,cast:.45,release:.28,dmg:36,speed:470,color:'#7fb2ff',desc:'Mengejar target, makin lama makin cepat'},
- {id:'fire',name:'Bola Api',cost:16,cast:.68,release:.44,dmg:52,speed:370,color:'#ff8c3a',aoe:105,desc:'Melengkung, meledak & membakar tanah'},
- {id:'bolt',name:'Sambaran Petir',cost:20,cast:.55,release:.34,dmg:64,speed:1180,color:'#ffe98a',desc:'Nyaris sekejap, recoil & menggoyahkan musuh'},
- {id:'heal',name:'Keajaiban Sembuh',cost:24,cast:.95,release:.68,dmg:0,heal:62,color:'#8fe8b0',desc:'Memulihkan HP, rapuh saat merapal'}
+ {id:'soul',name:'Panah Jiwa',cost:12,cast:.45,release:.28,dmg:32,speed:470,color:'#7fb2ff',desc:'Mengejar target, makin lama makin cepat'},
+ {id:'fire',name:'Bola Api',cost:19,cast:.68,release:.44,dmg:46,speed:370,color:'#ff8c3a',aoe:105,desc:'Melengkung, meledak & membakar tanah'},
+ {id:'bolt',name:'Sambaran Petir',cost:24,cast:.55,release:.34,dmg:56,speed:1180,color:'#ffe98a',desc:'Nyaris sekejap, recoil & menggoyahkan musuh'},
+ {id:'heal',name:'Keajaiban Sembuh',cost:30,cast:.95,release:.68,dmg:0,heal:48,color:'#8fe8b0',desc:'Memulihkan HP, rapuh saat merapal'}
 ];
-var SKILL={name:'Putaran Badai',cost:14,stamina:26,desc:'Skill senjata: tebasan memutar ke segala arah'};
+var SKILL={name:'Putaran Badai',cost:16,stamina:30,desc:'Skill senjata: tebasan memutar ke segala arah'};
 var spellIdx=0,skillCd=0;
 var ICONS={
  soul:'<svg viewBox="0 0 24 24" fill="none" stroke="#9fc4ff" stroke-width="1.8"><path d="M4 20 L17 7"/><path d="M12 4 L20 4 L20 12" fill="#9fc4ff" stroke="none"/><circle cx="6" cy="18" r="2.4" fill="#9fc4ff" stroke="none"/></svg>',
@@ -940,6 +1120,7 @@ var rollHeld=false,buffered=null,hitstopT=0;
 var REDUCED=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 var bloodstain=null; // {x,y,souls}
 var bossActive=false,bossDead=false,lockTarget=null;
+var soulGlowT=0; // pijar dada pemain saat jiwa terserap masuk
 var fog=[];for(i=0;i<90;i++)fog.push({x:Math.random()*WORLD.w,y:Math.random()*WORLD.h,r:90+Math.random()*170,s:4+Math.random()*10,a:.028+Math.random()*.04});
 
 /* ================= Sistem item =================
@@ -947,15 +1128,15 @@ var fog=[];for(i=0;i<90;i++)fog.push({x:Math.random()*WORLD.w,y:Math.random()*WO
    menentukan pengali stats & jumlah bonus tambahan. Stats akhir tiap stat:
      (Base + total flat) x (1 + total % efektif)
    Base naik dari level (vigor/strength/intelligence), flat & % dari item
-   terpasang. Total % kena diminishing returns: %efektif = %/(1+% / 0,75)
-   (soft cap 75%). Crit juga soft cap 40%. Defense mengurangi damage masuk
+   terpasang. Total % kena diminishing returns: %efektif = %/(1+% / 0,45)
+   (soft cap 45%). Crit juga soft cap 30%. Defense mengurangi damage masuk
    dengan faktor 100/(100+Defense). Item level (ilvl) dari level musuh
    penjatuh + NG+, jadi drop zona jauh/level tinggi lebih kuat. */
 var RARITIES={
  common:{name:'Common',color:'#c9c2b4',mult:1,extra:0},
- rare:{name:'Rare',color:'#5aa2ff',mult:1.6,extra:1},
- epic:{name:'Epic',color:'#b06ee8',mult:2.4,extra:2},
- legendary:{name:'Legendary',color:'#ffb02e',mult:3.6,extra:3}};
+ rare:{name:'Rare',color:'#5aa2ff',mult:1.35,extra:1},
+ epic:{name:'Epic',color:'#b06ee8',mult:1.8,extra:2},
+ legendary:{name:'Legendary',color:'#ffb02e',mult:2.4,extra:3}};
 var SLOT_NAMES={weapon:'Senjata',armor:'Armor',ring:'Cincin',charm:'Jimat'};
 var STAT_NAMES={atk:'ATK',magic:'Magic',def:'Defense',hp:'HP',fp:'FP',st:'Stamina',crit:'Crit'};
 var ITEM_NAMES={
@@ -965,8 +1146,8 @@ var ITEM_NAMES={
  charm:['Jimat Kayu','Jimat Bara','Jimat Roh','Jimat Rembulan','Jimat Lembah','Jimat Fajar','Jimat Jiwa','Jimat Raja Abu']};
 var itemSeq=1;
 function flatScale(stat,ilvl){
- var base={atk:2.2+ilvl*.55,magic:2.2+ilvl*.55,def:2.6+ilvl*.65,hp:8+ilvl*2.2,
-  fp:5+ilvl*1.1,st:4+ilvl*.9,crit:1.2+ilvl*.18}[stat];
+ var base={atk:1.6+ilvl*.32,magic:1.6+ilvl*.32,def:2+ilvl*.42,hp:5+ilvl*1.0,
+  fp:4+ilvl*.8,st:3+ilvl*.6,crit:.9+ilvl*.12}[stat];
  return base;
 }
 function makeItem(slot,rarity,ilvl){
@@ -976,15 +1157,15 @@ function makeItem(slot,rarity,ilvl){
   flat[stat]=(flat[stat]||0)+(stat==='crit'?Math.round(v*10)/10:Math.max(1,Math.round(v)));
  }
  function addPct(stat){
-  var v=Math.min(.18,(.025+Math.random()*.03+ilvl*.0012)*R.mult);
+  var v=Math.min(.10,(.018+Math.random()*.02+ilvl*.0008)*R.mult);
   pct[stat]=(pct[stat]||0)+Math.round(v*1000)/1000;
  }
  // stat utama per slot
- if(slot==='weapon'){addFlat('atk',1.9);if(Math.random()<.45)addFlat('magic',1.1);}
- else if(slot==='armor'){addFlat('def',1.9);addFlat('hp',1.3);}
+ if(slot==='weapon'){addFlat('atk',1.7);if(Math.random()<.45)addFlat('magic',1.0);}
+ else if(slot==='armor'){addFlat('def',1.7);addFlat('hp',1.15);}
  else if(slot==='ring'){addPct(['atk','magic','hp','def'][Math.floor(Math.random()*4)]);
   addFlat(['atk','magic','hp','fp','crit'][Math.floor(Math.random()*5)],1);}
- else{addFlat('magic',1.8);addFlat('fp',1.2);}
+ else{addFlat('magic',1.55);addFlat('fp',1.1);}
  // bonus tambahan menurut rarity
  var pool=['atk','magic','def','hp','fp','st','crit'];
  for(var i=0;i<R.extra;i++){
@@ -1000,7 +1181,7 @@ function starterGear(){
   armor:{id:itemSeq++,slot:'armor',rarity:'common',ilvl:1,name:'Rompi Kulit',flat:{def:6,hp:10},pct:{}},
   ring:null,charm:null};
 }
-function softCapPct(p){return p/(1+p/0.75);} // diminishing returns, cap 75%
+function softCapPct(p){return p/(1+p/0.45);} // diminishing returns, cap 45%
 function computeStats(p){
  var flat={atk:0,magic:0,def:0,hp:0,fp:0,st:0,crit:0};
  var pct={atk:0,magic:0,def:0,hp:0,fp:0,st:0};
@@ -1009,14 +1190,14 @@ function computeStats(p){
   for(var k in it.flat)flat[k]+=it.flat[k];
   for(var k2 in it.pct)pct[k2]+=it.pct[k2];
  });
- var base={atk:20+p.str*2.5,magic:100+p.int*9,def:0,
-  hp:110+p.vigor*18,fp:70+p.int*12,st:100};
+ var base={atk:19+p.str*1.6,magic:100+p.int*5,def:0,
+  hp:120+p.vigor*14,fp:65+p.int*8,st:100};
  var out={base:base,flat:flat,pct:pct,pctEff:{}};
  ['atk','magic','def','hp','fp','st'].forEach(function(k){
   out.pctEff[k]=softCapPct(pct[k]);
   out[k]=(base[k]+flat[k])*(1+out.pctEff[k]);
  });
- out.crit=5+35*flat.crit/(flat.crit+35); // soft cap 40%
+ out.crit=5+25*flat.crit/(flat.crit+30); // soft cap 30%
  out.defRed=1-100/(100+out.def);
  return out;
 }
@@ -1033,19 +1214,19 @@ function applyDerived(p,full){
 /* Tabel drop per jenis musuh: peluang, slot yang mungkin, bobot rarity
    [Common,Rare,Epic,Legendary]. Makin elit musuhnya makin bagus dropnya. */
 var DROP_TABLE={
- hollow:{chance:.35,slots:['weapon','armor','ring'],rarity:[70,24,5,1]},
- warg:{chance:.32,slots:['weapon','ring','charm'],rarity:[72,23,4,1]},
- slime:{chance:.45,slots:['armor','charm','ring'],rarity:[66,27,6,1]},
- spear:{chance:.42,slots:['weapon','armor','ring'],rarity:[60,31,8,1]},
- bandit:{chance:.55,slots:['weapon','ring','armor'],rarity:[48,38,12,2]},
- cultist:{chance:.6,slots:['charm','ring','weapon'],rarity:[42,40,15,3]},
- wraith:{chance:.65,slots:['charm','ring','armor'],rarity:[38,42,17,3]},
- knight:{chance:.75,slots:['armor','weapon','charm'],rarity:[30,44,22,4]},
- dknight:{chance:.85,slots:['weapon','armor','ring'],rarity:[20,42,32,6]},
- brute:{chance:.9,slots:['armor','weapon','charm'],rarity:[14,40,38,8]},
- harpy:{chance:.62,slots:['weapon','ring','charm'],rarity:[40,41,16,3]},
- gargoyle:{chance:.88,slots:['armor','weapon','ring'],rarity:[16,40,36,8]},
- boss:{chance:1,slots:['weapon','armor','ring','charm'],rarity:[0,18,52,30]}};
+ hollow:{chance:.26,slots:['weapon','armor','ring'],rarity:[78,19,3,0]},
+ warg:{chance:.24,slots:['weapon','ring','charm'],rarity:[80,17,3,0]},
+ slime:{chance:.34,slots:['armor','charm','ring'],rarity:[74,22,4,0]},
+ spear:{chance:.32,slots:['weapon','armor','ring'],rarity:[68,26,5,1]},
+ bandit:{chance:.42,slots:['weapon','ring','armor'],rarity:[56,34,9,1]},
+ cultist:{chance:.46,slots:['charm','ring','weapon'],rarity:[50,38,10,2]},
+ wraith:{chance:.5,slots:['charm','ring','armor'],rarity:[46,40,12,2]},
+ knight:{chance:.58,slots:['armor','weapon','charm'],rarity:[38,42,17,3]},
+ dknight:{chance:.66,slots:['weapon','armor','ring'],rarity:[28,42,25,5]},
+ brute:{chance:.72,slots:['armor','weapon','charm'],rarity:[22,40,31,7]},
+ harpy:{chance:.48,slots:['weapon','ring','charm'],rarity:[48,39,11,2]},
+ gargoyle:{chance:.7,slots:['armor','weapon','ring'],rarity:[24,40,29,7]},
+ boss:{chance:1,slots:['weapon','armor','ring','charm'],rarity:[0,30,48,22]}};
 function rollDrop(e){
  var t=DROP_TABLE[e.type];if(!t||Math.random()>t.chance)return null;
  var total=t.rarity[0]+t.rarity[1]+t.rarity[2]+t.rarity[3];
@@ -1088,11 +1269,11 @@ function spawnEnemies(){
  lockTarget=null;updateLockButton();
 }
 function makeEnemy(type,x,y,lvlOff,def){
- var t=type==='boss'?bossTypeDef():TYPES[type],mult=(1+ngPlus*.45)*(1+(lvlOff||0)*.07);
+ var t=type==='boss'?bossTypeDef():TYPES[type],mult=(1+ngPlus*.4)*(1+(lvlOff||0)*.055);
  def=def||{};
  return {id:foeSeq++,type:type,x:x,y:y,homeX:x,homeY:y,r:t.r,face:Math.PI/2,hp:t.hp*mult,maxHp:t.hp*mult,
   lvl:t.lvl+(lvlOff||0)+ngPlus*6,
-  dmg:t.dmg*(1+ngPlus*.3)*(1+(lvlOff||0)*.07),speed:t.speed,range:t.range,windup:t.windup,souls:Math.round(t.souls*(1+ngPlus*.6)*(1+(lvlOff||0)*.08)),
+  dmg:t.dmg*(1+ngPlus*.28)*(1+(lvlOff||0)*.055),speed:t.speed,range:t.range,windup:t.windup,souls:Math.round(t.souls*.8*(1+ngPlus*.6)*(1+(lvlOff||0)*.08)),
   poise:t.poise,skin:t.skin,accent:t.accent,scale:t.scale,state:'idle',t:0,cool:Math.random()*.6,
   hitDone:false,flash:0,staggerHp:0,comboLeft:0,phase:1,dead:false,aggro:false,vx:0,vy:0,specialT:2.5+Math.random()*2.5,
   strafeDir:Math.random()<.5?-1:1,strafeT:2+Math.random()*2.5,flinch:0,
@@ -1223,7 +1404,31 @@ window.addEventListener('blur',function(){
  blockSrc={};blockHeld=false;chargeSrc={};mouseLookX=null;
  if(player.state==='charging'){player.state='idle';player.t=0;player.charge=0;}
 });
-var dragCam=null,mouseLookX=null;
+var dragCam=null,mouseLookX=null,tapInfo=null;
+var chestTapTarget=null; // {chest,x,y} posisi layar peti terdekat (diisi syncEffects)
+/* Koordinat layar sentuh -> koordinat game (memperhitungkan putaran
+   mendatar saat HP portrait): kanan game menghadap bawah layar. */
+function screenToGame(clientX,clientY){
+ var r=cv.getBoundingClientRect();
+ if(forceLand)return {x:(clientY-r.top)/Math.max(1,r.height)*W,
+  y:(1-(clientX-r.left)/Math.max(1,r.width))*H};
+ return {x:(clientX-r.left)/Math.max(1,r.width)*W,
+  y:(clientY-r.top)/Math.max(1,r.height)*H};
+}
+/* Ketuk peti langsung di layar sentuh untuk membukanya — tanpa tombol
+   AKSI terpisah. Ketukan harus mengenai peti (atau dekat sekali) dan
+   pemain harus dalam jangkauan; bila masih jauh, beri petunjuk. */
+function tryChestTap(clientX,clientY){
+ if(state!=='play'||player.dead||!chestTapTarget)return false;
+ var g=screenToGame(clientX,clientY);
+ if(Math.hypot(g.x-chestTapTarget.x,g.y-chestTapTarget.y)>84)return false;
+ var c=chestTapTarget.chest;
+ if(c.opened)return false;
+ if(Math.hypot(player.x-c.x,player.y-c.y)<=135){openChest(c);return true;}
+ floater(c.x,c.y-64,'Dekati peti untuk membukanya','#ffe9a8',16);
+ tone(420,.14,'sine',.05);
+ return true;
+}
 cv.addEventListener('pointerdown',function(e){audio();
  if(e.pointerType==='mouse'){
   mouseLookX=e.clientX; // klik tidak menggeser pandangan
@@ -1240,8 +1445,10 @@ cv.addEventListener('pointerdown',function(e){audio();
    else if(e.button===1){e.preventDefault();toggleLock();} // klik tengah = lock enemy
    else if(e.button===2){setChargeSrc('mouse',true);startCharge();} // tahan klik kanan = charge berat
   }
- }else if(!dragCam||dragCam.id!==e.pointerId)
+ }else if(!dragCam||dragCam.id!==e.pointerId){
   dragCam={id:e.pointerId,x:e.clientX,y:e.clientY}; // sentuhan di kanvas memutar kamera
+  tapInfo={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),moved:false};
+ }
  try{cv.setPointerCapture(e.pointerId);}catch(err){}});
 /* Lihat sekeliling cukup dengan menggerakkan mouse — tanpa menahan klik.
    Saat kursor terkunci di dalam game, yang dipakai gerakan relatifnya
@@ -1274,6 +1481,8 @@ document.addEventListener('mouseleave',function(){mouseLookX=null;});
 cv.addEventListener('pointermove',function(e){
  if(e.pointerType==='mouse')return; // mouse ditangani geser-di-atas, bukan seret
  if(!dragCam||e.pointerId!==dragCam.id)return;
+ if(tapInfo&&tapInfo.id===e.pointerId&&
+    Math.hypot(e.clientX-tapInfo.x,e.clientY-tapInfo.y)>14)tapInfo.moved=true;
  var d=landDelta(e.clientX-dragCam.x,e.clientY-dragCam.y),dx=d.x,dy=d.y;
  dragCam.x=e.clientX;dragCam.y=e.clientY;
  if(state==='play'){camYawT+=dx*.0052*settings.sens;camPitchT=Math.max(.10,Math.min(1.05,camPitchT+dy*.004*settings.sens));}
@@ -1281,11 +1490,16 @@ cv.addEventListener('pointermove',function(e){
 function dragEnd(e){
  // Lepas klik kanan = serangan berat terlepas dengan charge yang terkumpul.
  if(e.pointerType==='mouse'&&e.button===2)setChargeSrc('mouse',false);
- else if(e.pointerType!=='mouse')dragCam=null;
+ else if(e.pointerType!=='mouse'){
+  // ketukan singkat tanpa geser di atas peti = buka peti langsung
+  if(tapInfo&&tapInfo.id===e.pointerId&&!tapInfo.moved&&Date.now()-tapInfo.t<400)
+   tryChestTap(e.clientX,e.clientY);
+  tapInfo=null;dragCam=null;
+ }
 }
 cv.addEventListener('pointerup',dragEnd);
 cv.addEventListener('pointercancel',function(e){
- dragCam=null;
+ dragCam=null;tapInfo=null;
  if(e.pointerType==='mouse'){ // gestur dibatalkan browser: batalkan charge, jangan menyerang
   chargeSrc.mouse=false;
   if(!anyChargeHeld()&&player.state==='charging'){player.state='idle';player.t=0;player.charge=0;}
@@ -1344,7 +1558,7 @@ function canCancelFor(action){
  if(st==='attack')return player.sprintAtk?(action==='roll'?t>=.30:t>=.38):(action==='roll'?t>=.20:t>=(player.swingHit?.25:.30));
  if(st==='heavy')return player.sprintAtk?(action==='roll'?t>=.56:t>=.64):(action==='roll'?t>=.40:t>=(player.swingHit?.46:.52));
  if(st==='roll')return t>=.28;
- if(st==='estus')return action==='roll'?t>=.60:t>=.64;
+ if(st==='estus')return action==='roll'?t>=.68:t>=.72;
  if(st==='cast'&&player.casting)return action==='roll'&&player.castDone&&t>=player.casting.release+.08;
  if(st==='skill')return action==='roll'?t>=.55:t>=.62;
  return false;
@@ -1422,7 +1636,7 @@ function tryAttack(heavy,charge){
    player.swing=null;return;
   }
  }
- var cost=heavy?Math.round(32+18*charge):17;
+ var cost=heavy?Math.round(36+16*charge):19;
  // Charge yang sudah ditahan tidak hangus hanya karena stamina kurang sedikit:
  // selama masih ada stamina untuk serangan berat dasar, pakai sisanya.
  if(heavy&&charge>0&&player.st>=20&&player.st<cost)cost=player.st;
@@ -1531,12 +1745,14 @@ function tryEstus(){
   if(canCancelFor('estus')){player.state='idle';player.t=0;player.queued=false;}
   else{bufferAction('estus');return;}
  }
- if(player.estus<=0){floater(player.x,player.y-34,'Estus habis','#c98a6a',16);return;}
+ if(player.estus<=0){floater(player.x,player.y-34,'Kristal Jiwa habis','#c98a6a',16);return;}
  if(player.hp>=player.maxHp)return;
- player.state='estus';player.t=0;player.estus--;player.healed=false;player.sprinting=false;SFX.estus();
+ // angkat tangan, lalu remas kristalnya sampai pecah (pecah di updatePlayer)
+ player.state='estus';player.t=0;player.estus--;player.healed=false;player.sprinting=false;
+ tone(660,.3,'sine',.05,330);updateHUD();
 }
 /* ---- Sihir & skill senjata ---- */
-function spellDmg(sp){return sp.dmg*player.derived.magic/100;} // Magic stat dari level + item
+function spellDmg(sp){return sp.dmg*(.55+player.derived.magic/220);} // Magic 100 = damage dasar; scaling jinak, tidak meledak
 function selectSpell(i){spellIdx=i;updateSpellBar();tone(740,.09,'sine',.05);}
 function cycleSpell(){selectSpell((spellIdx+1)%SPELLS.length);
  floater(player.x,player.y-52,SPELLS[spellIdx].name,'#cfe4ff',16);}
@@ -1564,7 +1780,7 @@ function tryCast(){
 function releaseSpell(sp){
  var sx=player.x+Math.cos(player.face)*26,sy=player.y+Math.sin(player.face)*26;
  if(sp.id==='heal'){
-  var amt=(sp.heal+player.int*4)*(1+(player.derived.magic-100)/200);
+  var amt=(sp.heal+player.int*3)*(1+(player.derived.magic-100)/260);
   player.hp=Math.min(player.maxHp,player.hp+amt);
   floater(player.x,player.y-52,'+'+Math.round(amt)+' HP','#8fe8b0',19);
   burstEx(player.x,player.y-10,'#8fe8b0',30,120,{grav:-150,drag:1.1,h:8,vh:60,life:.8});
@@ -1637,7 +1853,7 @@ function skillSweep(){ // bilah menyapu lingkaran selama putaran; sekali per mus
   if(d<reach+e.r){
    player.skillHit[e.id]=true;
    var sweet=.8+.35*Math.sin(Math.PI*clamp(d/(reach+e.r),0,1)); // titik manis bilah
-   damageEnemy(e,(player.derived.atk*1.5)*sweet*(e.state==='stagger'?1.5:1),
+   damageEnemy(e,(player.derived.atk*1.25)*sweet*(e.state==='stagger'?1.35:1),
     Math.atan2(e.y-player.y,e.x-player.x),true,false,1.25);
    if(!player.swingHit){player.swingHit=true;SFX.hit();
     cam.shake=Math.max(cam.shake,5);if(!REDUCED)hitstopT=Math.max(hitstopT,.06);}
@@ -1658,6 +1874,15 @@ var FOE_NAMES={hollow:'GHOUL ABU',warg:'SERIGALA JADI-JADIAN',slime:'LENDIR RAWA
  brute:'RAKSASA BATU',harpy:'HARPIE LANGIT',gargoyle:'GARGOYLE BATU',boss:'PENJAGA ABU'};
 function camForwardAngle(){return Math.atan2(-Math.cos(camYaw),Math.sin(camYaw));}
 function lockBlocked(e){
+ // dinding ruangan bos menghalangi lock dari luar/dalam
+ var rects=bossDoorSealed()?WALL_RECTS.concat([BOSS_DOOR]):WALL_RECTS;
+ for(var ri=0;ri<rects.length;ri++){
+  var rc=rects[ri];
+  for(var st2=0;st2<=12;st2++){
+   var u2=st2/12,sx=player.x+(e.x-player.x)*u2,sy=player.y+(e.y-player.y)*u2;
+   if(sx>rc.x1&&sx<rc.x2&&sy>rc.y1&&sy<rc.y2)return true;
+  }
+ }
  if(e.fly&&e.flyH>1.55)return false; // musuh terbang terlihat di atas rintangan
  // garis pemain->musuh terhalang pilar / batang pohon / peti?
  var blockers=pillars.concat(TREES,chests);
@@ -1762,8 +1987,8 @@ function sweepStrike(heavy,u){
  if(player.sprintAtk)range+=heavy?26:22; // momentum lari memanjangkan langkah ayunan
  var half=heavy?(player.sprintAtk?.95:.78):player.sprintAtk?1.0:combo===2?.62:combo===3?.40:.64; // setengah lebar busur kena
  var bladeOff=player.sprintAtk&&!heavy?lerp(-1.35,1.35,u):combo===2?lerp(-1.05,1.05,u):0; // bilah menyapu melintasi busur
- var bladeSpeed=.8+.42*Math.sin(Math.PI*u);           // tercepat di tengah ayunan
- var base=player.derived.atk*(heavy?1.8*(player.sprintAtk?1.45:1):player.sprintAtk?1.3:combo===1?1:combo===2?1.1:1.2)*(1+.9*c); // ATK akhir dari stats
+ var bladeSpeed=.82+.34*Math.sin(Math.PI*u);          // tercepat di tengah ayunan
+ var base=player.derived.atk*(heavy?1.55*(player.sprintAtk?1.3:1):player.sprintAtk?1.2:combo===1?1:combo===2?1.08:1.16)*(1+.65*c); // ATK akhir dari stats
  allFoes().forEach(function(e){
   if(e.dead||sw.hit[e.id])return;
   var d=dist(player,e);
@@ -1778,12 +2003,12 @@ function sweepStrike(heavy,u){
   if(Math.abs(angDiff(toE,player.face+bladeOff))>half+Math.atan2(e.r,Math.max(d,1)))return;
   sw.hit[e.id]=true;
   var reachFrac=clamp(d/(range+e.r),0,1);
-  var sweet=.74+.42*Math.sin(Math.PI*Math.pow(reachFrac,.8)); // titik manis 55-85% jangkauan
+  var sweet=.78+.34*Math.sin(Math.PI*Math.pow(reachFrac,.8)); // titik manis 55-85% jangkauan
   var closing=player.vx*Math.cos(toE)+player.vy*Math.sin(toE); // momentum masuk
   var momentum=1+clamp(closing,-120,320)/1500;
-  var bonus=e.state==='stagger'?1.7:1;
+  var bonus=e.state==='stagger'?1.45:1;
   var isCrit=Math.random()*100<player.derived.crit; // crit dari item (soft cap 40%)
-  var dmg=base*bladeSpeed*sweet*momentum*bonus*(isCrit?1.6:1);
+  var dmg=base*bladeSpeed*sweet*momentum*bonus*(isCrit?1.5:1);
   if(isCrit)floater(e.x,e.y-e.r-40,'KRITIKAL!','#ffd95e',19);
   damageEnemy(e,dmg,player.face,heavy,isCrit,(1+.8*c)*sweet*momentum);
   if(!player.swingHit){
@@ -1806,15 +2031,15 @@ function sweepStrike(heavy,u){
 }
 function criticalStrike(e){
  if(!e||e.dead)return;
- var base=player.derived.atk*1.3;
- var dmg=base*(e.type==='boss'?4.2:5.2); // riposte: jauh di atas serangan biasa
+ var base=player.derived.atk*1.15;
+ var dmg=base*(e.type==='boss'?2.9:3.6); // riposte: jauh di atas serangan biasa
  slashes.push({x:player.x,y:player.y,face:player.face,range:swordReach('riposte'),t:0,heavy:true});
  SFX.swing(true,.6);
  floater(e.x,e.y-e.r-52,'KRITIKAL!','#ffe9a8',27);
  burst(e.x,e.y,'#ffe9a8',30,320);burst(e.x,e.y,'#a3160e',26,260);
  SFX.critical();cam.shake=9;
  if(!REDUCED)hitstopT=Math.max(hitstopT,.14);
- player.fp=Math.min(player.maxFp,player.fp+8); // kritikal memulihkan sedikit FP
+ player.fp=Math.min(player.maxFp,player.fp+5); // kritikal memulihkan sedikit FP
  damageEnemy(e,dmg,player.face,true,true);
  if(!e.dead){ // musuh terpental bangkit, stagger selesai
   e.state='recover';e.t=0;e.riposteT=0;e.staggerHp=0;
@@ -1846,6 +2071,7 @@ function alertGroup(e,radius){
  });
 }
 function damageEnemy(e,dmg,fromAngle,heavy,crit,power){
+ if(e.type==='boss'&&!bossActive)return; // bos menunggu di ruangannya; masuk dulu pintunya
  power=power||1;
  e.hp-=dmg;e.flash=.14;e.aggro=true;alertGroup(e,640);
  if(e.fly)e.flyVel-=heavy?1.5:.8; // pukulan menjatuhkan musuh terbang sesaat
@@ -1860,7 +2086,7 @@ function damageEnemy(e,dmg,fromAngle,heavy,crit,power){
  e.flinch=.18;e.flinchDir=fromAngle;
  e.staggerHp+=dmg;
  if(e.hp<=0){e.riposteT=0;killEnemy(e);return;}
- var thresh=e.poise*16;
+ var thresh=e.poise*20;
  if(e.staggerHp>=thresh&&e.state!=='stagger'){e.staggerHp=0;e.state='stagger';e.t=0;e.comboLeft=0;e.staggerDur=e.type==='boss'?1.1:1.5;
   floater(e.x,e.y-e.r-38,'GOYAH!','#f0c987',16);}
  if(e.type==='boss'&&e.phase===1&&e.hp<e.maxHp*.5){var bt=bossTypeDef();e.phase=2;
@@ -1878,15 +2104,17 @@ function damageEnemy(e,dmg,fromAngle,heavy,crit,power){
 var expGroupSeq=1,expSoundAt=0,expGroupProgress={};
 function spawnExpAbsorb(x,y,h,total,color){
  if(total<=0)return;
- var n=total>=1000?56:total>=300?34:total>=140?24:16;
+ var n=total>=1000?64:total>=300?42:total>=140?30:20;
  var base=Math.floor(total/n),rest=total-base*n,group=expGroupSeq++;
  expGroupProgress[group]=0;
  for(var i=0;i<n;i++){
-  var a=Math.random()*Math.PI*2,sp=55+Math.random()*150;
-  expOrbs.push({x:x+(Math.random()-.5)*24,y:y+(Math.random()-.5)*24,
-   h:(h===undefined?58:h)+(Math.random()-.5)*26,
-   vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vh:55+Math.random()*130,
-   t:0,delay:.22+Math.random()*.5,value:base+(i<rest?1:0),
+  var a=Math.random()*Math.PI*2,sp=42+Math.random()*118;
+  expOrbs.push({x:x+(Math.random()-.5)*22,y:y+(Math.random()-.5)*22,
+   h:(h===undefined?58:h)+(Math.random()-.5)*30,
+   vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,vh:78+Math.random()*150,
+   // jiwa lepas bergelombang: yang terakhir menyusul paling akhir,
+   // membentuk aliran spiral panjang menuju tubuh pemain
+   t:0,delay:.16+(i/n)*.62+Math.random()*.3,value:base+(i<rest?1:0),
    total:total,group:group,left:n,seed:Math.random()*10,
    color:color||(i%5===0?'#ffe9a8':i%3===0?'#8fe8c8':'#bfe8ff')});
  }
@@ -1900,9 +2128,11 @@ function absorbExpOrb(o){
   bloodstain.souls+=o.value;
  }else{
   player.souls+=o.value;
-  player.fp=Math.min(player.maxFp,player.fp+.35);
+  player.fp=Math.min(player.maxFp,player.fp+.2);
  }
- burstEx(player.x,player.y,'#bfe8ff',3,70,{grav:-120,drag:2,h:58+player.jumpH*50,vh:45,life:.32,r:2});
+ soulGlowT=1; // dada pemain berpijar tiap jiwa masuk
+ burstEx(player.x,player.y,'#bfe8ff',5,86,{grav:-150,drag:2,h:58+player.jumpH*50,vh:52,life:.36,r:2.1});
+ if(last&&!player.dead)shockwaves.push({x:player.x,y:player.y,r:8,max:88,t:0,dmg:0});
  expGroupProgress[o.group]=(expGroupProgress[o.group]||0)+1;
  var nowMs=Date.now();
  if(nowMs-expSoundAt>45){expSoundAt=nowMs;SFX.exp(expGroupProgress[o.group]);}
@@ -1914,30 +2144,40 @@ function absorbExpOrb(o){
  updateHUD();
 }
 function updateExpOrbs(dt){
+ soulGlowT=Math.max(0,soulGlowT-dt*1.7);
  if(!expOrbs.length)return;
  var tx=player.x,ty=player.y,th=58+player.jumpH*50;
  expOrbs=expOrbs.filter(function(o){
   o.t+=dt;
-  if(o.t<o.delay){ // fase menyembur & melayang
-   o.vx*=Math.exp(-2.4*dt);o.vy*=Math.exp(-2.4*dt);
-   o.vh+=(26-o.vh)*dt*2.2;
+  if(o.t<o.delay){ // jiwa terlepas: membumbung & berputar mengelilingi jasad
+   o.vx*=Math.exp(-2.1*dt);o.vy*=Math.exp(-2.1*dt);
+   var swirl=190*dt;
+   o.vx+=(-o.vy)*swirl*.02;o.vy+=(o.vx)*swirl*.02;
+   o.vh+=(34-o.vh)*dt*2.2;
    o.x+=o.vx*dt;o.y+=o.vy*dt;o.h+=o.vh*dt;
+   if(Math.random()<.4)
+    particles.push({x:o.x,y:o.y,vx:0,vy:0,h:o.h,vh:16,t:0,life:.34,
+     color:o.color,r:1.7,grav:-50,drag:1.8,bounce:0});
    return true;
   }
   // fase tersedot: akselerasi melengkung menuju dada pemain
   var dx=tx-o.x,dy=ty-o.y,dh=th-o.h;
   var d=Math.hypot(dx,dy);
-  var pull=1500+Math.min(2600,o.t*1800);
+  var pull=1650+Math.min(2900,o.t*1900);
   if(d>1){o.vx+=dx/d*pull*dt;o.vy+=dy/d*pull*dt;}
-  // pusaran kecil mengelilingi jalur sedot supaya tidak lurus kaku
-  if(d>30){o.vx+=(-dy/d)*Math.sin(o.t*9+o.seed)*260*dt;
-   o.vy+=(dx/d)*Math.sin(o.t*9+o.seed)*260*dt;}
-  o.vh+=dh*7*dt;
-  var damp=Math.exp(-1.15*dt);o.vx*=damp;o.vy*=damp;o.vh*=Math.exp(-2.2*dt);
-  var spd=Math.hypot(o.vx,o.vy),maxSpd=620;
+  // pusaran spiral mengelilingi jalur sedot: jiwa berputar masuk ke tubuh,
+  // makin rapat & cepat saat mendekati dada pemain
+  if(d>16){
+   var tang=(d>190?340:520)*(0.72+0.28*Math.sin(o.t*7+o.seed));
+   o.vx+=(-dy/d)*tang*dt;
+   o.vy+=(dx/d)*tang*dt;
+  }
+  o.vh+=dh*7.5*dt;
+  var damp=Math.exp(-1.05*dt);o.vx*=damp;o.vy*=damp;o.vh*=Math.exp(-2.2*dt);
+  var spd=Math.hypot(o.vx,o.vy),maxSpd=680;
   if(spd>maxSpd){o.vx*=maxSpd/spd;o.vy*=maxSpd/spd;}
   o.x+=o.vx*dt;o.y+=o.vy*dt;o.h+=o.vh*dt;
-  if(Math.random()<.55) // jejak cahaya orb
+  if(Math.random()<.8) // jejak cahaya orb
    particles.push({x:o.x,y:o.y,vx:-o.vx*.05,vy:-o.vy*.05,h:o.h,vh:12,
     t:0,life:.3,color:o.color,r:1.9,grav:-40,drag:1.6,bounce:0});
   if(d<30&&Math.abs(dh)<42){absorbExpOrb(o);return false;}
@@ -1946,15 +2186,20 @@ function updateExpOrbs(dt){
  });
 }
 function killEnemy(e){
- e.dead=true;kills++;
+ e.dead=true;e.deathT=0;kills++;
  var deathH=e.fly?e.flyH*50+58:58;
- burstEx(e.x,e.y,'#cfe8d8',30,240,{h:deathH,vh:90,grav:180,drag:2,life:.65});
+ // jasad roboh & meluruh (poseModel), jiwanya terlepas membumbung
+ // lalu berputar terserap masuk ke tubuh pemain
+ burstEx(e.x,e.y,'#cfe8d8',38,225,{h:deathH,vh:130,grav:-150,drag:1.7,life:.95,r:2.6});
+ burstEx(e.x,e.y,'#bfe8ff',22,150,{h:deathH-12,vh:190,grav:-210,drag:1.5,life:1.1,r:2.3});
+ burstEx(e.x,e.y,'#8fe8c8',16,105,{h:26,vh:230,grav:-260,drag:1.3,life:1.25,r:2.1});
  burstEx(e.x,e.y,'#8e1f16',18,200,{h:deathH,vh:70,grav:520,drag:1.6,life:.55,bounce:.25});
+ shockwaves.push({x:e.x,y:e.y,r:8,max:e.r+66,t:0,dmg:0});
  if(e.fly)burstEx(e.x,e.y,e.type==='harpy'?'#d8c9a8':'#9aa5b2',22,150,
   {h:deathH,vh:30,grav:95,drag:3.4,life:1.15,r:2.8,bounce:.1}); // bulu/serpihan sayap beterbangan
  // EXP tidak langsung bertambah: orb jiwa tersedot masuk ke pemain
  spawnExpAbsorb(e.x,e.y,deathH,e.souls);
- floater(e.x,e.y-e.r-58,'EXP lepas!','#bfe8ff',15);SFX.soul();
+ floater(e.x,e.y-e.r-58,'JIWA TERLEPAS','#bfe8ff',15);SFX.soul();
  // drop item acak sesuai jenis musuh (boss: pasti + peluang item kedua)
  var dropItem=rollDrop(e);
  if(dropItem)drops.push({x:e.x+(Math.random()-.5)*36,y:e.y+(Math.random()-.5)*36,item:dropItem,t:0});
@@ -2003,7 +2248,7 @@ function hurtPlayer(dmg,fromAngle,src,noParry){
   if(perfect){
    src.staggerDur=src.type==='boss'?1.7:2.6;
    src.riposteT=src.type==='boss'?1.45:2.35;
-   player.st=Math.min(player.maxSt,player.st+22); // hadiah timing sempurna
+   player.st=Math.min(player.maxSt,player.st+16); // hadiah timing sempurna
    floater(player.x,player.y-58,'PERFECT PARRY!','#ffe9a8',26);
    floater(src.x,src.y-src.r-44,'TERBUKA!','#ffe9a8',20);
    camKick=Math.max(camKick,1.2);
@@ -2025,7 +2270,7 @@ function hurtPlayer(dmg,fromAngle,src,noParry){
  }
  player.sprinting=false;
  if(blockHeld&&player.state==='idle'&&!player.airborne){
-  var cost=dmg*.85;
+  var cost=dmg*1.0;
   player.st-=cost;player.stDelay=.7;SFX.block();cam.shake=Math.max(cam.shake,3);
   player.parryKind='block';player.parryDur=.3;player.parryT=.3; // perisai terpental (recoil)
   burstEx(player.x+Math.cos(player.face)*24,player.y+Math.sin(player.face)*24,'#ffd98a',12,300,
@@ -2034,7 +2279,7 @@ function hurtPlayer(dmg,fromAngle,src,noParry){
   if(player.st<=0){player.st=0;player.guardBreak=1.1;player.state='guardbreak';player.t=0;
    player.vx+=Math.cos(fromAngle)*95;player.vy+=Math.sin(fromAngle)*95;
    floater(player.x,player.y-46,'PERTAHANAN JEBOL!','#e08a6a',18);}
-  dmg*=.22;
+  dmg*=.3;
  }else{SFX.hurt();cam.shake=Math.max(cam.shake,6);
   player.vx+=Math.cos(fromAngle)*215;player.vy+=Math.sin(fromAngle)*215;
   if(!REDUCED)hitstopT=Math.max(hitstopT,.04);}
@@ -2067,7 +2312,7 @@ function respawn(){
 /* ================= Bonfire / leveling ================= */
 function nearBonfire(){return dist(player,BONFIRE)<95;}
 function nearChest(){
- var best=null,bd=98;
+ var best=null,bd=122;
  chests.forEach(function(c){
   if(c.opened)return;
   var d=Math.hypot(player.x-c.x,player.y-c.y);
@@ -2095,10 +2340,10 @@ function openChest(c){
 function grantChestReward(c){
  var tiers=[
   null,
-  {rarity:[55,38,6,1],ilvl:4,exp:120},
-  {rarity:[22,48,25,5],ilvl:9,exp:260},
-  {rarity:[4,30,48,18],ilvl:15,exp:520},
-  {rarity:[0,10,48,42],ilvl:20,exp:900}];
+  {rarity:[62,32,5,1],ilvl:3,exp:90},
+  {rarity:[30,46,20,4],ilvl:7,exp:190},
+  {rarity:[8,38,42,12],ilvl:12,exp:380},
+  {rarity:[0,18,54,28],ilvl:16,exp:650}];
  var t=tiers[c.tier];
  var total=t.rarity[0]+t.rarity[1]+t.rarity[2]+t.rarity[3];
  var roll=Math.random()*total,rarity='common',acc=0;
@@ -2117,7 +2362,7 @@ function grantChestReward(c){
  toast('PETI TERBUKA: '+item.name.toUpperCase()+' ('+RARITIES[rarity].name.toUpperCase()+')');
  spawnExpAbsorb(c.x,c.y,52,Math.round(t.exp*(1+ngPlus*.6)),'#ffe9a8');
  if(player.estus<3){player.estus++;
-  floater(player.x,player.y-66,'Estus +1','#ffb347',17);}
+  floater(player.x,player.y-66,'Kristal Jiwa +1','#8fe8b0',17);}
  player.fp=Math.min(player.maxFp,player.fp+18);
  updateHUD();
 }
@@ -2138,7 +2383,7 @@ function retrieveSouls(){
  floater(player.x,player.y-46,'EXP dipulihkan','#cfe8d8',18);
  bloodstain=null;SFX.soul();updateHUD();
 }
-function levelCost(){return 80+(player.vigor+player.str+player.int)*65;}
+function levelCost(){var n=player.vigor+player.str+player.int;return 100+n*90+n*n*2;}
 function playerLevel(){return 1+player.vigor+player.str+player.int;}
 function openBonfire(){state='bonfire';setTouch(false);document.getElementById('prompt').style.display='none';refreshBonfire();show('bonfireMenu');SFX.bonfire();exitPointer();}
 function closeBonfireMenu(){hide('bonfireMenu');state='play';setTouch(true);lockPointer();}
@@ -2188,13 +2433,50 @@ function itemStatsText(it){
  for(var k2 in it.pct)parts.push('+'+(it.pct[k2]*100).toFixed(1)+'% '+STAT_NAMES[k2]);
  return parts.join(' · ')||'—';
 }
-function itemCardHTML(it,act,actLabel){
+var dropArmKey=null,dropArmTimer=null; // konfirmasi buang: klik BUANG dua kali
+function itemCardHTML(it,act,actLabel,dropAttr,dropKey){
  var R=RARITIES[it.rarity];
- return '<button type="button" class="itemCard" style="border-color:'+R.color+'" '+act+'>'
+ var armed=dropArmKey===dropKey;
+ return '<div class="itemCard" style="border-color:'+R.color+'">'
+  +'<button type="button" class="itMain" '+act+'>'
   +'<span class="itAct">'+actLabel+'</span>'
   +'<span class="itName" style="color:'+R.color+'">'+it.name+'</span><br>'
   +'<span class="itMeta">'+SLOT_NAMES[it.slot]+' · '+R.name+' · iLv '+it.ilvl+'</span><br>'
-  +'<span class="itStats">'+itemStatsText(it)+'</span></button>';
+  +'<span class="itStats">'+itemStatsText(it)+'</span></button>'
+  +'<button type="button" class="itDrop'+(armed?' armed':'')+'" '+dropAttr
+  +' aria-label="Buang '+it.name+'">'+(armed?'YAKIN BUANG?':'BUANG')+'</button></div>';
+}
+function armOrDrop(key,doDrop){
+ if(dropArmKey===key){
+  dropArmKey=null;clearTimeout(dropArmTimer);doDrop();return;
+ }
+ dropArmKey=key;renderInventory();
+ clearTimeout(dropArmTimer);
+ dropArmTimer=setTimeout(function(){dropArmKey=null;
+  if(state==='inventory')renderInventory();},2800);
+}
+function spawnDroppedItem(it){
+ // item yang dibuang jatuh ke tanah di dekat kaki pemain dan bisa
+ // diambil lagi; jeda singkat supaya tidak langsung terambil kembali
+ drops.push({x:player.x+Math.cos(player.face)*54+(Math.random()-.5)*24,
+  y:player.y+Math.sin(player.face)*54+(Math.random()-.5)*24,
+  item:it,t:0,noPickupUntil:playTime+1.4});
+ floater(player.x,player.y-52,'Dibuang: '+it.name,RARITIES[it.rarity].color,16);
+ tone(300,.18,'sine',.06,-120);
+}
+function dropBagItem(id){
+ var idx=-1;
+ player.inventory.forEach(function(it,i){if(it.id===id)idx=i;});
+ if(idx<0)return;
+ spawnDroppedItem(player.inventory.splice(idx,1)[0]);
+ renderInventory();
+}
+function dropEquippedItem(slot){
+ var it=player.equipped[slot];if(!it)return;
+ player.equipped[slot]=null;
+ applyDerived(player,false);updateHUD();
+ spawnDroppedItem(it);
+ renderInventory();
 }
 function renderInventory(){
  var d=player.derived;
@@ -2211,27 +2493,39 @@ function renderInventory(){
   +row('HP',player.maxHp,f('hp'))
   +row('FP',player.maxFp,f('fp'))
   +row('Stamina',player.maxSt,f('st'))
-  +row('Crit',d.crit.toFixed(1)+'%','5% + '+d.flat.crit+' flat (soft cap 40%)');
+  +row('Crit',d.crit.toFixed(1)+'%','5% + '+d.flat.crit+' flat (soft cap 30%)');
  var eq='';
  ['weapon','armor','ring','charm'].forEach(function(slot){
   var it=player.equipped[slot];
   eq+='<div class="eqSlot"><div class="slotLbl">'+SLOT_NAMES[slot].toUpperCase()+'</div>'
-   +(it?itemCardHTML(it,'data-unequip="'+slot+'"','LEPAS')
+   +(it?itemCardHTML(it,'data-unequip="'+slot+'"','LEPAS','data-drop-eq="'+slot+'"','eq:'+slot)
        :'<div class="eqEmpty">— kosong —</div>')+'</div>';
  });
  document.getElementById('invEquipped').innerHTML=eq;
  var bag=player.inventory.slice().sort(function(a,b){
   var order={legendary:0,epic:1,rare:2,common:3};
   return order[a.rarity]-order[b.rarity]||b.ilvl-a.ilvl;});
- document.getElementById('bagTitle').textContent='TAS ('+player.inventory.length+'/60) — klik untuk pasang';
+ document.getElementById('bagTitle').textContent='TAS ('+player.inventory.length+'/60) — klik untuk pasang, BUANG untuk membuang';
  document.getElementById('bagList').innerHTML=bag.length?
-  bag.map(function(it){return itemCardHTML(it,'data-equip="'+it.id+'"','PASANG');}).join('')
+  bag.map(function(it){return itemCardHTML(it,'data-equip="'+it.id+'"','PASANG','data-drop="'+it.id+'"','bag:'+it.id);}).join('')
   :'<div class="bagEmpty">Tas kosong. Kalahkan monster &amp; manusia sesat di padang — mereka menjatuhkan item acak; makin elit musuhnya, makin bagus rarity-nya.</div>';
  Array.prototype.forEach.call(document.querySelectorAll('[data-equip]'),function(el){
   el.addEventListener('click',function(){equipItem(parseInt(el.getAttribute('data-equip'),10));});
  });
  Array.prototype.forEach.call(document.querySelectorAll('[data-unequip]'),function(el){
   el.addEventListener('click',function(){unequipItem(el.getAttribute('data-unequip'));});
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('[data-drop]'),function(el){
+  el.addEventListener('click',function(){
+   var id=parseInt(el.getAttribute('data-drop'),10);
+   armOrDrop('bag:'+id,function(){dropBagItem(id);});
+  });
+ });
+ Array.prototype.forEach.call(document.querySelectorAll('[data-drop-eq]'),function(el){
+  el.addEventListener('click',function(){
+   var slot=el.getAttribute('data-drop-eq');
+   armOrDrop('eq:'+slot,function(){dropEquippedItem(slot);});
+  });
  });
 }
 function equipItem(id){
@@ -2254,6 +2548,7 @@ function unequipItem(slot){
 }
 function openInventory(from){
  if(state!=='play'&&state!=='bonfire')return;
+ dropArmKey=null;clearTimeout(dropArmTimer);
  invReturnTo=from||state;
  state='inventory';setTouch(false);
  hide('bonfireMenu');renderInventory();show('inventory');exitPointer();audio();
@@ -2264,6 +2559,12 @@ function closeInventory(){
  else{state='play';setTouch(true);lockPointer();}
 }
 document.getElementById('invBtn').addEventListener('click',function(){openInventory('play');});
+document.getElementById('chestPop').addEventListener('click',function(){
+ audio();
+ if(chestTapTarget&&!chestTapTarget.chest.opened&&
+    Math.hypot(player.x-chestTapTarget.chest.x,player.y-chestTapTarget.chest.y)<=135)
+  openChest(chestTapTarget.chest);
+});
 document.getElementById('bonfireInvBtn').addEventListener('click',function(){openInventory('bonfire');});
 document.getElementById('closeInvBtn').addEventListener('click',closeInventory);
 
@@ -2318,7 +2619,7 @@ function beginFromMenu(tutorial){
     mode layar penuh dalam game aktif dan pemberitahuannya muncul. */
  enterFullscreen(function(){lockPointer();});
  if(tutorial)startTutorial();
- else setTimeout(function(){if(state==='play'&&!tutorialState.active)toast('TEMBUS GERBANG KABUT DI UTARA');},2700);
+ else setTimeout(function(){if(state==='play'&&!tutorialState.active)toast('MASUK RUANGAN BOS DI UTARA');},2700);
 }
 document.getElementById('startBtn').addEventListener('click',function(){beginFromMenu(false);});
 document.getElementById('tutorialBtn').addEventListener('click',function(){beginFromMenu(true);});
@@ -2507,23 +2808,23 @@ var TUTORIAL_STEPS=[
   check:function(t){return t.camTurn>1.0;}},
  {title:'Serangan Ringan',
   desc:'<b>Klik kiri</b> (atau J) untuk serangan ringan. Tekan beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat; jangkauannya mengikuti panjang bilah pedang, dan arah ayunan masih bisa diarahkan di awal gerakan.',
-  touch:'Ketuk <b>SERANG</b> untuk serangan ringan. Ketuk beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat.',
+  touch:'Ketuk <b>ikon pedang</b> untuk serangan ringan. Ketuk beruntun untuk <b>kombo 3 tebasan</b> yang makin kuat.',
   check:function(){return player.state==='attack';}},
  {title:'Serangan Berat (Charge)',
   desc:'<b>Tahan klik kanan</b> (atau K) untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat berdamage besar yang juga membuat musuh <b>stagger</b> (terhuyung terbuka). Ketuk sebentar saja = serangan berat biasa.',
-  touch:'<b>Tahan BERAT</b> untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat yang membuat musuh <b>stagger</b>. Ketuk sebentar = serangan berat biasa.',
+  touch:'<b>Tahan ikon palu</b> untuk charge sampai bar emas penuh, lalu lepas untuk serangan berat yang membuat musuh <b>stagger</b>. Ketuk sebentar = serangan berat biasa.',
   check:function(t){return t.maxCharge>=.55||player.state==='heavy';}},
  {title:'Serangan Lari',
   desc:'Saat <b>berlari</b> (tahan WASD, tidak perlu Shift), <b>klik kiri</b> jadi <b>serangan lari</b>: putaran tebasan menyapu 360° sambil melesat. <b>Klik kanan</b> saat berlari langsung keluar tanpa charge jadi <b>serangan lari berat</b>: lompatan tebasan dua tangan yang menghantam tanah dengan gelombang kejut. Coba salah satunya sambil berlari!',
-  touch:'Dorong joystick penuh (<b>berlari</b>) lalu ketuk <b>SERANG</b> untuk putaran tebasan 360° sambil melesat, atau <b>BERAT</b> untuk lompatan tebasan dua tangan bergelombang kejut tanpa charge. Coba salah satunya!',
+  touch:'Dorong joystick penuh (<b>berlari</b>) lalu ketuk <b>ikon pedang</b> untuk putaran tebasan 360° sambil melesat, atau <b>ikon palu</b> untuk lompatan tebasan dua tangan bergelombang kejut tanpa charge. Coba salah satunya!',
   check:function(t){return t.didRunAtk;}},
  {title:'Roll & Sprint',
   desc:'Tekan <b>Shift</b> untuk roll — kamu <b>kebal sesaat</b> saat berguling, menembus serangan musuh. <b>Tahan Shift</b> untuk sprint lebih kencang. Roll adalah kunci selamat di Soul Eater.',
-  touch:'Ketuk <b>ROLL</b> untuk berguling menghindar — kamu <b>kebal sesaat</b>. <b>Tahan ROLL</b> untuk sprint.',
+  touch:'Ketuk <b>ikon panah melingkar</b> untuk berguling menghindar — kamu <b>kebal sesaat</b>. <b>Tahan ikon itu</b> untuk sprint.',
   check:function(){return player.state==='roll';}},
  {title:'Lompat',
   desc:'Tekan <b>Spasi</b> untuk melompat (lepas cepat = lompat pendek). Di udara kamu tetap bisa menyerang, dan lompatan menghindari <b>gelombang hantaman di tanah</b>. Harpie &amp; gargoyle terbang menukik dari langit — serang mereka saat turun rendah.',
-  touch:'Ketuk <b>LOMPAT</b> untuk melompat. Di udara kamu tetap bisa menyerang dan menghindari gelombang hantaman tanah. Musuh terbang menukik dari langit — serang saat ia turun rendah.',
+  touch:'Ketuk <b>ikon panah ke atas</b> untuk melompat. Di udara kamu tetap bisa menyerang dan menghindari gelombang hantaman tanah. Musuh terbang menukik dari langit — serang saat ia turun rendah.',
   check:function(){return player.airborne;}},
  {title:'Stamina & Guard Break',
   desc:'Bar <b>hijau</b> adalah stamina: serangan, roll, sprint, dan blok mengurasnya; ia pulih saat kamu berhenti menyerang. Bar <b>merah</b> = HP, bar <b>biru</b> = FP untuk sihir. Bila stamina habis saat memblok, kamu kena <b>guard break</b> — terbuka tak berdaya sesaat. Jangan serakah menyerang! Lanjutkan berjalan ke utara.',
@@ -2531,47 +2832,47 @@ var TUTORIAL_STEPS=[
   check:function(t){return t.dist>220;}},
  {title:'Blok & Parry',
   desc:'<b>Tahan Ctrl</b> untuk blok dengan perisai (menguras stamina). Tekan Ctrl <b>sesaat sebelum</b> serangan musuh mendarat untuk <b>perfect parry</b>: senjata musuh terpental, ia stagger terbuka — lalu serangan ringan menjadi <b>hit kritikal</b> (riposte) berdamage raksasa.',
-  touch:'Tahan <b>BLOK / PARRY</b> untuk blok. Ketuk tepat sebelum serangan musuh mendarat untuk <b>perfect parry</b>, lalu SERANG untuk hit kritikal.',
+  touch:'Tahan <b>ikon perisai</b> untuk blok. Ketuk tepat sebelum serangan musuh mendarat untuk <b>perfect parry</b>, lalu ketuk ikon pedang untuk hit kritikal.',
   check:function(t){return t.blockT>.35||player.parryT>0;}},
  {title:'Lock Enemy',
   desc:'Dekati musuh, lalu tekan <b>F</b> atau klik tengah untuk <b>lock</b> — penanda belah ketupat emas muncul di atasnya (oranye = dalam jangkauan), dan serangan serta sihirmu otomatis mengarah ke musuh itu. Geser mouse cepat ke kiri/kanan untuk pindah target; tekan F lagi untuk melepas. Musuh terdekat ada di utara jalan ini.',
-  touch:'Dekati musuh, lalu ketuk <b>LOCK</b> — serangan dan sihirmu otomatis mengarah ke musuh itu. Ketuk LOCK lagi untuk melepas. Musuh terdekat ada di utara jalan ini.',
+  touch:'Dekati musuh, lalu ketuk <b>ikon target</b> — serangan dan sihirmu otomatis mengarah ke musuh itu. Ketuk ikon target lagi untuk melepas. Musuh terdekat ada di utara jalan ini.',
   check:function(){return !!lockTarget;}},
  {title:'Sihir',
   desc:'Tekan <b>Q</b> untuk merapal sihir terpilih (menguras FP biru, yang pulih perlahan). Ganti dengan <b>T</b> atau 1–4: <b>Panah Jiwa</b> mengejar target, <b>Bola Api</b> meledak &amp; membakar tanah, <b>Petir</b> nyaris sekejap, <b>Sembuh</b> memulihkan HP tapi rapuh saat merapal.',
-  touch:'Ketuk <b>SIHIR</b> untuk merapal (menguras FP biru). <b>GANTI SIHIR</b> untuk berganti: Panah Jiwa mengejar, Bola Api membakar tanah, Petir sekejap, Sembuh memulihkan HP.',
+  touch:'Ketuk <b>ikon tongkat sihir</b> untuk merapal (menguras FP biru). <b>Ikon panah berputar</b> untuk ganti sihir: Panah Jiwa mengejar, Bola Api membakar tanah, Petir sekejap, Sembuh memulihkan HP.',
   check:function(){return player.state==='cast';}},
  {title:'Skill Senjata',
   desc:'Tekan <b>V</b> untuk skill <b>Putaran Badai</b> — tebasan memutar ke segala arah (FP + stamina), penyelamat saat dikepung banyak musuh.',
-  touch:'Ketuk <b>SKILL</b> untuk <b>Putaran Badai</b> — tebasan memutar ke segala arah saat dikepung (FP + stamina).',
+  touch:'Ketuk <b>ikon putaran pedang</b> untuk <b>Putaran Badai</b> — tebasan memutar ke segala arah saat dikepung (FP + stamina).',
   check:function(){return player.state==='skill';}},
  {title:'Kalahkan Musuh & Serap EXP',
-  desc:'Kalahkan <b>1 musuh</b>. EXP-nya beterbangan lalu <b>tersedot masuk</b> ke tubuhmu (sekalian memulihkan sedikit FP). Musuh bisa menjatuhkan <b>item</b> — orb berwarna di tanah; jalan melewatinya untuk mengambil. Waspada: monster berpatroli berkelompok dan mengepung, ada penjaga solo, dan yang terbang menukik; makin ke utara/tepi, makin kuat mereka.',
-  touch:'Kalahkan <b>1 musuh</b>. EXP-nya tersedot masuk ke tubuhmu, dan item yang dijatuhkan (orb berwarna) diambil dengan berjalan melewatinya. Monster berkelompok mengepungmu; makin ke utara makin kuat.',
+  desc:'Kalahkan <b>1 musuh</b>. Jasadnya roboh meluruh dan <b>jiwanya terlepas</b>, berputar membumbung lalu <b>terserap masuk</b> ke tubuhmu (sekalian memulihkan sedikit FP). Musuh bisa menjatuhkan <b>item</b> — orb berwarna di tanah; dekati untuk melihat pop-up nama &amp; stats-nya di pojok kiri bawah, jalan melewatinya untuk mengambil. Waspada: monster berpatroli berkelompok dan mengepung, ada penjaga solo, dan yang terbang menukik; makin ke utara/tepi, makin kuat mereka.',
+  touch:'Kalahkan <b>1 musuh</b>. Jiwanya terlepas dan terserap masuk ke tubuhmu; item yang dijatuhkan (orb berwarna) dekati untuk melihat pop-up stats-nya, lalu jalan melewatinya untuk mengambil. Monster berkelompok mengepungmu; makin ke utara makin kuat.',
   check:function(t){return kills>t.kills0;}},
  {title:'Peti Kuno',
-  desc:'Peti-peti kuno tersebar di padang — yang terdekat di <b>barat dan timur</b> sejajar api unggun. Dekati lalu tekan <b>E</b> untuk membukanya: item ber-rarity, EXP besar, Estus +1, dan FP. Peti yang lebih jauh tier-nya lebih tinggi, hadiahnya lebih bagus. Boleh lewati langkah ini dengan H bila ingin lanjut.',
-  touch:'Peti kuno tersebar di padang, terdekat di barat &amp; timur sejajar api unggun. Dekati lalu ketuk <b>AKSI</b> untuk membukanya: item, EXP, Estus +1. Boleh ketuk LEWATI LANGKAH bila ingin lanjut.',
+  desc:'Peti-peti kuno tersebar di padang — yang terdekat di <b>barat dan timur</b> sejajar api unggun. Dekati lalu tekan <b>E</b> untuk membukanya: item ber-rarity, EXP besar, Kristal Jiwa +1, dan FP. Peti yang lebih jauh tier-nya lebih tinggi, hadiahnya lebih bagus. Boleh lewati langkah ini dengan H bila ingin lanjut.',
+  touch:'Peti kuno tersebar di padang, terdekat di barat &amp; timur sejajar api unggun. Dekati sampai <b>ikon peti berkedip</b> di atasnya, lalu <b>ketuk petinya langsung</b> (atau ikonnya) untuk membukanya — tanpa tombol aksi: item, EXP, Kristal Jiwa +1. Boleh ketuk LEWATI LANGKAH bila ingin lanjut.',
   check:function(t){return chests.some(function(c){return c.opened;})||t.dist>1400;}},
- {title:'Estus — Menyembuhkan Diri',
-  desc:'Tekan <b>R</b> untuk minum <b>Estus</b> dan memulihkan HP (3 botol; terisi lagi saat istirahat di api unggun atau membuka peti). Minum butuh waktu — jangan di depan musuh. Bila HP-mu masih penuh, lewati dengan H.',
-  touch:'Ketuk <b>ESTUS</b> untuk memulihkan HP (3 botol, terisi lagi saat istirahat). Bila HP masih penuh, ketuk LEWATI LANGKAH.',
+ {title:'Kristal Jiwa — Menyembuhkan Diri',
+  desc:'Tekan <b>R</b>: karaktermu mengangkat tangan dan <b>meremas Kristal Jiwa sampai pecah</b> — cahaya pecahannya terserap ke tubuh dan memulihkan 40% HP maks (3 kristal; terisi lagi saat istirahat di api unggun atau membuka peti). Meremas butuh waktu — jangan di depan musuh. Bila HP-mu masih penuh, lewati dengan H.',
+  touch:'Ketuk <b>ikon kristal</b>: tangan terangkat meremas Kristal Jiwa sampai pecah dan HP pulih 40% (3 kristal, terisi lagi saat istirahat). Bila HP masih penuh, ketuk LEWATI LANGKAH.',
   check:function(){return player.state==='estus';}},
  {title:'Api Unggun & Naik Level',
-  desc:'Tekan <b>E</b> di dekat <b>api unggun</b>: <b>BERISTIRAHAT</b> memulihkan HP, FP &amp; Estus — tetapi para monster bangkit kembali. Tukar jiwa (EXP) untuk naik level: <b>Vigor</b> = HP, <b>Kekuatan</b> = ATK, <b>Intelijensi</b> = FP &amp; Magic; biayanya naik tiap level.',
-  touch:'Ketuk <b>AKSI</b> di dekat <b>api unggun</b>: istirahat memulihkan HP/FP/Estus tapi monster bangkit lagi. Tukar jiwa untuk Vigor (HP), Kekuatan (ATK), Intelijensi (FP &amp; Magic).',
+  desc:'Tekan <b>E</b> di dekat <b>api unggun</b>: <b>BERISTIRAHAT</b> memulihkan HP, FP &amp; Kristal Jiwa — tetapi para monster bangkit kembali. Tukar jiwa (EXP) untuk naik level: <b>Vigor</b> = HP, <b>Kekuatan</b> = ATK, <b>Intelijensi</b> = FP &amp; Magic; biayanya naik tiap level.',
+  touch:'Ketuk <b>ikon aksi</b> (lingkaran bidik) di dekat <b>api unggun</b>: istirahat memulihkan HP/FP/Kristal Jiwa tapi monster bangkit lagi. Tukar jiwa untuk Vigor (HP), Kekuatan (ATK), Intelijensi (FP &amp; Magic).',
   check:function(t){return state==='bonfire'||t.dist>600;}},
  {title:'Tas & Perlengkapan',
-  desc:'Tekan <b>I</b> atau Tab untuk membuka <b>tas</b>: pasang senjata, armor, cincin, dan jimat dari drop musuh &amp; peti. Rarity <b>Common &lt; Rare &lt; Epic &lt; Legendary</b> (warnanya menunjukkan tingkatnya); stats akhir = (Base + flat) × (1 + %), termasuk defense dan crit. Klik item untuk memasang, klik yang terpasang untuk melepas.',
-  touch:'Ketuk <b>TAS / ITEM</b> untuk memasang senjata, armor, cincin, jimat. Rarity Common &lt; Rare &lt; Epic &lt; Legendary; stats akhir = (Base + flat) × (1 + %).',
+  desc:'Tekan <b>I</b> atau Tab untuk membuka <b>tas</b>: pasang senjata, armor, cincin, dan jimat dari drop musuh &amp; peti. Rarity <b>Common &lt; Rare &lt; Epic &lt; Legendary</b>; stats akhir = (Base + flat) × (1 + %). Item yang tidak perlu bisa <b>dibuang</b> dengan tombol BUANG (klik dua kali) — item jatuh ke tanah dan bisa diambil lagi. Mendekati item drop di tanah menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah.',
+  touch:'Ketuk <b>ikon tas</b> di kanan atas untuk memasang senjata, armor, cincin, jimat, atau membuang item (tombol BUANG, ketuk dua kali). Mendekati item drop menampilkan pop-up kecil nama &amp; stats-nya di pojok kiri bawah.',
   check:function(t){return state==='inventory'||t.dist>600;}},
  {title:'Kematian & Jiwa Tertinggal',
   desc:'Bila kau mati, kau bangkit di api unggun — level dan item tetap milikmu, tetapi <b>seluruh jiwa tertinggal</b> di tempat kau gugur sebagai penanda bercahaya. Dekati dan tekan <b>E</b> untuk mengambilnya kembali; mati lagi sebelum mengambilnya, jiwa itu <b>hilang selamanya</b>. Lanjutkan ke utara.',
-  touch:'Bila mati, kau bangkit di api unggun dan jiwa tertinggal di tempat kau gugur. Dekati penandanya dan ketuk <b>AKSI</b> untuk mengambilnya — mati lagi sebelumnya, jiwa hilang selamanya. Lanjutkan ke utara.',
+  touch:'Bila mati, kau bangkit di api unggun dan jiwa tertinggal di tempat kau gugur. Dekati penandanya dan ketuk <b>ikon aksi</b> untuk mengambilnya — mati lagi sebelumnya, jiwa hilang selamanya. Lanjutkan ke utara.',
   check:function(t){return t.dist>300;}},
  {title:'Bos, Level Berikutnya & Pengaturan',
-  desc:'Di utara ada <b>gerbang kabut</b> arena bos — bar HP bos muncul di bawah layar. Di bawah 50% HP bos masuk <b>fase 2</b>: lebih buas dengan jurus baru. Menang membuka <b>level berikutnya</b> (3 level, bos berbeda); tamat bisa <b>New Game+</b> yang lebih sulit. Terakhir: tekan <b>Esc</b> untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, layar penuh (juga tombol P), dan keluar ke menu utama. Buka menu pengaturan sekali untuk menyelesaikan tutorial!',
-  touch:'Bos di utara punya bar HP sendiri dan <b>fase 2</b> di bawah 50% HP. Menang membuka level berikutnya (3 level); tamat bisa New Game+. Terakhir: ketuk tombol <b>gir</b> di kanan atas untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, keluar ke menu utama. Buka sekali untuk menyelesaikan tutorial!',
+  desc:'Di utara ada <b>ruangan bos</b> berdinding &amp; beratap — hanya bos yang tinggal di dalamnya, musuh biasa tidak bisa masuk. Masuk lewat pintu selatannya dan pintu <b>tersegel</b> di belakangmu sampai bos atau kamu tumbang; bar HP bos muncul di bawah layar. Di bawah 50% HP bos masuk <b>fase 2</b>: lebih buas dengan jurus baru. Menang membuka <b>level berikutnya</b> (3 level, bos berbeda); tamat bisa <b>New Game+</b> yang lebih sulit. Terakhir: tekan <b>Esc</b> untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, layar penuh (juga tombol P), dan keluar ke menu utama. Buka menu pengaturan sekali untuk menyelesaikan tutorial!',
+  touch:'Bos menunggu di dalam <b>ruangan</b> di utara — masuk pintunya, pintu tersegel sampai salah satu tumbang. Bos punya bar HP sendiri dan <b>fase 2</b> di bawah 50% HP. Menang membuka level berikutnya (3 level); tamat bisa New Game+. Terakhir: ketuk tombol <b>gir</b> di kanan atas untuk menu <b>pengaturan</b> — suara on/off, volume, sensitivitas, keluar ke menu utama. Buka sekali untuk menyelesaikan tutorial!',
   check:function(t){return t.openedSettings||t.dist>500;}}
 ];
 function renderTutorialStep(){
@@ -2641,7 +2942,7 @@ function updateHUD(){
  document.getElementById('lvlLbl').textContent='Level '+currentLevel+' · '+LEVELS[currentLevel].name+' — Lv. '+playerLevel()+(ngPlus?' · NG+'+ngPlus:'');
  var f=document.getElementById('flasks'),html='';
  for(var i=0;i<3;i++)html+='<div class="flask'+(i<player.estus?'':' empty')+'"></div>';
- html+='<span>Estus ×'+player.estus+'</span>';f.innerHTML=html;
+ html+='<span>Kristal Jiwa ×'+player.estus+'</span>';f.innerHTML=html;
  document.getElementById('fpFill').style.width=Math.max(0,player.fp/player.maxFp*100)+'%';
  var d=player.derived;
  document.getElementById('statLine').innerHTML='<b>ATK</b> '+Math.round(d.atk)+
@@ -2692,6 +2993,29 @@ function burst(x,y,color,n,speed){burstEx(x,y,color,n,speed,{});}
 function collide(e){
  e.x=Math.max(46+e.r,Math.min(WORLD.w-46-e.r,e.x));
  e.y=Math.max(46+e.r,Math.min(WORLD.h-46-e.r,e.y));
+ // dinding ruangan bos: lingkaran vs persegi panjang, meluncur di sepanjang dinding.
+ // Pintu selatan: tersegel untuk pemain saat bos aktif; untuk bos & musuh
+ // biasa selalu tertutup (bos tidak keluar, musuh biasa tidak masuk).
+ var isP=(typeof player!=='undefined'&&e===player);
+ function pushRect(rc){
+  var cx=Math.max(rc.x1,Math.min(rc.x2,e.x)),cy=Math.max(rc.y1,Math.min(rc.y2,e.y));
+  var dx=e.x-cx,dy=e.y-cy,d=Math.hypot(dx,dy);
+  if(d>=e.r)return;
+  if(d>0.001){
+   var nx=dx/d,ny=dy/d;
+   e.x=cx+nx*e.r;e.y=cy+ny*e.r;
+   if(e.vx!==undefined){var vn=e.vx*nx+e.vy*ny;if(vn<0){e.vx-=vn*nx;e.vy-=vn*ny;}}
+  }else{ // pusat tepat di dalam dinding: dorong keluar lewat sisi terdekat
+   var dl=e.x-rc.x1,dr=rc.x2-e.x,dt2=e.y-rc.y1,db=rc.y2-e.y;
+   var m=Math.min(dl,dr,dt2,db);
+   if(m===dl){e.x=rc.x1-e.r;if(e.vx>0)e.vx=0;}
+   else if(m===dr){e.x=rc.x2+e.r;if(e.vx<0)e.vx=0;}
+   else if(m===dt2){e.y=rc.y1-e.r;if(e.vy>0)e.vy=0;}
+   else{e.y=rc.y2+e.r;if(e.vy<0)e.vy=0;}
+  }
+ }
+ WALL_RECTS.forEach(pushRect);
+ if(!isP||bossDoorSealed())pushRect(BOSS_DOOR);
  // dorong keluar dari rintangan bundar + buang komponen velocity yang menabrak,
  // supaya karakter meluncur mengelilinginya, bukan menggerinda di tempat
  function pushOut(cx,cy,min){
@@ -2703,7 +3027,7 @@ function collide(e){
    if(e.vx!==undefined){var vn=e.vx*nx+e.vy*ny;if(vn<0){e.vx-=vn*nx;e.vy-=vn*ny;}}
   }
  }
- if(e.fly&&e.flyH>1.35)return; // musuh terbang melintas di atas pilar/pohon/peti
+ if(e.fly&&e.flyH>1.35)return; // musuh terbang melintas di atas pilar/pohon/peti (dinding ruangan tetap menghalangi)
  pillars.forEach(function(p){pushOut(p.x,p.y,p.r+e.r);});
  TREES.forEach(function(t){pushOut(t.x,t.y,t.r+e.r);});
  chests.forEach(function(c){pushOut(c.x,c.y,c.r+e.r);});
@@ -2726,6 +3050,39 @@ function turnToward(e,desired,rate,dt){
  var step=diff*Math.min(1,dt*14),max=rate*dt;
  if(step>max)step=max;else if(step<-max)step=-max;
  e.face+=step;return diff;
+}
+/* Pop-up item drop: kartu kecil di pojok kiri bawah saat pemain mendekati
+   item di tanah — nama, rarity, stats, dan perbandingan singkat dengan
+   yang terpasang. Kecil & di pojok supaya tidak mengganggu pandangan. */
+var dropPopKey='';
+function updateDropPopup(){
+ var el=document.getElementById('dropPop');if(!el)return;
+ var best=null,bd=285;
+ if(state==='play'&&!player.dead){
+  drops.forEach(function(dr){
+   var d=Math.hypot(player.x-dr.x,player.y-dr.y);
+   if(d<bd){bd=d;best=dr;}
+  });
+ }
+ if(!best){
+  if(dropPopKey){dropPopKey='';el.classList.remove('on');}
+  return;
+ }
+ var it=best.item,R=RARITIES[it.rarity];
+ var eq=player.equipped[it.slot];
+ var bagFull=player.inventory.length>=60;
+ var key=it.id+'|'+(eq?eq.id:0)+'|'+(bagFull?1:0);
+ if(key!==dropPopKey){
+  dropPopKey=key;
+  el.style.borderLeftColor=R.color;
+  el.innerHTML='<div class="dpName" style="color:'+R.color+'">'+it.name+'</div>'
+   +'<div class="dpMeta">'+SLOT_NAMES[it.slot]+' · '+R.name+' · iLv '+it.ilvl+'</div>'
+   +'<div class="dpStats">'+itemStatsText(it)+'</div>'
+   +'<div class="dpCmp">'+(eq?'Terpasang: '+eq.name+' ('+RARITIES[eq.rarity].name+' iLv '+eq.ilvl+') — '+itemStatsText(eq)
+                            :'Slot '+SLOT_NAMES[it.slot]+' kosong')+'</div>'
+   +'<div class="dpHint">'+(bagFull?'Tas penuh — buang item dulu (I / TAS)':'Jalan melewatinya untuk mengambil')+'</div>';
+ }
+ el.classList.add('on');
 }
 function updatePlayer(dt){
  if(player.dead){ // gugur di udara: tetap jatuh ke tanah
@@ -2811,11 +3168,27 @@ function updatePlayer(dt){
    if(player.t>=.38){player.state='idle';player.t=0;executeBuffered();}
    break;}
   case 'estus':{
-   approachVel(player,0,0,820,dt); // meluncur berhenti sambil minum
-   if(!player.healed&&player.t>=.55){player.healed=true;
-    player.hp=Math.min(player.maxHp,player.hp+58);
-    burst(player.x,player.y-8,'#ffb347',20,120);updateHUD();}
-   if(player.t>=.75){player.state='idle';player.t=0;executeBuffered();}
+   approachVel(player,0,0,820,dt); // meluncur berhenti sambil mengangkat kristal
+   if(!player.healed&&player.t>=.52){player.healed=true;
+    // kristal pecah di genggaman tangan yang terangkat: serpihan beterbangan,
+    // lalu cahaya jiwanya terserap masuk ke tubuh dan memulihkan HP
+    var healAmt=Math.max(45,Math.round(player.maxHp*.4));
+    player.hp=Math.min(player.maxHp,player.hp+healAmt);
+    var hx=player.x+Math.cos(player.face)*14,hy=player.y+Math.sin(player.face)*14;
+    burstEx(hx,hy,'#8fe8b0',26,300,{grav:640,drag:1.2,h:118,vh:60,life:.6,bounce:.45,r:2.6});
+    burstEx(hx,hy,'#ffe9a8',16,220,{grav:520,drag:1.3,h:118,vh:40,life:.55,bounce:.4,r:2.2});
+    burstEx(hx,hy,'#bfe8ff',12,170,{grav:-160,drag:1.6,h:118,vh:30,life:.7,r:2});
+    for(var ci=0;ci<22;ci++){ // cahaya pecahan tersedot masuk ke dada
+     var ca=Math.random()*Math.PI*2,cr=52+Math.random()*46;
+     particles.push({x:player.x+Math.cos(ca)*cr,y:player.y+Math.sin(ca)*cr,
+      vx:-Math.cos(ca)*cr*2.9,vy:-Math.sin(ca)*cr*2.9,
+      h:30+Math.random()*70,vh:36,t:0,life:.4,
+      color:ci%3?'#8fe8b0':'#ffe9a8',r:2.2,grav:-60,drag:.7,bounce:0});
+    }
+    shockwaves.push({x:player.x,y:player.y,r:8,max:74,t:0,dmg:0});
+    floater(player.x,player.y-64,'+'+healAmt+' HP','#8fe8b0',20);
+    SFX.crystal();soulGlowT=1;updateHUD();}
+   if(player.t>=.85){player.state='idle';player.t=0;executeBuffered();}
    break;}
   case 'cast':{
    var sp=player.casting||SPELLS[spellIdx];
@@ -2914,13 +3287,7 @@ function updatePlayer(dt){
    executeBuffered(); // roll/lompat/aksi yang ditekan jelang mendarat
   }
  }
- // Lingkaran kabut: terkunci di arena boss selama boss aktif
- if(bossActive&&boss&&!boss.dead){
-  var bd=Math.hypot(player.x-BOSS_HOME.x,player.y-BOSS_HOME.y);
-  if(bd>BOSS_R-14){var ba=Math.atan2(player.y-BOSS_HOME.y,player.x-BOSS_HOME.x);
-   player.x=BOSS_HOME.x+Math.cos(ba)*(BOSS_R-14);
-   player.y=BOSS_HOME.y+Math.sin(ba)*(BOSS_R-14);}
- }
+ // Ruangan bos: dinding & pintu tersegel menahan pemain di dalam (collide)
  collide(player);
  if(player.x<=46+player.r&&player.vx<0)player.vx=0;
  if(player.x>=WORLD.w-46-player.r&&player.vx>0)player.vx=0;
@@ -2931,7 +3298,7 @@ function updatePlayer(dt){
  // Ambil drop item dengan berjalan melewatinya
  for(var di=drops.length-1;di>=0;di--){
   var dr=drops[di];dr.t+=dt;
-  if(Math.hypot(player.x-dr.x,player.y-dr.y)<46){
+  if(Math.hypot(player.x-dr.x,player.y-dr.y)<46&&playTime>=(dr.noPickupUntil||0)){
    if(player.inventory.length>=60){
     if(!dr.warned){dr.warned=true;floater(player.x,player.y-40,'Tas penuh (60)','#e08a6a',16);}
     continue;
@@ -2945,12 +3312,16 @@ function updatePlayer(dt){
     toast('DAPAT '+RARITIES[dr.item.rarity].name.toUpperCase()+': '+dr.item.name.toUpperCase());
   }
  }
+ updateDropPopup();
  // Prompt interaksi
  var pr=document.getElementById('prompt');
  var promptChest=state==='play'?nearChest():null;
  if(promptChest){pr.style.display='block';
-  pr.innerHTML='<b>E</b> &nbsp;Buka peti kuno';}
- else if(nearBonfire()&&state==='play'){pr.style.display='block';pr.innerHTML='<b>E</b> &nbsp;Istirahat di api unggun';}
+  pr.innerHTML=document.body.classList.contains('touch')
+   ?'Ketuk peti untuk membukanya':'<b>E</b> &nbsp;Buka peti kuno';}
+ else if(nearBonfire()&&state==='play'){pr.style.display='block';
+  pr.innerHTML=document.body.classList.contains('touch')
+   ?'Ketuk ikon aksi untuk istirahat di api unggun':'<b>E</b> &nbsp;Istirahat di api unggun';}
  else pr.style.display='none';
  document.getElementById('stFill').style.width=(player.st/player.maxSt*100)+'%';
  document.getElementById('fpFill').style.width=(player.fp/player.maxFp*100)+'%';
@@ -2978,9 +3349,14 @@ function updateEnemy(e,dt){
  var tt=isBoss?bossTypeDef():TYPES[e.type];
  if(isBoss){
   if(!bossActive){
-   if(d<560&&!player.dead){bossActive=true;e.aggro=true;SFX.boss();
+   var inDoorway=player.x>BOSS_DOOR.x1&&player.x<BOSS_DOOR.x2&&player.y<BOSS_DOOR.y2+6&&player.y>BOSS_ROOM.y2-90;
+   if(!player.dead&&(inBossRoom(player.x,player.y,-6)||inDoorway)){
+    bossActive=true;e.aggro=true;SFX.boss();
+    if(player.y>BOSS_ROOM.y2-70)player.y=BOSS_ROOM.y2-70; // kabut mendorongmu masuk, pintu tersegel di belakang
     document.getElementById('bossBar').classList.add('on');updateBossBar();
-    toast(LEVELS[currentLevel].bossName);}
+    toast(LEVELS[currentLevel].bossName);
+    floater(player.x,player.y-64,'PINTU TERSEGEL','#e8a08a',17);
+   }
    else{e.vx=0;e.vy=0;return;}
   }
  }else if(d<(e.fly?430:330)){
@@ -3186,6 +3562,7 @@ function updateEnemy(e,dt){
    accel=350;turnToward(e,toPlayer,4,dt);
    if(e.t>=.65){e.state='slam';e.t=0;e.hitDone=false;e.vx=0;e.vy=0;
     e.x=player.x;e.y=player.y; // mendarat di posisi pemain saat windup selesai — roll/lompat untuk lolos
+    collide(e); // tapi tidak menembus dinding ruangan bos
    }
    break;}
   case 'slam':{
@@ -3255,16 +3632,10 @@ function updateEnemy(e,dt){
  }
  approachVel(e,dvx,dvy,accel,dt);
  e.x+=e.vx*dt;e.y+=e.vy*dt;
- // Musuh biasa tidak masuk lingkaran boss; boss tidak keluar darinya
- var hd2=Math.hypot(e.x-BOSS_HOME.x,e.y-BOSS_HOME.y);
- if(!isBoss&&!bossDead&&hd2<BOSS_R+10&&hd2>0){
-  e.x=BOSS_HOME.x+(e.x-BOSS_HOME.x)/hd2*(BOSS_R+10);
-  e.y=BOSS_HOME.y+(e.y-BOSS_HOME.y)/hd2*(BOSS_R+10);
- }
- if(isBoss&&hd2>BOSS_R-30&&hd2>0){
-  e.x=BOSS_HOME.x+(e.x-BOSS_HOME.x)/hd2*(BOSS_R-30);
-  e.y=BOSS_HOME.y+(e.y-BOSS_HOME.y)/hd2*(BOSS_R-30);
- }
+ // Dinding ruangan menahan bos di dalam & musuh biasa di luar (collide).
+ // Pengaman: musuh biasa yang entah bagaimana ada di dalam ruangan
+ // dikeluarkan lewat pintu selatan.
+ if(!isBoss&&inBossRoom(e.x,e.y,-10)){e.x=BOSS_HOME.x;e.y=BOSS_DOOR.y2+70;e.aggro=false;}
  collide(e);
  // tabrakan badan lunak dengan pemain (tidak bisa menembus, kecuali saat roll)
  if(!player.dead&&player.state!=='roll'&&player.jumpH<.45&&!(e.fly&&e.flyH>1.2)){ // lompat/terbang bisa melewati badan
@@ -3322,7 +3693,7 @@ function updateFireZones(dt){
    }else{
     allFoes().forEach(function(e){
      if(!e.dead&&!(e.fly&&e.flyH>1.2)&&Math.hypot(e.x-z.x,e.y-z.y)<z.r+e.r*.5)
-      damageEnemy(e,9+player.int*.8,Math.atan2(e.y-z.y,e.x-z.x),false,false,.35);
+      damageEnemy(e,7+player.int*.6,Math.atan2(e.y-z.y,e.x-z.x),false,false,.35);
     });
    }
   }
@@ -3370,6 +3741,11 @@ function updateProjectiles(dt){
    else burstEx(p.x,p.y,p.color,12,190,{grav:520,drag:1.6,h:10,vh:110,life:.45,bounce:.5});
    return false;}
   var hitWall=p.x<52||p.x>WORLD.w-52||p.y<52||p.y>WORLD.h-52;
+  if(!hitWall){ // dinding ruangan bos & pintu tersegel menghentikan sihir
+   var wrects=bossDoorSealed()?WALL_RECTS.concat([BOSS_DOOR]):WALL_RECTS;
+   for(var wi=0;wi<wrects.length;wi++){var wr=wrects[wi];
+    if(p.x>wr.x1-6&&p.x<wr.x2+6&&p.y>wr.y1-6&&p.y<wr.y2+6){hitWall=true;break;}}
+  }
   if(!hitWall&&p.h<190)pillars.forEach(function(pl){
    if(Math.hypot(p.x-pl.x,p.y-pl.y)<pl.r*.92)hitWall=true;});
   if(!hitWall&&p.h<150)TREES.forEach(function(tr){
@@ -3399,9 +3775,9 @@ function updateProjectiles(dt){
      var power=clamp(spd/620,.7,1.7); // makin kencang, makin keras pentalannya
      damageEnemy(hit,p.dmg,Math.atan2(p.vy,p.vx),p.kind==='bolt',false,power);
      if(p.kind==='bolt'){ // petir menggoyahkan lebih keras
-      hit.staggerHp+=26;
+      hit.staggerHp+=20;
       burstEx(hit.x,hit.y,'#ffe98a',22,340,{grav:700,drag:1,h:58,vh:120,life:.45,bounce:.55});
-      if(hit.staggerHp>=hit.poise*16&&hit.state!=='stagger'&&!hit.dead){
+      if(hit.staggerHp>=hit.poise*20&&hit.state!=='stagger'&&!hit.dead){
        hit.staggerHp=0;hit.state='stagger';hit.t=0;hit.comboLeft=0;
        hit.staggerDur=hit.type==='boss'?1.1:1.5;
        floater(hit.x,hit.y-hit.r-38,'GOYAH!','#ffe98a',16);}
@@ -4258,7 +4634,7 @@ deferEnv(1,function(){
   new THREE.MeshBasicMaterial({map:macroTex,transparent:true,opacity:.85,depthWrite:false}));
  macro.rotation.x=-Math.PI/2;macro.position.y=.012;macro.renderOrder=1;scene.add(macro);
  // jalan tanah dari api unggun ke lingkaran boss
- var pathTop=BOSS_HOME.y+BOSS_R;
+ var pathTop=905; // jalan tanah berakhir di depan pintu ruangan bos
  var carpetLen=(BONFIRE.y-pathTop)/SC;
  var carpet=new THREE.Mesh(new THREE.PlaneGeometry(3.1,carpetLen),
   new THREE.MeshStandardMaterial({map:pathTex,roughness:1,transparent:true,
@@ -4305,8 +4681,8 @@ deferEnv(1,function(){
   bounds.setMatrixAt(i,mtx);
  });
  bounds.castShadow=true;bounds.receiveShadow=true;scene.add(bounds);
- // lingkaran ritual arena boss
- [[3.36,.4],[2.76,.22],[BOSS_R/SC,.13]].forEach(function(r){
+ // lingkaran ritual di lantai ruangan bos, mengelilingi takhta
+ [[3.36,.4],[2.76,.22]].forEach(function(r){
   var ring=new THREE.Mesh(new THREE.RingGeometry(r[0]-.07,r[0],72),
    new THREE.MeshBasicMaterial({color:0xc98a3a,transparent:true,opacity:r[1],side:THREE.DoubleSide,depthWrite:false}));
   ring.rotation.x=-Math.PI/2;ring.position.set(X3(BOSS_HOME.x),.025,Z3(BOSS_HOME.y));
@@ -4448,9 +4824,9 @@ deferEnv(3,function(){
   scene.add(g);
   registerOccluder({x:x,z:z,r:.85,y0:0,y1:3.9,mats:occluderMats(g)});
  });
- // pilar pintu masuk lingkaran boss
+ // pilar mengapit pintu masuk ruangan bos
  [BOSS_HOME.x-170,BOSS_HOME.x+170].forEach(function(px){
-  var x=X3(px),z=Z3(BOSS_HOME.y+BOSS_R);
+  var x=X3(px),z=Z3(905);
   var g=new THREE.Group();g.position.set(x,0,z);
   g.add(box(1.3,.5,1.3,stoneDark,0,.25,0));
   g.add(cyl(.44,.56,3.6,stone,0,2.3,0,14));
@@ -4511,7 +4887,8 @@ deferEnv(3,function(){
    if(Math.abs(rx)<3.4)rx+=rx<0?-4:4;
   }else{
    rx=(srand()-.5)*(ARENA_W-3);rz=(srand()-.5)*(ARENA_D-3);
-   if(Math.abs(rx)<2.1&&rz>Z3(BOSS_HOME.y+BOSS_R))rx+=3.6;
+   if(Math.abs(rx)<2.1&&rz>Z3(905))rx+=3.6;
+   if(rx>X3(BOSS_ROOM.x1)-.8&&rx<X3(BOSS_ROOM.x2)+.8&&rz>Z3(BOSS_ROOM.y1)-.8&&rz<Z3(BOSS_ROOM.y2)+.8)rx+=13.5; // puing di luar ruangan bos
   }
   eul.set(srand()*3,srand()*3,srand()*3);q.setFromEuler(eul);
   var rsc=big?1.7+srand()*2.1:.45+srand()*1.3;
@@ -4638,7 +5015,8 @@ deferEnv(3,function(){
    gx=cl[0]+(srand()+srand()-1)*2.1;gz=cl[1]+(srand()+srand()-1)*2.1;}
   else{gx=(srand()-.5)*(ARENA_W-1.4);gz=(srand()-.5)*(ARENA_D-1.4);}
   if(Math.abs(gx)>ARENA_W/2-.6||Math.abs(gz)>ARENA_D/2-.6)continue;
-  if(Math.abs(gx)<1.95&&gz>Z3(BOSS_HOME.y+BOSS_R))continue;         // jalan utama
+  if(Math.abs(gx)<1.95&&gz>Z3(905))continue;         // jalan utama
+  if(gx>X3(BOSS_ROOM.x1)-.6&&gx<X3(BOSS_ROOM.x2)+.6&&gz>Z3(BOSS_ROOM.y1)-.6&&gz<Z3(BOSS_ROOM.y2)+.6)continue; // lantai ruangan bos
   if(Math.abs(gz-Z3(1540))<1.5&&Math.abs(gx)>2)continue;            // jalan cabang
   if(inPuddle(gx,gz))continue;
   if(Math.hypot(gx-X3(BONFIRE.x),gz-Z3(BONFIRE.y))<2.1)continue;
@@ -4662,7 +5040,8 @@ deferEnv(3,function(){
  while(sPlaced<SEED_N&&sGuard++<SEED_N*14){
   var wx=(srand()-.5)*(ARENA_W-3),wz=(srand()-.5)*(ARENA_D-3);
   if(fbm(wx*.045+7,wz*.045+3)<.56)continue;
-  if(Math.abs(wx)<2&&wz>Z3(BOSS_HOME.y+BOSS_R))continue;
+  if(Math.abs(wx)<2&&wz>Z3(905))continue;
+  if(wx>X3(BOSS_ROOM.x1)-.6&&wx<X3(BOSS_ROOM.x2)+.6&&wz>Z3(BOSS_ROOM.y1)-.6&&wz<Z3(BOSS_ROOM.y2)+.6)continue;
   if(inPuddle(wx,wz))continue;
   var wh=.62+srand()*.5;
   eul.set((srand()-.5)*.3,srand()*3,(srand()-.5)*.3);q.setFromEuler(eul);
@@ -4692,7 +5071,8 @@ deferEnv(3,function(){
  var fPlaced=0,fGuard=0;
  while(fPlaced<FLOWER_N&&fGuard++<FLOWER_N*10){
   var fx2=(srand()-.5)*(ARENA_W-2.6),fz2=(srand()-.5)*(ARENA_D-2.6);
-  if(Math.abs(fx2)<2&&fz2>Z3(BOSS_HOME.y+BOSS_R))continue;
+  if(Math.abs(fx2)<2&&fz2>Z3(905))continue;
+  if(fx2>X3(BOSS_ROOM.x1)-.6&&fx2<X3(BOSS_ROOM.x2)+.6&&fz2>Z3(BOSS_ROOM.y1)-.6&&fz2<Z3(BOSS_ROOM.y2)+.6)continue;
   if(inPuddle(fx2,fz2))continue;
   if(fbm(fx2*.06+2,fz2*.06+9)<.4&&srand()<.6)continue; // gerombolan bunga
   var fs=.85+srand()*.8;
@@ -4731,7 +5111,8 @@ deferEnv(3,function(){
   else if(bi<68){var tt3=TREES[bi%TREES.length];
    bx=X3(tt3.x)+(srand()-.5)*2.6;bz=Z3(tt3.y)+(srand()-.5)*2.6;}
   else{bx=(srand()-.5)*(ARENA_W-3);bz=(srand()-.5)*(ARENA_D-3);
-   if(Math.abs(bx)<2.4&&bz>Z3(BOSS_HOME.y+BOSS_R))bx+=4.4;}
+   if(Math.abs(bx)<2.4&&bz>Z3(905))bx+=4.4;}
+  if(bx>X3(BOSS_ROOM.x1)-.8&&bx<X3(BOSS_ROOM.x2)+.8&&bz>Z3(BOSS_ROOM.y1)-.8&&bz<Z3(BOSS_ROOM.y2)+.8)bx+=13.5; // semak di luar ruangan bos
   if(inPuddle(bx,bz)){bx+=3.4;}
   eul.set(0,srand()*Math.PI*2,0);q.setFromEuler(eul);
   var bs=.7+srand()*1.15;scl.set(bs,bs*.74,bs);
@@ -5121,11 +5502,170 @@ function syncChests(now){
  }else chestLight.intensity=0;
 }
 
-/* ---------- lingkaran kabut arena boss ---------- */
-var fogGate=new THREE.Mesh(
- new THREE.CylinderGeometry(BOSS_R/SC,BOSS_R/SC,3.8,56,1,true),
- new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}));
-fogGate.position.set(X3(BOSS_HOME.x),1.9,Z3(BOSS_HOME.y));fogGate.renderOrder=5;scene.add(fogGate);
+/* ---------- ruangan bos: aula batu beratap, hanya untuk bos ----------
+   Dinding batu keliling, menara sudut, atap pelana, lantai batu, karpet
+   merah menuju takhta, panji, dan pintu selatan berjeruji + kabut segel.
+   Atap memudar saat pemain/kamera di dalam supaya pertarungan tetap
+   terlihat; dinding yang menghalangi kamera ikut memudar (occluder). */
+var bossDoorFog=null,bossDoorBars=null,bossRoofMats=[],bossRoofMeshes=[],bossRoomBannerMat=null,bossSealAmt=0;
+(function(){
+ var rx1=X3(BOSS_ROOM.x1),rx2=X3(BOSS_ROOM.x2),rz1=Z3(BOSS_ROOM.y1),rz2=Z3(BOSS_ROOM.y2);
+ var rcx=(rx1+rx2)/2,rcz=(rz1+rz2)/2,rw=rx2-rx1,rd=rz2-rz1,wallH=4.8,thick=.96;
+ var wallMat=new THREE.MeshStandardMaterial({map:wallTex,bumpMap:wallTex,bumpScale:.03,roughness:.95,color:0xb8ab96});
+ var trimMat=new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.02,roughness:.92,color:0x8f8271});
+ var darkMat2=std(0x4a4038,.95);
+ var goldMat2=std(0xc9a24f,.42,.72);
+ function wallSeg(cx,cz,w,d){
+  var g=new THREE.Group();g.position.set(cx,0,cz);
+  g.add(box(w,wallH,d,wallMat,0,wallH/2,0));
+  g.add(box(w+.22,.34,d+.22,trimMat,0,wallH+.17,0));        // lis atas
+  g.add(box(w+.18,.5,d+.18,trimMat,0,.25,0));               // alas dinding
+  var alongX=w>d,len=Math.max(w,d);
+  for(var i=0;i<Math.floor(len/1.15);i++){                  // benteng kecil di puncak dinding
+   var off=-len/2+.65+i*1.15;
+   g.add(box(alongX?.62:thick+.1,.52,alongX?thick+.1:.62,trimMat,
+    alongX?off:0,wallH+.6,alongX?0:off));
+  }
+  scene.add(g);
+  registerOccluder({x:cx,z:cz,r:Math.max(w,d)/2+.4,y0:0,y1:wallH+.9,mats:occluderMats(g)});
+  return g;
+ }
+ wallSeg(rcx,rz1-thick/2+.24,rw+thick,thick);               // utara
+ wallSeg(rx1-thick/2+.24,rcz,thick,rd);                     // barat
+ wallSeg(rx2+thick/2-.24,rcz,thick,rd);                     // timur
+ var doorHalf=(BOSS_DOOR.x2-BOSS_DOOR.x1)/SC/2;             // 1,8
+ var segW=(rw/2-doorHalf);
+ wallSeg(rcx-doorHalf-segW/2,rz2+thick/2-.24,segW,thick);   // selatan kiri pintu
+ wallSeg(rcx+doorHalf+segW/2,rz2+thick/2-.24,segW,thick);   // selatan kanan pintu
+ // ambang atas pintu + lengkung batu
+ var lintel=new THREE.Group();lintel.position.set(rcx,0,rz2+thick/2-.24);
+ lintel.add(box(doorHalf*2+.7,1.15,thick,wallMat,0,wallH-.57,0));
+ lintel.add(box(doorHalf*2+1,.34,thick+.24,trimMat,0,wallH+.17,0));
+ var arch=new THREE.Mesh(new THREE.TorusGeometry(doorHalf+.12,.17,10,26,Math.PI),trimMat);
+ arch.position.set(0,wallH-1.12,thick/2+.05);arch.castShadow=true;lintel.add(arch);
+ var arch2=arch.clone();arch2.position.z=-thick/2-.05;lintel.add(arch2);
+ var emblem=new THREE.Mesh(new THREE.TorusGeometry(.52,.08,10,26),goldMat2);
+ emblem.position.set(0,wallH-.55,thick/2+.12);lintel.add(emblem);
+ var emblemCore=new THREE.Mesh(new THREE.OctahedronGeometry(.3),
+  new THREE.MeshStandardMaterial({color:0xff8c3a,emissive:0xff5a14,emissiveIntensity:1.9,roughness:.3}));
+ emblemCore.position.copy(emblem.position);lintel.add(emblemCore);
+ scene.add(lintel);
+ registerOccluder({x:rcx,z:rz2,r:2.5,y0:2.6,y1:wallH+.9,mats:occluderMats(lintel)});
+ // menara sudut berkerucut
+ [[rx1,rz1],[rx2,rz1],[rx1,rz2],[rx2,rz2]].forEach(function(cn){
+  var g=new THREE.Group();g.position.set(cn[0],0,cn[1]);
+  g.add(cyl(1.05,1.25,6.1,wallMat,0,3.05,0,14));
+  g.add(cyl(1.32,1.32,.34,trimMat,0,6.2,0,14));
+  var roof=new THREE.Mesh(new THREE.ConeGeometry(1.55,1.9,14),std(0x6e3a2c,.92));
+  roof.position.y=7.3;roof.castShadow=true;g.add(roof);
+  var win=box(.3,.62,.1,new THREE.MeshStandardMaterial({color:0xffc98a,emissive:0xff9a3a,emissiveIntensity:1.1,roughness:.4}),
+   0,4.7,cn[1]<rcz?-1.08:1.08);
+  g.add(win);
+  scene.add(g);
+  registerOccluder({x:cn[0],z:cn[1],r:1.5,y0:0,y1:8.2,mats:occluderMats(g)});
+ });
+ // lantai batu ruangan + karpet merah ke takhta
+ var floorSlab=box(rw+.6,.09,rd+.6,new THREE.MeshStandardMaterial({map:stoneTex,bumpMap:stoneTex,bumpScale:.015,roughness:.9,color:0x9d9180}),rcx,.045,rcz);
+ floorSlab.castShadow=false;scene.add(floorSlab);
+ var carpet2=new THREE.Mesh(new THREE.PlaneGeometry(2.7,rd-1.6),
+  new THREE.MeshStandardMaterial({color:0x7e1f18,roughness:1}));
+ carpet2.rotation.x=-Math.PI/2;carpet2.position.set(rcx,.105,rcz+.4);
+ carpet2.receiveShadow=true;carpet2.renderOrder=2;scene.add(carpet2);
+ [-1.42,1.42].forEach(function(off){
+  var trim=new THREE.Mesh(new THREE.PlaneGeometry(.14,rd-1.6),
+   new THREE.MeshStandardMaterial({color:0xc9a24f,roughness:.7}));
+  trim.rotation.x=-Math.PI/2;trim.position.set(rcx+off,.106,rcz+.4);
+  trim.receiveShadow=true;trim.renderOrder=2;scene.add(trim);
+ });
+ // takhta bos di ujung utara
+ var throne=new THREE.Group();throne.position.set(rcx,0,rz1+1.15);
+ throne.add(box(3.6,.32,2.2,trimMat,0,.16,0));
+ throne.add(box(2.9,.32,1.8,trimMat,0,.48,-.1));
+ throne.add(box(1.5,.55,1.1,darkMat2,0,.92,-.25));
+ throne.add(box(1.7,3.1,.42,darkMat2,0,2.35,-.72));
+ throne.add(box(1.95,.4,.55,trimMat,0,4.05,-.72));
+ [-.95,.95].forEach(function(off){
+  throne.add(box(.34,1.15,1.15,trimMat,off,1.15,-.2));
+  var spike=new THREE.Mesh(new THREE.ConeGeometry(.17,1.15,8),goldMat2);
+  spike.position.set(off,4.35,-.72);spike.castShadow=true;throne.add(spike);
+ });
+ var throneGem=new THREE.Mesh(new THREE.OctahedronGeometry(.34),
+  new THREE.MeshStandardMaterial({color:0xff8c3a,emissive:0xff5a14,emissiveIntensity:2.2,roughness:.25}));
+ throneGem.position.set(0,3.45,-.42);throne.add(throneGem);
+ scene.add(throne);
+ registerOccluder({x:rcx,z:rz1+1.15,r:1.9,y0:0,y1:4.6,mats:occluderMats(throne)});
+ // panji di dinding dalam (warnanya mengikuti tema level)
+ bossRoomBannerMat=new THREE.MeshStandardMaterial({color:0x9e2b20,roughness:1,side:THREE.DoubleSide});
+ [[rx1+.62,rcz-3.6,Math.PI/2],[rx1+.62,rcz+3.6,Math.PI/2],
+  [rx2-.62,rcz-3.6,-Math.PI/2],[rx2-.62,rcz+3.6,-Math.PI/2],
+  [rcx-4.6,rz1+.62,0],[rcx+4.6,rz1+.62,0]].forEach(function(bp){
+  var bn=new THREE.Mesh(new THREE.PlaneGeometry(1.5,3.1),bossRoomBannerMat);
+  bn.position.set(bp[0],2.85,bp[1]);bn.rotation.y=bp[2];
+  bn.userData.baseRotY=bp[2];
+  bn.castShadow=true;scene.add(bn);banners.push(bn);
+  var rod=cyl(.035,.035,1.8,goldMat2,bp[0],4.45,bp[1],8);
+  rod.rotation.z=Math.PI/2;rod.rotation.y=bp[2];scene.add(rod);
+ });
+ // balok atap + lampu gantung cincin lilin
+ var beamMat=std(0x4a3421,.95,0,woodTex,.02);
+ for(var bi=0;bi<5;bi++){
+  var bz=rz1+1.8+bi*(rd-3.6)/4;
+  scene.add(box(rw+.8,.34,.42,beamMat,rcx,wallH+.55,bz));
+ }
+ [-3.4,3.4].forEach(function(off){
+  var ch=new THREE.Group();ch.position.set(rcx,wallH+.35,rcz+off);
+  ch.add(cyl(.03,.03,1.15,darkMat2,0,-.57,0,6));
+  var ring=new THREE.Mesh(new THREE.TorusGeometry(.85,.07,8,26),goldMat2);
+  ring.rotation.x=Math.PI/2;ring.position.y=-1.2;ring.castShadow=true;ch.add(ring);
+  for(var ci=0;ci<8;ci++){
+   var ca=ci/8*Math.PI*2;
+   var candle=new THREE.Mesh(new THREE.SphereGeometry(.09,10,8),
+    new THREE.MeshStandardMaterial({color:0xffd678,emissive:0xffb347,emissiveIntensity:2.4,roughness:.4}));
+   candle.position.set(Math.cos(ca)*.85,-1.02,Math.sin(ca)*.85);ch.add(candle);
+  }
+  scene.add(ch);
+ });
+ // atap pelana: terlihat dari luar, memudar saat pemain di dalam
+ var roofMat=new THREE.MeshStandardMaterial({color:0x5e3a30,roughness:.95,transparent:true,side:THREE.DoubleSide});
+ var roofMat2=new THREE.MeshStandardMaterial({color:0x6e4438,roughness:.95,transparent:true,side:THREE.DoubleSide});
+ bossRoofMats=[roofMat,roofMat2];
+ var roofLen=Math.hypot(rw/2+1.1,2.5);
+ [-1,1].forEach(function(side){
+  var panel=new THREE.Mesh(new THREE.BoxGeometry(roofLen,.16,rd+2.2),side<0?roofMat:roofMat2);
+  panel.position.set(rcx+side*(rw/4+.28),wallH+1.62,rcz);
+  panel.rotation.z=-side*Math.atan2(2.5,rw/2+1.1);
+  panel.castShadow=true;panel.receiveShadow=true;scene.add(panel);bossRoofMeshes.push(panel);
+ });
+ scene.add(box(.5,.42,rd+2.3,trimMat,rcx,wallH+2.92,rcz)); // bubungan
+ [rz1-.55,rz2+.55].forEach(function(gz){ // segitiga gable ujung atap
+  var shape=new THREE.Shape();
+  shape.moveTo(-rw/2-.7,0);shape.lineTo(rw/2+.7,0);shape.lineTo(0,2.62);shape.closePath();
+  var gable=new THREE.Mesh(new THREE.ShapeGeometry(shape),
+   new THREE.MeshStandardMaterial({map:wallTex,roughness:.95,transparent:true,side:THREE.DoubleSide,color:0xb8ab96}));
+  gable.position.set(rcx,wallH+.34,gz);gable.castShadow=true;scene.add(gable);
+  bossRoofMats.push(gable.material);bossRoofMeshes.push(gable);
+ });
+ // pintu segel: jeruji besi turun + kabut di celah pintu
+ bossDoorBars=new THREE.Group();
+ bossDoorBars.position.set(rcx,wallH-1.1,rz2+thick/2-.24);
+ var ironMat=std(0x33363c,.45,.85);
+ for(var gi=0;gi<9;gi++){
+  var gx=-doorHalf+.24+gi*(doorHalf*2-.48)/8;
+  bossDoorBars.add(cyl(.045,.045,wallH-1.05,ironMat,gx,-(wallH-1.05)/2,0,8));
+  var tip=new THREE.Mesh(new THREE.ConeGeometry(.075,.3,8),ironMat);
+  tip.rotation.x=Math.PI;tip.position.set(gx,-(wallH-1.05)-.12,0);bossDoorBars.add(tip);
+ }
+ [.55,1.7,2.85].forEach(function(hy){
+  bossDoorBars.add(box(doorHalf*2,.13,.09,ironMat,0,-hy,0));
+ });
+ bossDoorBars.visible=false;scene.add(bossDoorBars);
+ bossDoorFog=new THREE.Mesh(new THREE.PlaneGeometry(doorHalf*2,wallH-1.05),
+  new THREE.MeshBasicMaterial({map:fogTex,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+ bossDoorFog.position.set(rcx,(wallH-1.05)/2,rz2+thick/2-.24);
+ bossDoorFog.renderOrder=5;bossDoorFog.visible=false;scene.add(bossDoorFog);
+ var throneLight=new THREE.PointLight(0xff9a4a,13,17,2);
+ throneLight.position.set(rcx,3.6,rz1+2.6);scene.add(throneLight);
+})();
 
 /* ---------- bloodstain, lock ring, telegraph ---------- */
 var bloodGroup=new THREE.Group();
@@ -5180,7 +5720,7 @@ var expPos=new Float32Array(EXP_MAX*3),expCol=new Float32Array(EXP_MAX*3);
 expGeo.setAttribute('position',new THREE.BufferAttribute(expPos,3));
 expGeo.setAttribute('color',new THREE.BufferAttribute(expCol,3));
 var expPoints=new THREE.Points(expGeo,new THREE.PointsMaterial({
- size:.34,map:softTex,vertexColors:true,transparent:true,opacity:.98,
+ size:.42,map:softTex,vertexColors:true,transparent:true,opacity:.98,
  depthWrite:false,blending:THREE.AdditiveBlending}));
 expPoints.frustumCulled=false;expPoints.renderOrder=7;scene.add(expPoints);
 function syncExpOrbs(now){
@@ -5690,12 +6230,16 @@ function makeCharacter(e,isPlayer){
   shield.position.set(.58,1.08,.02);shield.rotation.y=Math.PI/2;
   inner.add(shield);
  }
- /* ---------- botol Estus & katalis sihir di tangan kiri ---------- */
+ /* ---------- Kristal Jiwa & katalis sihir di tangan kiri ---------- */
  var flask=new THREE.Group();flask.position.y=armPartsL.handY-.05;flask.visible=false;foreL.add(flask);
- var flaskBody=new THREE.Mesh(new THREE.SphereGeometry(.11,14,12),
-  new THREE.MeshStandardMaterial({color:0xffa03a,emissive:0xff7a14,emissiveIntensity:2}));
- flask.add(flaskBody);
- flask.add(cyl(.035,.045,.12,leatherMat,0,.13,0,8));
+ var flaskBody=new THREE.Mesh(new THREE.OctahedronGeometry(.13),
+  new THREE.MeshStandardMaterial({color:0x8fe8b0,emissive:0x3fae72,emissiveIntensity:2.3,roughness:.2,metalness:.1}));
+ flaskBody.scale.set(.78,1.55,.78);flask.add(flaskBody);
+ var flaskCore=new THREE.Mesh(new THREE.OctahedronGeometry(.065),
+  new THREE.MeshStandardMaterial({color:0xeafff2,emissive:0xbfe8c8,emissiveIntensity:3,roughness:.15}));
+ flaskCore.scale.set(.8,1.6,.8);flask.add(flaskCore);
+ var flaskGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x8fe8b0,transparent:true,opacity:.75,depthWrite:false,blending:THREE.AdditiveBlending}));
+ flaskGlow.scale.set(.95,.95,1);flask.add(flaskGlow);
  var catalyst=new THREE.Group();catalyst.position.y=armPartsL.handY-.07;catalyst.visible=false;foreL.add(catalyst);
  var catCore=new THREE.Mesh(new THREE.SphereGeometry(.13,16,12),
   new THREE.MeshStandardMaterial({color:0x7fb2ff,emissive:0x4a86ff,emissiveIntensity:3}));
@@ -5735,6 +6279,14 @@ function makeCharacter(e,isPlayer){
  }
  var legPartsR=makeLeg(-1),legPartsL=makeLeg(1);
  var legR=legPartsR.leg,kneeR=legPartsR.knee,legL=legPartsL.leg,kneeL=legPartsL.knee;
+ /* pijar dada pemain saat jiwa musuh terserap masuk (sync di poseModel) */
+ var soulGlow=null;
+ if(isPlayer){
+  soulGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:0x9fe8c8,
+   transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+  soulGlow.scale.set(1.5,1.5,1);soulGlow.position.set(0,1.28,.34);
+  inner.add(soulGlow);
+ }
  /* ---------- bar HP melayang (monster biasa) ---------- */
  var hpBg=null,hpFg=null;
  if(!isPlayer&&type!=='boss'){
@@ -5761,7 +6313,7 @@ function makeCharacter(e,isPlayer){
  });
  return {group:group,body:body,inner:inner,headG:headG,armR:armR,armL:armL,
   foreR:foreR,foreL:foreL,legR:legR,legL:legL,kneeR:kneeR,kneeL:kneeL,
-  cape:cape,capeBase:capeBase,shield:shield,flask:flask,eyes:eyes,
+  cape:cape,capeBase:capeBase,shield:shield,flask:flask,eyes:eyes,soulGlow:soulGlow,
   wings:(typeof wings!=='undefined'?wings:null),flyShadow:flyShadow,
   catalyst:catalyst,catCore:catCore,catGlow:catGlow,
   bladeMat:bladeMat,hpBg:hpBg,hpFg:hpFg,
@@ -6038,12 +6590,19 @@ function poseModel(m,e,isPlayer,dt,now){
   P.legRx=-.95;P.legLx=-.7;P.kneeR=1.75;P.kneeL=1.45;
   P.headX=.55;P.crouch=.34;P.lean=.35;P.side=0;bob=0;
  }else if(st==='estus'){
-  var ep=clamp(t/.75,0,1);
-  P.armLx=keyAt(ep,[[0,-.1],[.3,-2.3],[.8,-2.42],[1,-.4]]);
-  P.elbowL=keyAt(ep,[[0,-.35],[.3,-.55],[.8,-.6],[1,-.35]]);
-  P.headX=keyAt(ep,[[0,0],[.3,-.45],[.8,-.5],[1,0]]);
-  P.lean=.04;P.crouch=.03;
-  m.flask.visible=ep>.18&&ep<.92;
+  // angkat tangan tinggi-tinggi, lalu remas Kristal Jiwa sampai pecah
+  // di genggaman (pecah pada ep~0,61, sejalan heal di updatePlayer)
+  var ep=clamp(t/.85,0,1);
+  P.armLx=keyAt(ep,[[0,-.1],[.3,-2.95],[.6,-3.04],[.74,-2.35],[1,-.4]]);
+  P.armLz=keyAt(ep,[[0,.18],[.3,.42],[.62,.46],[1,.18]]);
+  P.elbowL=keyAt(ep,[[0,-.35],[.3,-.1],[.6,-.16],[1,-.35]]);
+  P.headX=keyAt(ep,[[0,0],[.3,-.4],[.62,-.44],[1,0]]); // menengadah ke kristal
+  P.lean=keyAt(ep,[[0,.04],[.35,-.09],[.62,-.1],[1,.04]]);
+  P.crouch=.02;P.side=-.05;
+  P.armRx=.55;P.elbowR=-.65; // tangan pedang turun, memberi ruang
+  m.flask.visible=ep>.05&&ep<.66;
+  var crushScale=ep<.6?1:Math.max(.02,1-(ep-.6)*9); // kristal hancur di genggaman
+  m.flask.scale.setScalar(crushScale*(1+Math.sin(now*.02)*.06));
  }else if(st==='cast'||st==='castwind'){
   // tangan kiri terangkat memegang katalis yang menyala
   var cp=isPlayer?clamp(t/((player.casting||SPELLS[spellIdx]).cast),0,1):clamp(t/.72,0,1);
@@ -6177,6 +6736,31 @@ function poseModel(m,e,isPlayer,dt,now){
   var flSide=Math.sin(angDiff(e.flinchDir||e.face,e.face));
   P.lean-=.22*fl;P.headX+=.18*fl;P.armRx+=.3*fl;
   P.side+=flSide*.2*fl;P.twist+=flSide*.24*fl; // badan terpelintir searah pukulan
+ }
+ // kematian musuh: roboh ke belakang & meluruh sementara jiwanya
+ // terlepas berputar terserap ke tubuh pemain (orb EXP)
+ if(!isPlayer&&e.dead){
+  e.deathT=(e.deathT||0)+dt;
+  var dp=clamp(e.deathT/.95,0,1),de=dp*dp*(3-2*dp);
+  rollRot=-de*Math.PI/2.15;
+  P.armRx=lerp(P.armRx,1.9,de);P.armLx=lerp(P.armLx,1.7,de);
+  P.armRz=lerp(P.armRz,-1.05,de);P.armLz=lerp(P.armLz,1.05,de);
+  P.elbowR=lerp(P.elbowR,-.25,de);P.elbowL=lerp(P.elbowL,-.25,de);
+  P.headX=lerp(P.headX,.55,de);P.crouch=de*.5;P.lean=lerp(P.lean,-.3,de);
+  bob=0;
+  m.group.position.y=(e.fly?lerp(e.flyH,0,de):0)-de*.34;
+  m.group.scale.setScalar((e.scale||1)*(1-de*.22));
+  if(Math.random()<.65) // serpihan jiwa naik dari jasad yang meluruh
+   particles.push({x:e.x+(Math.random()-.5)*52,y:e.y+(Math.random()-.5)*40,
+    vx:(Math.random()-.5)*26,vy:(Math.random()-.5)*26,
+    h:14+Math.random()*66,vh:95+Math.random()*110,t:0,life:.75,
+    color:Math.random()<.5?'#bfe8ff':'#8fe8c8',r:2.1,grav:-190,drag:1.4,bounce:0});
+ }
+ if(isPlayer&&m.soulGlow){
+  var sg=soulGlowT*(0.82+0.18*Math.sin(now*.03));
+  m.soulGlow.material.opacity=.62*sg;
+  var sgs=1.25+1.15*soulGlowT;
+  m.soulGlow.scale.set(sgs,sgs,1);
  }
  // kematian pemain: roboh
  if(isPlayer&&player.dead){
@@ -6368,7 +6952,7 @@ function poseModel(m,e,isPlayer,dt,now){
 function syncEntities(dt,now){
  var seen=new Set();
  var list=allFoes().filter(function(e){
-  return !e.dead&&(dist(e,player)<900||e===lockTarget);});
+  return (!e.dead||(e.deathT||0)<1.15)&&(dist(e,player)<900||e===lockTarget);});
  list.push(player);
  list.forEach(function(e){
   seen.add(e);
@@ -6535,7 +7119,7 @@ function syncEffects(dt,now){
   });
   // panji gerbang berkibar pelan
   banners.forEach(function(bn,bi3){
-   bn.rotation.y=Math.sin(now*.0011+bi3*2.2)*.16;
+   bn.rotation.y=(bn.userData.baseRotY||0)+Math.sin(now*.0011+bi3*2.2)*.16;
    bn.rotation.z=Math.sin(now*.0016+bi3)*.03;
   });
  }
@@ -6549,10 +7133,29 @@ function syncEffects(dt,now){
   f.rotation.y=Math.sin(now*.004+u.seed)*.2;
  });
  bonfireLight.intensity=14+Math.sin(now*.014)*2.4+Math.sin(now*.037)*1.4;
- // gerbang kabut bergeser
+ // pintu ruangan bos: jeruji turun & kabut menyegel saat bos aktif;
+ // atap memudar saat pemain/kamera di dalam ruangan
  fogTex.offset.x=now*.000008;
- fogGate.visible=!bossDead&&bossActive;
- fogGate.material.opacity=.42;
+ bossSealAmt+=((bossDoorSealed()?1:0)-bossSealAmt)*(1-Math.exp(-dt*3.4));
+ if(bossDoorBars){
+  bossDoorBars.visible=bossSealAmt>.02;
+  bossDoorBars.position.y=3.7+(1-bossSealAmt)*3.4;
+ }
+ if(bossDoorFog){
+  bossDoorFog.visible=bossSealAmt>.02;
+  bossDoorFog.material.opacity=.5*bossSealAmt;
+ }
+ var camInRoom=camera.position.x>X3(BOSS_ROOM.x1)-1&&camera.position.x<X3(BOSS_ROOM.x2)+1&&
+  camera.position.z>Z3(BOSS_ROOM.y1)-1&&camera.position.z<Z3(BOSS_ROOM.y2)+1;
+ var roofTarget=(inBossRoom(player.x,player.y,26)||camInRoom)?0:1;
+ bossRoofMats.forEach(function(rm){
+  rm.opacity+=(roofTarget-rm.opacity)*(1-Math.exp(-dt*5));
+  rm.depthWrite=rm.opacity>.6;
+ });
+ bossRoofMeshes.forEach(function(rm2){
+  rm2.visible=rm2.material.opacity>.02;
+  rm2.castShadow=rm2.material.opacity>.6;
+ });
  // bloodstain
  bloodGroup.visible=!!bloodstain;
  if(bloodstain){
@@ -6585,6 +7188,26 @@ function syncEffects(dt,now){
    }
   }else lockMark.style.display='none';
  }else lockMark.style.display='none';
+ // ikon pop-up peti berkedip di atas peti terdekat yang belum dibuka;
+ // ketuk ikonnya atau petinya langsung untuk membuka
+ var chestPopEl=document.getElementById('chestPop');
+ var nearC=null,nearCd=1e9;
+ if(state==='play'&&!player.dead)chests.forEach(function(c){
+  if(c.opened)return;
+  var cd2=Math.hypot(player.x-c.x,player.y-c.y);
+  if(cd2<nearCd){nearCd=cd2;nearC=c;}
+ });
+ if(nearC&&nearCd<330){
+  var cv3=new THREE.Vector3(X3(nearC.x),1.55,Z3(nearC.y)).project(camera);
+  if(cv3.z<1&&Math.abs(cv3.x)<1.08&&Math.abs(cv3.y)<1.08){
+   var sx=(cv3.x*.5+.5)*W,sy=(-cv3.y*.5+.5)*H;
+   chestTapTarget={chest:nearC,x:sx,y:sy};
+   if(nearCd<=135){
+    chestPopEl.classList.add('on');
+    chestPopEl.style.left=sx+'px';chestPopEl.style.top=sy+'px';
+   }else chestPopEl.classList.remove('on');
+  }else{chestTapTarget=null;chestPopEl.classList.remove('on');}
+ }else{chestTapTarget=null;chestPopEl.classList.remove('on');}
  // telegraph hantaman tanah (boss / raksasa batu)
  var slamFoe=null;
  allFoes().forEach(function(e){if(!e.dead&&e.state==='slamwind')slamFoe=e;});
@@ -6790,6 +7413,8 @@ function applyLevelTheme(n){
   sunCoreRef.position.copy(SUN_DIR).multiplyScalar(330);
  if(typeof clouds!=='undefined'&&clouds)
   clouds.forEach(function(c){if(c.material)c.material.color.setHex(th.cloudTint);});
+ if(typeof bossRoomBannerMat!=='undefined'&&bossRoomBannerMat)
+  bossRoomBannerMat.color.setHex(n===1?0x9e2b20:n===2?0x4a2a6e:0x2a0f16);
 }
 
 /* Boot setelah halaman termuat & menu terlukis: bangun lingkungan,
