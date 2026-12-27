@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,6 +15,20 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=EB+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Anti-zoom sentuh: double-tap dan pinch tidak boleh men-zoom halaman
+   di mana pun (area permainan, HUD, tombol). Semua gestur sentuh
+   ditangani game sendiri lewat pointer events (joystick, drag kamera,
+   tombol aksi), jadi browser tidak mengambil alih gestur apa pun.
+   Panel yang memang perlu di-scroll (menu, tas, pengaturan, bonfire)
+   tetap bisa digeser vertikal dengan pan-y — tanpa pinch-zoom dan
+   tanpa double-tap zoom. */
+*{touch-action:none}
+.overlay,.overlay *{touch-action:pan-y}
+/* Wadah luar dibiarkan auto supaya tidak ikut memotong touch-action
+   panel yang bisa di-scroll; kanvas menutupi seluruh #wrap, jadi
+   tidak ada area kosong yang bisa di-double-tap untuk zoom. */
+html,body,#wrap{touch-action:auto}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 :root{--app-w:100dvw;--app-h:100dvh;--vv-x:0px;--vv-y:0px}
 html,body{margin:0;width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;background:#0b1226;color:#e8ddc9;font-family:"EB Garamond",Georgia,serif}
 /* #wrap tepat sebesar area yang benar-benar terlihat (visualViewport):
@@ -612,6 +626,10 @@ body.land-compact #btns{--tbtn:clamp(48px,14cqh,58px)}
       <button type="button" class="setToggle on" id="setShakeBtn" aria-pressed="true">NYALA</button>
     </div>
     <div class="setRow">
+      <div class="setLbl">GRAFIK<small id="setQualityDesc">Menyesuaikan sendiri dengan HP kamu.</small></div>
+      <button type="button" class="setToggle on" id="setQualityBtn" aria-label="Kualitas grafik">OTOMATIS</button>
+    </div>
+    <div class="setRow">
       <div class="setLbl">LAYAR PENUH<small>Sama seperti tombol P / tombol di pojok kanan atas. Di iPhone: Bagikan → Tambahkan ke Layar Utama untuk layar penuh tanpa address bar</small></div>
       <button type="button" class="setToggle" id="setFsBtn">MASUK</button>
     </div>
@@ -843,12 +861,69 @@ if(isStandalone()){ // dari Layar Utama: langsung layar penuh, tombolnya disembu
 if(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 window.addEventListener('touchstart',function(){document.body.classList.add('touch');},{once:true,passive:true});
 
+/* ================= Anti-zoom browser =================
+   Double-tap dan pinch di layar HP tidak boleh men-zoom permainan.
+   CSS touch-action (di <style>) adalah pertahanan utama; penjaga di
+   sini menutup celah browser yang mengabaikannya (mis. Safari iOS
+   mengabaikan user-scalable=no). Aksi game tidak terganggu: tombol
+   aksi, joystick, dan drag kamera memakai pointerdown/pointermove
+   yang sudah terpicu sebelum touchend, jadi ketukan cepat beruntun
+   (mis. double-tap tombol serang) tetap berfungsi. */
+['gesturestart','gesturechange','gestureend'].forEach(function(ev){
+ document.addEventListener(ev,function(e){e.preventDefault();},{passive:false});
+}); // pinch-zoom Safari iOS
+var lastTapEnd=0,lastTapX=0,lastTapY=0;
+document.addEventListener('touchend',function(e){
+ if(e.touches.length>0)return; // jari lain masih menempel (joystick/tombol) — jangan ganggu
+ var t=e.changedTouches&&e.changedTouches[0];if(!t)return;
+ // Di dalam panel menu (overlay) klik cepat beruntun harus tetap jalan
+ // (mis. tombol naik level); di sana pan-y sudah mematikan double-tap zoom.
+ if(e.target&&e.target.closest&&e.target.closest('.overlay'))return;
+ var now=Date.now();
+ if(now-lastTapEnd<350&&Math.hypot(t.clientX-lastTapX,t.clientY-lastTapY)<40){
+  e.preventDefault(); // ketukan kedua di tempat yang sama: cegah zoom double-tap
+  lastTapEnd=0;
+ }else{lastTapEnd=now;lastTapX=t.clientX;lastTapY=t.clientY;}
+},{passive:false});
+document.addEventListener('dblclick',function(e){e.preventDefault();});
+document.addEventListener('wheel',function(e){
+ if(e.ctrlKey)e.preventDefault(); // pinch trackpad / Ctrl+scroll: jangan zoom halaman
+},{passive:false});
+
 /* ================= Pengaturan =================
    Diatur dari menu pengaturan (Esc / M / tombol gir / tombol di menu
    utama) dan berlaku seketika: suara on/off + volume lewat master
    gain, sensitivitas kamera, guncangan layar. Tersimpan selama sesi
    ini saja. */
-var settings={sound:true,volume:1,sens:1,shake:true};
+var settings={sound:true,volume:1,sens:1,shake:true,quality:'auto'};
+/* ================= Kualitas grafik =================
+   Pilihan di menu Pengaturan: Otomatis / Rendah / Sedang / Tinggi.
+   Mengatur resolusi render (pixel ratio), kualitas & frekuensi
+   bayangan, kepadatan rumput/pohon/bunga/partikel, dan jarak
+   pandang (kabut + kamera). Langsung diterapkan tanpa restart dan
+   tersimpan selama sesi, sama seperti pengaturan lain.
+   Otomatis = Sedang di HP/layar sentuh, Tinggi di desktop, Rendah
+   di GPU perangkat lunak; plus resolusi adaptif yang turun-naik
+   mengikuti FPS supaya tidak patah-patah. */
+var QUALITY={
+ low:{label:'RENDAH',pr:.8,shadow:512,shadowType:'pcf',shadowEvery:3,shadowR:22,
+  density:.35,particles:260,particleScale:.45,ash:120,fog:.55,camFar:430},
+ med:{label:'SEDANG',pr:1,shadow:1024,shadowType:'pcf',shadowEvery:2,shadowR:26,
+  density:.62,particles:460,particleScale:.7,ash:240,fog:.78,camFar:650},
+ high:{label:'TINGGI',pr:1.35,shadow:1536,shadowType:'soft',shadowEvery:1,shadowR:30,
+  density:1,particles:720,particleScale:1,ash:420,fog:1,camFar:900}
+};
+var QUALITY_DESC={
+ auto:'Menyesuaikan sendiri dengan HP kamu, termasuk resolusi adaptif anti patah-patah. Pilihan aman untuk kebanyakan HP, termasuk iPhone 13.',
+ low:'Paling ringan: resolusi & bayangan dikurangi, rumput/pohon/partikel lebih jarang, jarak pandang lebih dekat. Pilih ini kalau game masih patah-patah di HP kamu.',
+ med:'Seimbang: tampilan tetap bagus dan lebih lancar di HP kelas menengah.',
+ high:'Paling bagus: resolusi, bayangan lembut, dan kepadatan penuh. Untuk perangkat kuat / desktop.'
+};
+function qualityTier(){
+ if(settings.quality!=='auto')return settings.quality;
+ if(typeof SOFT_GL!=='undefined'&&SOFT_GL)return 'low';
+ return (COARSE_MQ&&COARSE_MQ.matches)?'med':'high';
+}
 
 /* ================= Audio (synth) ================= */
 var AC=null,masterGain=null;
@@ -2808,6 +2883,11 @@ function refreshSettingsUI(){
  shk.textContent=settings.shake?'NYALA':'MATI';
  shk.classList.toggle('on',settings.shake);
  shk.setAttribute('aria-pressed',settings.shake?'true':'false');
+ var qb=document.getElementById('setQualityBtn');
+ qb.textContent=settings.quality==='auto'?'OTOMATIS':QUALITY[settings.quality].label;
+ qb.classList.toggle('on',settings.quality!=='low');
+ document.getElementById('setQualityDesc').textContent=QUALITY_DESC[settings.quality]+
+  (settings.quality==='auto'?' (sekarang: '+QUALITY[qualityTier()].label.toLowerCase()+')':'');
  var fs=fsActive(),sf=document.getElementById('setFsBtn');
  sf.textContent=fs?'KELUAR':'MASUK';sf.classList.toggle('on',fs);
  var r=settingsReturn;
@@ -2886,6 +2966,14 @@ document.getElementById('setSens').addEventListener('input',function(e){
 });
 document.getElementById('setShakeBtn').addEventListener('click',function(){
  disarmExit(); settings.shake=!settings.shake;audio();refreshSettingsUI();
+});
+document.getElementById('setQualityBtn').addEventListener('click',function(){
+ disarmExit();audio();
+ var order=['auto','low','med','high'];
+ settings.quality=order[(order.indexOf(settings.quality)+1)%order.length];
+ if(typeof applyQuality==='function')applyQuality(); // langsung berlaku, tanpa restart
+ refreshSettingsUI();
+ tone(740,.12,'sine',.06,180);
 });
 document.getElementById('setFsBtn').addEventListener('click',function(){
  disarmExit(); audio();toggleFullscreen();
@@ -3102,6 +3190,7 @@ function floater(x,y,text,color,size){floaters.push({x:x,y:y,text:text,color:col
    percikan memantul, bara naik, debu melayang lama. */
 function burstEx(x,y,color,n,speed,o){
  o=o||{};
+ n=Math.max(1,Math.round(n*(typeof particleScale!=='undefined'?particleScale:1)));
  for(var i=0;i<n;i++){
   var a=o.dir!==undefined?o.dir+(Math.random()-.5)*(o.spread||1.2):Math.random()*Math.PI*2;
   var sp=speed*(.3+Math.random()*.9);
@@ -4000,10 +4089,11 @@ try{
   var _lose=_pgl.getExtension('WEBGL_lose_context');if(_lose)_lose.loseContext();
  }
 }catch(e){}
+var QTIER=qualityTier(),QPRESET=QUALITY[QTIER];
 var renderer=new THREE.WebGLRenderer({canvas:cv,antialias:!SOFT_GL,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SOFT_GL?.6:PERF_HI?1.3:1.12));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SOFT_GL?.6:QPRESET.pr));
 renderer.shadowMap.enabled=!SOFT_GL;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap; // bayangan lembut realistis
+renderer.shadowMap.type=QPRESET.shadowType==='soft'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.14;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -4020,6 +4110,88 @@ function resize3D(){
  camera.updateProjectionMatrix();
 }
 resize3D();
+
+/* Penerapan kualitas grafik (lihat QUALITY di bagian Pengaturan).
+   Kepadatan: mesh instanced didaftarkan sekali saat lingkungan
+   dibangun dengan jumlah penuhnya; kualitas mengatur berapa yang
+   benar-benar dirender — mode 'count' memotong jumlah instance
+   (penempatan acak, jadi menipis merata), mode 'thin' menyembunyikan
+   sebagian instance menyebar (untuk yang urutannya berkelompok,
+   mis. kartu daun per pohon, supaya tidak ada pohon yang gundul). */
+var densityMeshes=[],hiOnlyCasters=[];
+var dynScale=1,shadowEvery=QPRESET.shadowEvery;
+var particleCap=QPRESET.particles,particleScale=QPRESET.particleScale,ashDraw=QPRESET.ash,petalDraw=300;
+function regDensity(mesh,full,mode,mult){
+ if(!mesh||!full)return;
+ var e={mesh:mesh,full:full,mode:mode||'count',mult:mult||1,orig:null};
+ if(e.mode==='thin')e.orig=mesh.instanceMatrix.array.slice();
+ densityMeshes.push(e);
+}
+function applyDensity(){
+ var r=QPRESET.density;
+ densityMeshes.forEach(function(e){
+  if(e.mode==='thin'){
+   var arr=e.mesh.instanceMatrix.array,keep=Math.round(r*10);
+   for(var i=0;i<e.full;i++){
+    var src=i*16;
+    if(((i*7)%10)<keep){for(var k=0;k<16;k++)arr[src+k]=e.orig[src+k];}
+    else{for(var k2=0;k2<16;k2++)arr[src+k2]=0;} // skala nol = tidak dirender
+   }
+   e.mesh.instanceMatrix.needsUpdate=true;
+  }else{
+   e.mesh.count=Math.max(1,Math.floor(e.full*r))*e.mult;
+  }
+ });
+}
+function applyPixelRatio(){
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,SOFT_GL?.6:QPRESET.pr)*dynScale);
+ resize3D();
+}
+function applyQuality(){
+ QTIER=qualityTier();QPRESET=QUALITY[QTIER];
+ dynScale=1;fpsAcc=0;fpsN=0;fpsTimer=0;
+ shadowEvery=QPRESET.shadowEvery;
+ particleCap=QPRESET.particles;particleScale=QPRESET.particleScale;ashDraw=QPRESET.ash;
+ applyPixelRatio();
+ /* Bayangan: ukuran peta, jenis, dan radius area di sekitar pemain */
+ var wantType=QPRESET.shadowType==='soft'?THREE.PCFSoftShadowMap:THREE.PCFShadowMap;
+ if(renderer.shadowMap.type!==wantType){
+  renderer.shadowMap.type=wantType;
+  scene.traverse(function(o){
+   if(!o.material)return;
+   (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){m.needsUpdate=true;});
+  });
+ }
+ if(typeof sunLight!=='undefined'&&sunLight){
+  if(sunLight.shadow.mapSize.x!==QPRESET.shadow){
+   sunLight.shadow.mapSize.set(QPRESET.shadow,QPRESET.shadow);
+   if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+  }
+  var sr=QPRESET.shadowR,sc=sunLight.shadow.camera;
+  sc.left=-sr;sc.right=sr;sc.top=sr;sc.bottom=-sr;sc.updateProjectionMatrix();
+ }
+ renderer.shadowMap.needsUpdate=true;
+ hiOnlyCasters.forEach(function(m){m.castShadow=(QTIER==='high');});
+ applyDensity();
+ /* Jarak pandang: kabut mengikuti tema level, kamera dipotong di belakang kabut */
+ camera.far=QPRESET.camFar;camera.updateProjectionMatrix();
+ if(scene.fog&&typeof LEVELS!=='undefined'&&LEVELS[currentLevel]){
+  var th=LEVELS[currentLevel].theme;
+  scene.fog.near=th.fogNear*QPRESET.fog;scene.fog.far=th.fogFar*QPRESET.fog;
+ }
+ /* Dekorasi melayang: sebagian disembunyikan di kualitas rendah */
+ if(typeof cloudShadows!=='undefined')
+  cloudShadows.forEach(function(cs,i){cs.visible=i<Math.ceil(cloudShadows.length*(.35+.65*QPRESET.density));});
+ if(typeof clouds!=='undefined'&&clouds.length)
+  clouds.forEach(function(c,i){c.visible=i<Math.ceil(clouds.length*(.5+.5*QPRESET.density));});
+ if(typeof butterflies!=='undefined')
+  butterflies.forEach(function(bf,i){bf.visible=i<Math.ceil(butterflies.length*QPRESET.density);});
+ if(typeof petalFall!=='undefined'&&petalFall){
+  petalDraw=Math.floor(petalFall.data.length*QPRESET.density);
+  petalFall.points.geometry.setDrawRange(0,petalDraw);
+ }
+ if(typeof ashGeo!=='undefined'&&ashGeo)ashGeo.setDrawRange(0,ashDraw);
+}
 
 /* Lingkungan & tekstur dibangun setelah halaman termuat & menu tampil,
    supaya loading cepat; latar muncul utuh sesaat kemudian di balik menu. */
@@ -4577,10 +4749,9 @@ fillLight.position.set(-26,20,24);scene.add(fillLight);
 var sunLight=new THREE.DirectionalLight(0xfff1d4,2.65);
 sunLight.position.copy(SUN_DIR).multiplyScalar(48);
 sunLight.castShadow=true;
-var SHADOW_RES=PERF_HI?1536:1024;
-sunLight.shadow.mapSize.set(SHADOW_RES,SHADOW_RES);
-sunLight.shadow.camera.left=-30;sunLight.shadow.camera.right=30;
-sunLight.shadow.camera.top=30;sunLight.shadow.camera.bottom=-30;
+sunLight.shadow.mapSize.set(QPRESET.shadow,QPRESET.shadow);
+sunLight.shadow.camera.left=-QPRESET.shadowR;sunLight.shadow.camera.right=QPRESET.shadowR;
+sunLight.shadow.camera.top=QPRESET.shadowR;sunLight.shadow.camera.bottom=-QPRESET.shadowR;
 sunLight.shadow.camera.near=4;sunLight.shadow.camera.far=135;
 sunLight.shadow.bias=-.00035;
 sunLight.shadow.normalBias=.025;
@@ -4731,7 +4902,7 @@ deferEnv(2,function(){
   }
   geo.computeVertexNormals();return geo;
  }
- var FOREST_N=SOFT_GL?210:PERF_HI?460:320;
+ var FOREST_N=SOFT_GL?210:460; // dibangun penuh, kepadatan diatur kualitas grafik
  var fTrunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.09,.15,1,6),
   std(0x5a4230,1),FOREST_N);
  var fPine=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,9),
@@ -4771,6 +4942,7 @@ deferEnv(2,function(){
   placed++;
  }
  fTrunk.count=fPine.count=fOak.count=placed;
+ regDensity(fTrunk,placed);regDensity(fPine,placed);regDensity(fOak,placed);
  scene.add(fTrunk);scene.add(fPine);scene.add(fOak);
  /* Bayangan awan melayang di atas padang: noda lembut bergerak */
  for(i=0;i<13;i++){
@@ -5194,7 +5366,7 @@ deferEnv(3,function(){
   }
   return false;
  }
- var GRASS_N=SOFT_GL?1600:PERF_HI?5200:3000;
+ var GRASS_N=SOFT_GL?1600:5200;
  var grass=new THREE.InstancedMesh(grassTuftGeometry(),grassMat,GRASS_N);
  var clusters=[];
  for(i=0;i<300;i++)clusters.push([(srand()-.5)*(ARENA_W-2),(srand()-.5)*(ARENA_D-2)]);
@@ -5219,9 +5391,9 @@ deferEnv(3,function(){
   grass.setColorAt(gPlaced,gCol);
   gPlaced++;
  }
- grass.count=gPlaced;grass.receiveShadow=true;scene.add(grass);
+ grass.count=gPlaced;grass.receiveShadow=true;regDensity(grass,gPlaced);scene.add(grass);
  /* Kepala biji rumput liar keemasan di petak kering */
- var SEED_N=SOFT_GL?240:PERF_HI?700:420;
+ var SEED_N=SOFT_GL?240:700;
  var seedStems=new THREE.InstancedMesh(new THREE.CylinderGeometry(.007,.013,1,5),
   std(0x8a9a52,1),SEED_N);
  var seedHeads=new THREE.InstancedMesh(new THREE.ConeGeometry(.045,.3,7),
@@ -5244,9 +5416,10 @@ deferEnv(3,function(){
   sPlaced++;
  }
  seedStems.count=seedHeads.count=sPlaced;
+ regDensity(seedStems,sPlaced);regDensity(seedHeads,sPlaced);
  scene.add(seedStems);scene.add(seedHeads);
  /* Bunga padang: kelopak cakram, pusat kuning, daun pangkal */
- var FLOWER_N=SOFT_GL?260:PERF_HI?620:420;
+ var FLOWER_N=SOFT_GL?260:620;
  var stems=new THREE.InstancedMesh(new THREE.CylinderGeometry(.011,.016,.36,5),
   std(0x3f702c,1),FLOWER_N);
  var petalGeo=new THREE.CircleGeometry(.082,7);petalGeo.rotateX(-Math.PI/2);
@@ -5285,13 +5458,15 @@ deferEnv(3,function(){
  }
  stems.count=blossoms.count=centers.count=fPlaced;
  flowerLeaves.count=fPlaced*2;
- blossoms.castShadow=true;
+ regDensity(stems,fPlaced);regDensity(blossoms,fPlaced);regDensity(centers,fPlaced);
+ regDensity(flowerLeaves,fPlaced,'count',2);
+ blossoms.castShadow=true;hiOnlyCasters.push(blossoms); // bayangan bunga hanya di Tinggi
  scene.add(stems);scene.add(blossoms);scene.add(centers);scene.add(flowerLeaves);
  /* Semak terdisplace ber-AO + kartu daun + beri */
  var bushMat=windify(new THREE.MeshStandardMaterial({
   map:leafTex,bumpMap:leafTex,bumpScale:.035,roughness:1,vertexColors:true}),'.02');
  var bushGeo=displacedGeo(new THREE.IcosahedronGeometry(.55,PERF_HI?2:1),.44,true);
- var BUSH_N=SOFT_GL?56:100;
+ var BUSH_N=SOFT_GL?56:100; // urutan berkelompok (pilar/pohon dulu) -> mode thin
  var bushes=new THREE.InstancedMesh(bushGeo,bushMat,BUSH_N);
  var berryX=[];
  for(var bi=0;bi<BUSH_N;bi++){
@@ -5319,7 +5494,8 @@ deferEnv(3,function(){
    berryX.push([bx+Math.cos(ba2)*.5*bs,.42*bs+srand()*.3*bs,bz+Math.sin(ba2)*.5*bs]);
   }
  }
- bushes.castShadow=true;bushes.receiveShadow=true;bushes.renderOrder=1;addFadeAttr(bushes);scene.add(bushes);
+ bushes.castShadow=true;bushes.receiveShadow=true;bushes.renderOrder=1;addFadeAttr(bushes);
+ regDensity(bushes,BUSH_N,'thin');scene.add(bushes);
  var berries=new THREE.InstancedMesh(new THREE.SphereGeometry(.038,8,6),
   new THREE.MeshStandardMaterial({color:0xc23a4a,roughness:.35}),Math.max(1,berryX.length));
  berryX.forEach(function(bp,i2){
@@ -5327,7 +5503,7 @@ deferEnv(3,function(){
   mtx.compose(new THREE.Vector3(bp[0],bp[1],bp[2]),q,scl);
   berries.setMatrixAt(i2,mtx);
  });
- berries.count=berryX.length;scene.add(berries);
+ berries.count=berryX.length;regDensity(berries,berryX.length);scene.add(berries);
  /* ===== Pepohonan: batang berakar flare, cabang dua tingkat, kanopi
     terdisplace ber-AO + kartu daun alpha di kulit kanopi, serasah ===== */
  var trunkX=[],birchX=[],branchX=[],blobX=[],pineX=[],petalSpots=[];
@@ -5391,7 +5567,7 @@ deferEnv(3,function(){
      bl[3]*s,bl[3]*s*.84,bl[3]*s,cols[(bi2+(seed*10|0))%cols.length]);
    });
    /* Kartu daun di kulit kanopi: siluet berdaun asli, bukan bola mulus */
-   var cardN=SOFT_GL?13:PERF_HI?(tree.type==='birch'?16:23):(tree.type==='birch'?11:15);
+   var cardN=SOFT_GL?13:(tree.type==='birch'?16:23);
    var er=tree.type==='birch'?1.28:1.88,ey=tree.type==='birch'?.98:1.22;
    for(var cdi=0;cdi<cardN;cdi++){
     var th=srand()*Math.PI*2,ph=Math.acos(2*srand()-1);
@@ -5488,7 +5664,8 @@ deferEnv(3,function(){
   cards.setMatrixAt(i3,mtx);
   cards.setColorAt(i3,gCol.set(cd.c));
  });
- cards.receiveShadow=true;instFadeMeshes.card=addFadeAttr(cards);scene.add(cards);
+ cards.receiveShadow=true;instFadeMeshes.card=addFadeAttr(cards);
+ regDensity(cards,cardX.length,'thin');scene.add(cards);
  var litter=new THREE.InstancedMesh(new THREE.CircleGeometry(1,28),
   new THREE.MeshBasicMaterial({map:litterTex,transparent:true,depthWrite:false}),
   litterX.length);
@@ -5502,7 +5679,7 @@ deferEnv(3,function(){
  litter.renderOrder=2;scene.add(litter);
  /* Kelopak sakura beterbangan jatuh tertiup angin */
  if(petalSpots.length){
-  var PETAL_N=PERF_HI?300:180;
+  var PETAL_N=SOFT_GL?150:300;
   var pPos=new Float32Array(PETAL_N*3),pData=[];
   for(i=0;i<PETAL_N;i++){
    var spot=petalSpots[i%petalSpots.length];
@@ -11701,7 +11878,7 @@ function syncEffects(dt,now){
  });
  shockMap.forEach(function(mesh,s){if(!seen.has(s)){scene.remove(mesh);mesh.material.dispose();shockMap.delete(s);}});
  // partikel
- var n=Math.min(particles.length,PMAX);
+ var n=Math.min(particles.length,particleCap);
  for(var i=0;i<n;i++){
   var p=particles[i];
   pPos[i*3]=X3(p.x);pPos[i*3+1]=(p.h||10)/SC;pPos[i*3+2]=Z3(p.y);
@@ -11712,7 +11889,7 @@ function syncEffects(dt,now){
  pGeo.attributes.position.needsUpdate=true;
  pGeo.attributes.color.needsUpdate=true;
  // serbuk sari & daun kecil melayang tertiup angin siang
- for(i=0;i<ASH;i++){
+ for(i=0;i<ashDraw;i++){
   ashPos[i*3+1]+=Math.sin(now*.0011+i)*dt*.22-dt*.1;
   ashPos[i*3]+=dt*.55;ashPos[i*3+2]+=Math.cos(now*.0009+i*1.7)*dt*.18;
   if(ashPos[i*3+1]<.15)ashPos[i*3+1]=7+((i*37)%10)/4;
@@ -11751,7 +11928,7 @@ function syncEffects(dt,now){
   // kelopak sakura jatuh berputar tertiup angin
   if(petalFall){
    var pp=petalFall.pos;
-   for(var pfi=0;pfi<petalFall.data.length;pfi++){
+   for(var pfi=0;pfi<petalDraw;pfi++){
     var pd=petalFall.data[pfi];
     pp[pfi*3+1]-=pd.fall*dt;
     pp[pfi*3]+=(Math.sin(now*.0016+pd.phase)*.55+.34)*dt;
@@ -11965,7 +12142,9 @@ function updateCamera(dt,now){
   camera.position.y+=(Math.cos(now*.071+.6)+Math.sin(now*.11))*.5*sh;
  }
  camera.lookAt(lookSmooth);
- updateOcclusion(dt); // objek di antara kamera & pemain jadi transparan
+ // objek di antara kamera & pemain jadi transparan (di kualitas
+ // selain Tinggi cukup tiap 2 frame, dt digandakan supaya halus)
+ if(QTIER==='high'||(_frameNo&1)===0)updateOcclusion(QTIER==='high'?dt:dt*2);
  // matahari mengikuti pemain supaya bayangan pohon/karakter tetap ada di padang luas
  sunLight.position.set(X3(player.x)+SUN_DIR.x*48,SUN_DIR.y*48,Z3(player.y)+SUN_DIR.z*48);
  sunLight.target.position.set(X3(player.x),0,Z3(player.y));
@@ -12022,7 +12201,7 @@ function syncDrops(now){
 var _frameNo=0;
 renderer.shadowMap.autoUpdate=false;
 function render(now,dtReal,gdt){
- if((_frameNo++&1)===0)renderer.shadowMap.needsUpdate=true;
+ if((_frameNo++%shadowEvery)===0)renderer.shadowMap.needsUpdate=true;
  syncEntities(gdt,now);
  syncDrops(now);
  updateCamera(dtReal,now);
@@ -12031,8 +12210,28 @@ function render(now,dtReal,gdt){
 }
 
 var last=performance.now();
+var fpsAcc=0,fpsN=0,fpsTimer=0;
 function loop(now){
- var dtReal=clamp((now-last)/1000,.001,.05);last=now;
+ var rawMs=now-last;
+ var dtReal=clamp(rawMs/1000,.001,.05);last=now;
+ /* Resolusi adaptif (mode Otomatis): pantau FPS, turunkan resolusi
+    render bertahap bila patah-patah, naikkan lagi bila sudah lancar.
+    Ini yang menjaga iPhone/HP menengah tetap mulus tanpa mengubah
+    tampilan secara kasar. */
+ if(settings.quality==='auto'&&state!=='settings'&&rawMs>0&&rawMs<100){
+  fpsAcc+=rawMs;fpsN++;fpsTimer+=rawMs;
+  if(fpsTimer>2500&&fpsN>20){
+   var avgFps=1000/(fpsAcc/fpsN);
+   if(avgFps<45&&dynScale>.65){
+    dynScale=Math.max(.65,dynScale-.15);applyPixelRatio();
+    shadowEvery=QPRESET.shadowEvery+(dynScale<=.7?1:0);
+   }else if(avgFps>57&&dynScale<1){
+    dynScale=Math.min(1,dynScale+.1);applyPixelRatio();
+    shadowEvery=QPRESET.shadowEvery+(dynScale<=.7?1:0);
+   }
+   fpsAcc=0;fpsN=0;fpsTimer=0;
+  }
+ }
  var gdt=dtReal;
  if(state==='play'){
   if(hitstopT>0){hitstopT-=dtReal;gdt=dtReal*.16;} // jeda sepersekian detik saat pukulan kena
@@ -12059,7 +12258,8 @@ function applyLevelTheme(n){
  var th=LEVELS[n].theme;
  if(typeof scene==='undefined'||!scene)return;
  scene.background=new THREE.Color(th.bg);
- if(scene.fog){scene.fog.color.setHex(th.fog);scene.fog.near=th.fogNear;scene.fog.far=th.fogFar;}
+ if(scene.fog){scene.fog.color.setHex(th.fog);
+  scene.fog.near=th.fogNear*QPRESET.fog;scene.fog.far=th.fogFar*QPRESET.fog;}
  if(typeof hemiLight!=='undefined'&&hemiLight){
   hemiLight.color.setHex(th.hemiSky);hemiLight.groundColor.setHex(th.hemiGround);
   hemiLight.intensity=th.hemiInt;}
@@ -12106,6 +12306,7 @@ function bootGame(){
    }
   }
   applyLevelTheme(selectedLevel);
+  applyQuality(); // terapkan kepadatan/bayangan/resolusi sesuai kualitas awal
   last=performance.now();
   requestAnimationFrame(loop);
  });});
