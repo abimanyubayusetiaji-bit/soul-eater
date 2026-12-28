@@ -639,7 +639,7 @@ body.land-compact #btns{--tbtn:clamp(48px,14cqh,58px)}
     <button class="btn" id="setTutBtn"><span>ULANGI TUTORIAL</span><span class="cost">19 langkah</span></button>
     <button class="btn" id="setExitBtn"><span>KELUAR KE MENU UTAMA</span><span class="cost">progres level hilang</span></button>
   </div>
-  <p class="menuNote" style="font-size:13.5px;margin-top:14px">Soul Eater v37<br><a href="https://sketchfab.com/3d-models/medieval-knight-sculpture-game-ready-6cdd055b4afa41eb9360dbbfe75c7f10" target="_blank" rel="noopener" style="color:#d8c9a3">Medieval Knight by by__Rx (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/demon-gladiator-19d26ace220a45448f058ae77dcd6c8b" target="_blank" rel="noopener" style="color:#d8c9a3">Demon Gladiator by simonemaccari (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/cursed-undead-soldier-rig-b2e39de76b834d978adee5716aec814d" target="_blank" rel="noopener" style="color:#d8c9a3">Cursed Undead Soldier Rig by DM-913 (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/stelae-knight-0a795ae613f2496e955974ca37bf1e94" target="_blank" rel="noopener" style="color:#d8c9a3">Stelae knight by Muru (Sketchfab), CC-BY-4.0</a></p>
+  <p class="menuNote" style="font-size:13.5px;margin-top:14px">Soul Eater v38<br><a href="https://sketchfab.com/3d-models/medieval-knight-sculpture-game-ready-6cdd055b4afa41eb9360dbbfe75c7f10" target="_blank" rel="noopener" style="color:#d8c9a3">Medieval Knight by by__Rx (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/demon-gladiator-19d26ace220a45448f058ae77dcd6c8b" target="_blank" rel="noopener" style="color:#d8c9a3">Demon Gladiator by simonemaccari (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/cursed-undead-soldier-rig-b2e39de76b834d978adee5716aec814d" target="_blank" rel="noopener" style="color:#d8c9a3">Cursed Undead Soldier Rig by DM-913 (Sketchfab), CC-BY-4.0</a><br><a href="https://sketchfab.com/3d-models/stelae-knight-0a795ae613f2496e955974ca37bf1e94" target="_blank" rel="noopener" style="color:#d8c9a3">Stelae knight by Muru (Sketchfab), CC-BY-4.0</a></p>
 </div>
 </div>
 
@@ -7428,15 +7428,22 @@ function makePlayerModel(e){
   function holder(parent,x,y,z){
    var h=new THREE.Group();h.position.set(x,y,z);parent.add(h);return h;}
   var weaponHolder=holder(W.foreR,-.056,-.221,.087);   // pergelangan kanan
-  /* Genggaman pedang: grup dalam digeser ke tengah kepalan gauntlet
-     kanan dan diputar dengan basis genggaman — sumbu Y grup = sumbu
-     gagang ke arah pommel (bilah ke -Y, diagonal bawah-belakang saat
-     santai seperti sikap siaga), sumbu Z = punggung tangan. Gagang
-     pas melintasi kepalan baja seperti digenggam sungguhan. */
+  /* Genggaman pedang (v38, diukur dari mesh ksatria — bukan tebakan):
+     sumbu tangan (pergelangan -> ujung jari, ruang foreR) adalah
+     (0.227,-0.921,0.317); tengah kepalan ada 0,095 m dari pergelangan
+     sepanjang sumbu itu, jadi gagang dipusatkan di sana (pommel
+     bersandar di pergelangan, guard tepat di bawah jari). Offset v37
+     (-.08,-.11,.04) warisan rig Human Warrior yang tercermin — tanda
+     X/Z-nya terbalik untuk model ini, gagang melayang 0,142 m dari
+     pergelangan; sumbu gagang lamanya juga 61 derajat dari sumbu
+     kepalan. Sumbu Y grup = sumbu gagang ke arah pommel (bilah ke -Y,
+     mengikuti sumbu tangan: bawah-depan saat santai), sumbu Z =
+     punggung tangan (diukur dari PCA telapak). Gagang kini melintasi
+     tengah kepalan baja seperti digenggam sungguhan. */
   var gripGroup=new THREE.Group();
-  gripGroup.position.set(-.08,-.11,.04); // tengah kepalan gauntlet kanan
- var gripY=new THREE.Vector3(0,.765,.644).normalize();
- var dorsalR=new THREE.Vector3(-.896,.398,.199);
+  gripGroup.position.set(.022,-.088,.03); // tengah kepalan gauntlet kanan (v38, terukur)
+ var gripY=new THREE.Vector3(-.227,.921,-.317).normalize();
+ var dorsalR=new THREE.Vector3(-.904,-.27,.332);
  var gripZ=dorsalR.clone().addScaledVector(gripY,-dorsalR.dot(gripY)).normalize();
  var gripX=new THREE.Vector3().crossVectors(gripY,gripZ);
  gripGroup.quaternion.setFromRotationMatrix(
@@ -7444,12 +7451,21 @@ function makePlayerModel(e){
  weaponHolder.add(gripGroup);
   /* Perisai game dipasang di lengan bawah kiri dan mengikuti pose
      blok/parry dari putaran lengan itu sendiri (model ksatria baru
-     tidak punya perisai bawaan). Offset = pusat perisai game relatif
-     siku kiri: di tengah lengan bawah, sedikit ke depan supaya
-     bidangnya rata di depan lengan. */
-  var shieldHolder=holder(W.foreL,.06,-.04,.19);
+     tidak punya perisai bawaan). Offset v38 diukur dari mesh: pusat
+     perisai 0,0945 m dari sumbu lengan (jari-jari lengan 0,064 +
+     setengah tebal perisai 0,0225 + margin 0,008) di stasiun tengah
+     lengan (t=0,5), sedikit ke depan supaya bidangnya rata di depan
+     lengan — v37 melayang ~0,04-0,08 m dari lengan. */
+  var shieldHolder=holder(W.foreL,.047,-.069,.13);
   var shieldGroup=new THREE.Group();
   shieldHolder.add(shieldGroup);
+  /* Bidang perisai diputar supaya normalnya searah radial lengan
+     (diukur: (0.195,0.424,0.884) di ruang foreL), bukan lurus +Z —
+     kalau tidak, satu sisi perisai menembus lengan dan sisi lain
+     melayang. Rotasi ini milik shieldGroup, jadi poseModel /
+     applyPlayerRig (yang menulis shieldHolder) tidak menimpanya. */
+  shieldGroup.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),
+   new THREE.Vector3(.195,.424,.884).normalize());
   /* Overlay armor game diskala sedikit lebih rapat supaya memeluk
      plat baja ksatria, bukan menelannya jadi tong. */
   var armorHolder=holder(W.chest,0,0,.03);
@@ -7514,7 +7530,7 @@ function makePlayerModel(e){
   /* shieldBase disimpan dalam konvensi cermin lama (X negatif) karena
      poseModel menghitung posisi perisai dari nilai ini lalu
      applyPlayerRig membalik X-nya ke ruang model baru */
-  shieldBase:new THREE.Vector3(-.06,-.04,.19),
+  shieldBase:new THREE.Vector3(-.047,-.069,.13),
   capeLen:1.15,cloth:{cape:capeCloth,scarfBack:scarfBack,scarfFront:scarfFront,
    scarfBackMesh:scarfBackMesh,scarfFrontMesh:scarfFrontMesh},
   scabbard:scabbard,pouch:pouch,pend:{sx:0,sz:0,svx:0,svz:0,px:0,pz:0,pvx:0,pvz:0},
@@ -17764,19 +17780,33 @@ function poseModel(m,e,isPlayer,dt,now){
  var fwd=m.velX*fwdX+m.velY*fwdY;          // komponen maju/mundur
  var lat=m.velX*-fwdY+m.velY*fwdX;         // komponen menyamping (kanan +)
  var dirF=speed>1?fwd/speed:0,dirLat=speed>1?lat/speed:0;
+ /* Arah gerak dihaluskan (v38): ayunan kaki/lengan, condong dan miring
+    tidak membalik tanda mendadak saat berbalik arah. (Nilai awal diambil
+    lewat variabel lokal supaya pemanggilan pertama tidak menghitung
+    dengan undefined — dirF-undefined = NaN dan meracuni seluruh pose.) */
+ var dk=1-Math.exp(-dt*8);
+ var dirFS0=m.dirFS||0,dirLatS0=m.dirLatS||0;
+ m.dirFS=dirFS0+(dirF-dirFS0)*dk;
+ m.dirLatS=dirLatS0+(dirLat-dirLatS0)*dk;
  var moveTarget=clamp(speed/190,0,1);
- m.moveAmtS+=(moveTarget-m.moveAmtS)*(1-Math.exp(-dt*(moveTarget>m.moveAmtS?9:6.5)));
+ m.moveAmtS+=(moveTarget-m.moveAmtS)*(1-Math.exp(-dt*(moveTarget>m.moveAmtS?7:4.2)));
  var moveAmt=m.moveAmtS;
  // fase langkah dari panjang langkah nyata -> kaki tidak meluncur (foot sliding)
  var amp=.42+.42*clamp((speed-40)/280,0,1);
  var effAmp=amp*clamp(speed/90,0,1);
  var stride=Math.max(24,4*41*(e.scale||1)*Math.sin(Math.max(effAmp,.12)));
- if(speed>14)m.phase+=dt*(speed/stride)*Math.PI*2*(fwd<-25?-1:1);
+ /* Laju fase dihaluskan (v38): kaki melambat halus saat berhenti —
+    tidak membeku mendadak di tengah langkah — dan berbalik arah tanpa
+    sentak. Kecepatan jalan/lari tetap sama (target laju tidak berubah). */
+ var phaseRateT=speed>14?(speed/stride)*Math.PI*2*(fwd<-25?-1:1):0;
+ var prS0=m.phaseRateS||0;
+ m.phaseRateS=prS0+(phaseRateT-prS0)*(1-Math.exp(-dt*6));
+ m.phase+=dt*m.phaseRateS;
  var step=Math.sin(m.phase),stepCos=Math.cos(m.phase);
  m._step=step;m._stepCos=stepCos;m._moveAmt=moveAmt;m._speed=speed;
  m._dirF=dirF;m._dirLat=dirLat;
  var bob=(.5+.5*Math.cos(m.phase*2))*.075*moveAmt*clamp(speed/220,0,1)
-        -Math.abs(step)*.038*moveAmt*clamp(speed/220,0,1)
+        -(step*step)*.038*moveAmt*clamp(speed/220,0,1)
         +Math.sin(now*.0016+m.seed)*.008*(1-moveAmt);
  // ---- pose target: sikap siaga per tipe ----
  var P={armRx:-.28,armRz:-.2,armLx:-.1,armLz:.18,elbowR:-.55,elbowL:-.35,
@@ -17797,12 +17827,12 @@ function poseModel(m,e,isPlayer,dt,now){
  else if(type==='gargoyle'){P.armRx=-.45;P.armRz=-.58;P.armLx=-.35;P.armLz=.58;P.elbowR=-.8;P.elbowL=-.55;P.lean=.3;P.headX=.12;P.crouch=.1;}
  var guardArmRx=P.armRx,guardArmLx=P.armLx;
  // ---- lapisan lokomosi: ayunan lengan berlawanan kaki, condong, puntir bahu ----
- var swingSign=dirF<-0.2?-1:1;
- var swingAmt=moveAmt*clamp(Math.abs(dirF)+Math.abs(dirLat)*.4,0,1);
- P.armRx+=step*.32*swingAmt*swingSign;
- P.armLx+=-step*.52*swingAmt*swingSign;
+ var swingF=clamp(m.dirFS*3,-1,1); // arah ayun kontinu, tanpa balik tanda mendadak
+ var swingAmt=moveAmt*clamp(Math.abs(m.dirFS)+Math.abs(m.dirLatS)*.4,0,1);
+ P.armRx+=step*.32*swingAmt*swingF;
+ P.armLx+=-step*.52*swingAmt*swingF;
  P.elbowL+=-.25*moveAmt;
- P.lean+=clamp(speed/(isPlayer?300:Math.max(60,e.speed*1.6)),0,1)*.17*dirF;
+ P.lean+=clamp(speed/(isPlayer?300:Math.max(60,e.speed*1.6)),0,1)*.17*m.dirFS;
  P.twist+=-step*.15*moveAmt;
  P.innerX=step*.04*moveAmt;
  P.crouch+=moveAmt*.035;
@@ -17816,7 +17846,7 @@ function poseModel(m,e,isPlayer,dt,now){
   P.lean=.16;P.crouch=.1;P.twist=-.18;
  }
  // condong ke dalam belokan + miring saat strafing
- P.side+=clamp(-m.yawRateS*.042,-.2,.2)+dirLat*.07*moveAmt;
+ P.side+=clamp(-m.yawRateS*.042,-.2,.2)+m.dirLatS*.07*moveAmt;
  /* Berat badan mengikuti akselerasi: mulai berlari badan condong ke depan,
     mengerem/berhenti badan menahan ke belakang, ganti arah menyamping
     badan miring melawan gaya — transisi gerak tidak terasa mendadak. */
@@ -17834,8 +17864,8 @@ function poseModel(m,e,isPlayer,dt,now){
  }
  // ---- kaki prosedural: maju, mundur, dan menyamping ----
  var legSwing=effAmp;
- P.legRx=-step*legSwing*dirF;P.legLx=step*legSwing*dirF;
- var sideShift=-dirLat*.2*moveAmt+step*.09*moveAmt*Math.abs(dirLat);
+ P.legRx=-step*legSwing*m.dirFS;P.legLx=step*legSwing*m.dirFS;
+ var sideShift=-m.dirLatS*.2*moveAmt+step*.09*moveAmt*Math.abs(m.dirLatS);
  P.legRz=-.06+sideShift;P.legLz=.06+sideShift;
  var kneeAmp=(.22+.62*moveAmt)*clamp(speed/230,0,1);
  P.kneeR=.06+P.crouch*1.15+Math.pow(Math.max(0,stepCos),1.35)*kneeAmp;
